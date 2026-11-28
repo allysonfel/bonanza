@@ -1,0 +1,53 @@
+// Textos do autoatendimento (servidor e navegador).
+
+export const DIV = {
+  ITEM_SEM_BIP: {
+    curto: 'Passou sem registrar',
+    intel: 'Fake-Scan',
+    tela: 'Um produto passou pelo leitor e não foi registrado. Passe de novo, com o código de barras virado para o vidro.',
+    explicacao: 'As duas câmeras viram o produto passar sobre o leitor e o PDV não registrou nada nesse momento.',
+  },
+  ITENS_JUNTOS: {
+    curto: 'Dois juntos, um bip',
+    intel: 'Multi-Product',
+    tela: 'Passaram 2 produtos juntos e entrou 1 no cupom. Passe o outro, um de cada vez.',
+    explicacao: 'As duas câmeras contaram 2 produtos na mesma passagem e o PDV registrou só 1.',
+  },
+  ITEM_FORA_DO_FLUXO: {
+    curto: 'Deixado de lado',
+    intel: 'Hidden Items',
+    tela: 'Há um produto ao lado do leitor. Lembre de registrá-lo antes de pagar.',
+    explicacao: 'Um produto ficou parado ao lado do leitor, fora do cesto, do leitor e da sacola, por mais de 15 s.',
+  },
+  ITEM_NO_CESTO: {
+    curto: 'Esquecido no cesto',
+    intel: 'Items-in-Basket',
+    tela: 'Ainda há produtos no cesto. Deseja registrá-los?',
+    explicacao: 'O cliente tocou em Pagar com produto no cesto.',
+  },
+} as const;
+
+export const STATUS = {
+  corrigida_pelo_cliente: { nome: 'Cliente corrigiu na tela', variante: 'success' },
+  fiscal: { nome: 'Foi para o fiscal', variante: 'error' },
+} as const;
+
+export const PAPEL_CAMERA = { cesto: 'Cesto', leitor: 'Leitor', sacola: 'Sacolas' } as const;
+
+export const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+export function mmss(t: number) {
+  const m = Math.floor(t / 60);
+  const s = Math.floor(t % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+export const segundos = (t: number) => `${t.toFixed(1).replace('.', ',')} s`;
+
+/** Retorno do fiscal sobre o alerta (guardado no navegador neste protótipo). */
+export const RETORNO = {
+  abordou: { nome: 'Cliente registrou o produto', tom: 'sucesso' },
+  furto: { nome: 'Cliente recusou: furto', tom: 'erro' },
+  falso: { nome: 'Falso alarme', tom: 'neutro' },
+} as const;
+export type Retorno = keyof typeof RETORNO;
