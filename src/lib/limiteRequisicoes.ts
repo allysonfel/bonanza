@@ -3,7 +3,7 @@
 const contagens = new Map<string, number[]>();
 let ultimaLimpeza = 0;
 
-export function dentroDoLimite(chave: string, max: number, janelaMs = 60_000): { ok: boolean; esperarSeg: number } {
+export function dentroDoLimite(chave: string, max: number, janelaMs = 60_000): { ok: boolean; esperarSeg: number; restam: number } {
   const agora = Date.now();
   // Limpeza oportunista: tira chaves sem uso há mais de 10 min.
   if (agora - ultimaLimpeza > 60_000) {
@@ -13,11 +13,11 @@ export function dentroDoLimite(chave: string, max: number, janelaMs = 60_000): {
   const l = (contagens.get(chave) ?? []).filter((t) => agora - t < janelaMs);
   if (l.length >= max) {
     contagens.set(chave, l);
-    return { ok: false, esperarSeg: Math.max(1, Math.ceil((l[0] + janelaMs - agora) / 1000)) };
+    return { ok: false, esperarSeg: Math.max(1, Math.ceil((l[0] + janelaMs - agora) / 1000)), restam: 0 };
   }
   l.push(agora);
   contagens.set(chave, l);
-  return { ok: true, esperarSeg: 0 };
+  return { ok: true, esperarSeg: 0, restam: max - l.length };
 }
 
 // IP do cliente: primeiro IP do x-forwarded-for (o Traefik do Coolify acrescenta

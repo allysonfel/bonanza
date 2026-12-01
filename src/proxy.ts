@@ -8,8 +8,12 @@ const LIMITE_GERAL = 120;
 
 export function proxy(request: NextRequest) {
   const r = dentroDoLimite(`g:${ipDe(request.headers)}`, LIMITE_GERAL);
-  if (!r.ok) return new NextResponse('Muitas requisições. Aguarde um pouco e tente de novo.', { status: 429, headers: { 'Retry-After': String(r.esperarSeg) } });
-  return NextResponse.next();
+  if (!r.ok) return new NextResponse('Muitas requisições. Aguarde um pouco e tente de novo.', { status: 429, headers: { 'Retry-After': String(r.esperarSeg), 'RateLimit-Limit': String(LIMITE_GERAL), 'RateLimit-Remaining': '0' } });
+  // Cabeçalhos padrão de limite (também mostram, em produção, que o freio está ativo)
+  const res = NextResponse.next();
+  res.headers.set('RateLimit-Limit', String(LIMITE_GERAL));
+  res.headers.set('RateLimit-Remaining', String(r.restam));
+  return res;
 }
 
 export const config = {
