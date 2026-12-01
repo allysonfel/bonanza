@@ -100,7 +100,10 @@
 .selo.vermelho { background: var(--red-tint); color: var(--red-ink); }
 .selo.laranja { background: var(--sun-tint); color: var(--sun-ink); }
 .selo.verde { background: var(--green-tint); color: var(--green-ink); }
+.selo.azul { background: var(--brand-tint); color: var(--brand-600); }
 .selo.cinza { background: var(--alt); color: var(--ink-2); }
+.selos { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.submeta { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; line-height: 1.35; }
 .pulso { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulso 1.4s ease-in-out infinite; }
 @keyframes pulso { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
@@ -141,6 +144,8 @@
 .bloco small { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.05em; }
 .bloco p { margin: 5px 0 0; font-size: 14px; line-height: 1.45; }
 .bloco p i { color: var(--ink-2); }
+.resolverDaqui { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 13px 14px; display: flex; flex-direction: column; gap: 8px; }
+.resolverDaqui small { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.05em; }
 
 .botao { width: 100%; min-height: 52px; border: none; border-radius: 14px; font-family: var(--head); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #fff; background: var(--brand); cursor: pointer; transition: transform 0.12s var(--ease), filter 0.15s; }
 .botao:hover { filter: brightness(1.05); }

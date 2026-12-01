@@ -6,13 +6,14 @@ import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
 import { LogoAIP } from '@/components/shopping/Logo';
-import { IconeVisaoGeral, IconeCamera, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeEscudo, IconeLaptop } from '@/components/ui/icones';
+import { IconeVisaoGeral, IconeCamera, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeEscudo, IconeLaptop, IconeComparar } from '@/components/ui/icones';
 
 const GRUPOS = [
   {
     titulo: 'Autoatendimento',
     abas: [
       { href: '/', label: 'Visão geral', Icone: IconeVisaoGeral },
+      { href: '/indicadores', label: 'Indicadores', Icone: IconeComparar },
       { href: '/ao-vivo', label: 'Terminal ao vivo', Icone: IconeCamera },
       { href: '/alertas', label: 'Divergências', Icone: IconeAlerta },
       { href: '/tela-cliente', label: 'Tela do cliente', Icone: IconeLaptop },

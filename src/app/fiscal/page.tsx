@@ -17,8 +17,9 @@ const ORIENTACAO: Record<string, string> = {
 const PONTOS = [
   ['Notificação na hora', 'O chamado chega quando o cliente toca em Pagar sem corrigir o que a tela apontou. O celular vibra.'],
   ['Vídeo de 10 s', 'O fiscal vê o que aconteceu antes de chegar: sabe qual produto faltou e quanto vale.'],
+  ['Resolver daqui', 'O fiscal vê o vídeo e libera o pagamento ou pede para o cliente registrar, sem ir até o terminal (modelo Fiscal Remoto, usado pelo Assaí). Só vai ao terminal quando precisa.'],
   ['Atendimento, não acusação', 'O pagamento fica aguardando o atendente, que ajuda a registrar. É o mesmo procedimento de quando a balança da sacola trava.'],
-  ['Três toques', 'Estou indo, cheguei, o que aconteceu. O tempo de atendimento e o resultado ficam no painel e medem o acerto de cada regra.'],
+  ['Três toques', 'Quando precisa ir: ir até o terminal, cheguei, o que aconteceu. O tempo de atendimento e o resultado ficam no painel e medem o acerto de cada regra.'],
   ['Visão dos terminais', 'Em uma tela, o estado de cada autoatendimento: aguardando fiscal, cliente corrigiu na tela, compra normal.'],
 ];
 

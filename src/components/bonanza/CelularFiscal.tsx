@@ -21,12 +21,13 @@ export type ChamadoFiscal = {
 export type ResolvidoNaTela = { chave: string; terminal: string; titulo: string; produto: string; valorTexto: string };
 export type TerminalInfo = { nome: string; itens: number; total: string };
 
-type Etapa = 'novo' | 'a_caminho' | 'no_terminal' | 'resolvido';
-type Estado = { etapa: Etapa; chegou: number; aceito?: number; noTerminal?: number; resolvido?: number; retorno?: Retorno };
+type Etapa = 'novo' | 'aguardando_cliente' | 'a_caminho' | 'no_terminal' | 'resolvido';
+type Estado = { etapa: Etapa; chegou: number; aceito?: number; noTerminal?: number; resolvido?: number; retorno?: Retorno; remoto?: boolean };
 
 const CHAVE_DEMO = 'bonanza-fiscal-app-v2';
 const ATRASO_CHAMADOS_MS = [2500, 9000, 16000];
 const RETORNO_CURTO: Record<Retorno, string> = { abordou: 'registrou', furto: 'recusou', falso: 'falso alarme' };
+const MSG_PEDIR_REGISTRO = 'O atendente conferiu o vídeo: falta registrar 1 produto. Passe de novo pelo leitor.';
 
 function ler(): Record<string, Estado> {
   try {
@@ -106,18 +107,36 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
 
   const abertos = chamados.filter((c) => estado[c.chave] && estado[c.chave].etapa !== 'resolvido');
   const resolvidos = chamados.filter((c) => estado[c.chave]?.etapa === 'resolvido');
+  const resolvidosRemoto = resolvidos.filter((c) => estado[c.chave]?.remoto);
+  const resolvidosTerminal = resolvidos.filter((c) => !estado[c.chave]?.remoto);
   const atual = chamados.find((c) => c.chave === aberto) ?? null;
-  const tempoMedio = useMemo(() => {
-    const ts = resolvidos.map((c) => (estado[c.chave].resolvido ?? 0) - estado[c.chave].chegou).filter((x) => x > 0);
-    return ts.length ? desde(0, ts.reduce((a, b) => a + b, 0) / ts.length) : '-';
-  }, [resolvidos, estado]);
+
+  const mediaTempo = useCallback(
+    (lista: ChamadoFiscal[]) => {
+      const ts = lista.map((c) => (estado[c.chave].resolvido ?? 0) - estado[c.chave].chegou).filter((x) => x > 0);
+      return ts.length ? desde(0, ts.reduce((a, b) => a + b, 0) / ts.length) : '-';
+    },
+    [estado],
+  );
+  const tempoMedio = useMemo(() => mediaTempo(resolvidos), [mediaTempo, resolvidos]);
+  const tempoMedioRemoto = useMemo(() => mediaTempo(resolvidosRemoto), [mediaTempo, resolvidosRemoto]);
+  const tempoMedioTerminal = useMemo(() => mediaTempo(resolvidosTerminal), [mediaTempo, resolvidosTerminal]);
   const recuperado = resolvidos.filter((c) => estado[c.chave].retorno === 'abordou').reduce((soma, c) => soma + c.valor, 0);
 
-  const passo = (c: ChamadoFiscal, etapa: Etapa, retorno?: Retorno) => {
+  const passo = (c: ChamadoFiscal, etapa: Etapa, retorno?: Retorno, remoto?: boolean) => {
     atualizar((e) => {
       const ant = e[c.chave] ?? { etapa: 'novo', chegou: Date.now() };
       const t = Date.now();
-      return { ...e, [c.chave]: { ...ant, etapa, ...(etapa === 'a_caminho' ? { aceito: t } : {}), ...(etapa === 'no_terminal' ? { noTerminal: t } : {}), ...(etapa === 'resolvido' ? { resolvido: t, retorno } : {}) } };
+      return {
+        ...e,
+        [c.chave]: {
+          ...ant,
+          etapa,
+          ...(etapa === 'a_caminho' ? { aceito: t, remoto: false } : {}),
+          ...(etapa === 'no_terminal' ? { noTerminal: t } : {}),
+          ...(etapa === 'resolvido' ? { resolvido: t, retorno, remoto: Boolean(remoto) } : {}),
+        },
+      };
     });
     if (retorno) gravarRetorno(c.chave, retorno);
   };
@@ -126,7 +145,15 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
     const c = abertos.find((x) => x.terminal === nome);
     if (c) {
       const et = estado[c.chave].etapa;
-      return { tom: 'vermelho', texto: et === 'no_terminal' ? 'Fiscal no terminal' : et === 'a_caminho' ? 'Fiscal a caminho' : 'Aguardando fiscal', detalhe: `${c.titulo}: ${c.produto}` };
+      const texto =
+        et === 'no_terminal'
+          ? 'Fiscal no terminal'
+          : et === 'a_caminho'
+            ? 'Fiscal a caminho'
+            : et === 'aguardando_cliente'
+              ? 'Aguardando cliente'
+              : 'Aguardando fiscal';
+      return { tom: 'vermelho', texto, detalhe: `${c.titulo}: ${c.produto}` };
     }
     const r = resolvidosNaTela.find((x) => x.terminal === nome);
     if (r) return { tom: 'verde', texto: 'Cliente corrigiu na tela', detalhe: `${r.titulo}: ${r.produto}` };
@@ -221,7 +248,9 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
                               Novo
                             </span>
                           ) : (
-                            <span className={cn(s.selo, s.laranja)}>{e.etapa === 'a_caminho' ? 'A caminho' : 'No terminal'}</span>
+                            <span className={cn(s.selo, s.laranja)}>
+                              {e.etapa === 'aguardando_cliente' ? 'Aguardando cliente' : e.etapa === 'a_caminho' ? 'A caminho' : 'No terminal'}
+                            </span>
                           )}
                         </div>
                         <div className={s.oque}>{c.titulo}</div>
@@ -274,12 +303,19 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
               <>
                 <div className={cn(s.indicadores, s.dois)}>
                   <div className={s.ind}>
-                    <div className={s.n}>{tempoMedio}</div>
-                    <div className={s.l}>tempo médio de atendimento</div>
+                    <div className={s.n}>{resolvidosRemoto.length} de {resolvidos.length}</div>
+                    <div className={s.l}>resolvidos daqui</div>
                   </div>
                   <div className={s.ind}>
                     <div className={s.n}>{brl(recuperado)}</div>
                     <div className={s.l}>recuperado no turno</div>
+                  </div>
+                </div>
+                <div className={s.ind}>
+                  <div className={s.l}>Tempo médio para resolver</div>
+                  <div className={s.n}>{tempoMedio}</div>
+                  <div className={s.submeta}>
+                    Daqui: <span className={s.mono}>{tempoMedioRemoto}</span> · No terminal: <span className={s.mono}>{tempoMedioTerminal}</span>
                   </div>
                 </div>
                 {resolvidos.length === 0 ? (
@@ -301,7 +337,10 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
                               atendido em <span className={s.mono}>{desde(e.chegou, e.resolvido ?? e.chegou)}</span>
                             </span>
                           </span>
-                          <span className={cn(s.selo, tom)}>{e.retorno ? RETORNO_CURTO[e.retorno] : ''}</span>
+                          <span className={s.selos}>
+                            <span className={cn(s.selo, tom)}>{e.retorno ? RETORNO_CURTO[e.retorno] : ''}</span>
+                            {e.remoto && <span className={cn(s.selo, s.azul)}>resolvido daqui</span>}
+                          </span>
                         </div>
                       );
                     })}
@@ -340,11 +379,18 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
   );
 }
 
-function Detalhe({ c, e, agora, passo }: { c: ChamadoFiscal; e: Estado | undefined; agora: number; passo: (c: ChamadoFiscal, etapa: Etapa, r?: Retorno) => void }) {
+function Detalhe({ c, e, agora, passo }: { c: ChamadoFiscal; e: Estado | undefined; agora: number; passo: (c: ChamadoFiscal, etapa: Etapa, r?: Retorno, remoto?: boolean) => void }) {
   const etapa = e?.etapa ?? 'novo';
-  const ordem: Etapa[] = ['a_caminho', 'no_terminal', 'resolvido'];
-  const feitos = etapa === 'novo' ? -1 : ordem.indexOf(etapa);
-  const nomes = ['A caminho', 'No terminal', 'Resolvido'];
+  const fluxoRemoto = etapa === 'aguardando_cliente' || (etapa === 'resolvido' && Boolean(e?.remoto));
+  const nomes = fluxoRemoto ? ['Vídeo visto', 'Aguardando cliente', 'Resolvido'] : ['A caminho', 'No terminal', 'Resolvido'];
+  const feitos = fluxoRemoto
+    ? etapa === 'resolvido'
+      ? 2
+      : 0
+    : etapa === 'novo'
+      ? -1
+      : (['a_caminho', 'no_terminal', 'resolvido'] as Etapa[]).indexOf(etapa);
+
   return (
     <>
       <div className={s.faixa}>
@@ -363,6 +409,42 @@ function Detalhe({ c, e, agora, passo }: { c: ChamadoFiscal; e: Estado | undefin
         ))}
       </div>
       <video src={c.clipe} autoPlay muted loop playsInline controls className={s.video} />
+
+      {etapa === 'novo' && (
+        <div className={s.resolverDaqui}>
+          <small>Resolver daqui</small>
+          <button type="button" className={cn(s.botao, s.verde)} onClick={() => passo(c, 'resolvido', 'falso', true)}>
+            Liberar o pagamento
+          </button>
+          <button type="button" className={s.botao} onClick={() => passo(c, 'aguardando_cliente')}>
+            Pedir para registrar
+          </button>
+          <button type="button" className={cn(s.botao, s.neutro)} onClick={() => passo(c, 'a_caminho')}>
+            Ir até o terminal
+          </button>
+        </div>
+      )}
+
+      {etapa === 'aguardando_cliente' && (
+        <>
+          <div className={s.bloco}>
+            <small>Enviado para a tela do cliente</small>
+            <p>
+              <i>“{MSG_PEDIR_REGISTRO}”</i>
+            </p>
+            <p>Aguardando o cliente passar o produto novamente.</p>
+          </div>
+          <div className={s.opcoes}>
+            <button type="button" className={cn(s.botao, s.verde)} onClick={() => passo(c, 'resolvido', 'abordou', true)}>
+              Cliente registrou
+            </button>
+            <button type="button" className={cn(s.botao, s.neutro)} onClick={() => passo(c, 'a_caminho')}>
+              Ir até o terminal
+            </button>
+          </div>
+        </>
+      )}
+
       {etapa !== 'resolvido' && (
         <>
           <div className={s.bloco}>
@@ -379,11 +461,6 @@ function Detalhe({ c, e, agora, passo }: { c: ChamadoFiscal; e: Estado | undefin
         </>
       )}
 
-      {etapa === 'novo' && (
-        <button type="button" className={s.botao} onClick={() => passo(c, 'a_caminho')}>
-          Estou indo
-        </button>
-      )}
       {etapa === 'a_caminho' && (
         <button type="button" className={s.botao} onClick={() => passo(c, 'no_terminal')}>
           Cheguei no terminal
@@ -409,6 +486,11 @@ function Detalhe({ c, e, agora, passo }: { c: ChamadoFiscal; e: Estado | undefin
             <IconeCheck />
           </div>
           <h3>Pagamento liberado</h3>
+          {e.remoto && (
+            <p>
+              <span className={cn(s.selo, s.azul)}>resolvido daqui</span>
+            </p>
+          )}
           <p>
             {RETORNO[e.retorno].nome} · atendido em <span className={s.mono}>{desde(e.chegou, e.resolvido ?? e.chegou)}</span>
           </p>
