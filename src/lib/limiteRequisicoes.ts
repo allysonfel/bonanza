@@ -1,0 +1,28 @@
+// Freio de volume em memória (uma instância no Coolify): conta requisições por
+// chave numa janela deslizante. Mesmo padrão da cooperativa-atendimento.
+const contagens = new Map<string, number[]>();
+let ultimaLimpeza = 0;
+
+export function dentroDoLimite(chave: string, max: number, janelaMs = 60_000): { ok: boolean; esperarSeg: number } {
+  const agora = Date.now();
+  // Limpeza oportunista: tira chaves sem uso há mais de 10 min.
+  if (agora - ultimaLimpeza > 60_000) {
+    ultimaLimpeza = agora;
+    for (const [k, l] of contagens) if (!l.length || agora - l[l.length - 1] > 10 * 60_000) contagens.delete(k);
+  }
+  const l = (contagens.get(chave) ?? []).filter((t) => agora - t < janelaMs);
+  if (l.length >= max) {
+    contagens.set(chave, l);
+    return { ok: false, esperarSeg: Math.max(1, Math.ceil((l[0] + janelaMs - agora) / 1000)) };
+  }
+  l.push(agora);
+  contagens.set(chave, l);
+  return { ok: true, esperarSeg: 0 };
+}
+
+// IP do cliente: primeiro IP do x-forwarded-for (o Traefik do Coolify acrescenta
+// o IP real). É dica para o freio, nunca identidade.
+export function ipDe(headers: Headers): string {
+  const fwd = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  return (fwd || headers.get('x-real-ip') || 'desconhecido').slice(0, 64);
+}
