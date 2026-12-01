@@ -21,7 +21,7 @@ export default async function Regras() {
 
   return (
     <div>
-      <TituloPagina titulo="Câmeras e regras" descricao="Três câmeras em cima de cada terminal e quatro regras, uma para cada fraude que a Intel encenou. Os limites ficam num arquivo de configuração e são calibrados no piloto." />
+      <TituloPagina titulo="Câmeras e regras" descricao="Três câmeras em cima de cada terminal e cinco regras para os cenários de fraude no autoatendimento. Os limites ficam num arquivo de configuração e são calibrados no piloto." />
 
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         {c.cameras.map((cam) => (
@@ -65,20 +65,30 @@ export default async function Regras() {
 
       <Secao titulo="Limites" className="mb-6">
         <dl className="grid max-w-xl grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-sm">
-          <dt className="text-on-surface-variant">As duas câmeras precisam ver a passagem com diferença de até</dt>
-          <dd className="text-right tabular-nums">{String(aj.concordancia_cameras_s).replace('.', ',')} s</dd>
+          {aj.concordancia_cameras_s !== undefined && (
+            <>
+              <dt className="text-on-surface-variant">As duas câmeras precisam ver a passagem com diferença de até</dt>
+              <dd className="text-right tabular-nums">{String(aj.concordancia_cameras_s).replace('.', ',')} s</dd>
+            </>
+          )}
           <dt className="text-on-surface-variant">Bip vale para a passagem de</dt>
           <dd className="text-right tabular-nums">
             {String(aj.bip_antes_s).replace('.', ',')} s antes a {String(aj.bip_depois_s).replace('.', ',')} s depois
           </dd>
           <dt className="text-on-surface-variant">Prazo para corrigir um aviso que surge depois do Pagar</dt>
           <dd className="text-right tabular-nums">{aj.prazo_correcao_s} s</dd>
+          {aj.conferencia_margem !== undefined && (
+            <>
+              <dt className="text-on-surface-variant">Produto diferente: outro item do catálogo precisa parecer mais com o que passou do que o registrado, por pelo menos</dt>
+              <dd className="text-right tabular-nums">{Math.round(Number(aj.conferencia_margem) * 100)} pontos</dd>
+            </>
+          )}
           <dt className="text-on-surface-variant">Avisos que surgem antes do Pagar vão ao fiscal</dt>
           <dd className="text-right">quando o cliente toca em Pagar</dd>
         </dl>
       </Secao>
 
-      <Aviso>Fonte: arquivo <code>regras.yaml</code> do motor. O ciclo aviso na tela → fiscal é o da Everseen; os quatro cenários são os que a Intel encenou no projeto aberto intel-retail/loss-prevention.</Aviso>
+      <Aviso>Fonte: arquivo <code>regras.yaml</code> do motor. O ciclo aviso na tela → fiscal é o da Everseen; os cinco cenários cobrem os casos encenados pela Intel no projeto aberto intel-retail/loss-prevention e a troca de produto na balança.</Aviso>
     </div>
   );
 }

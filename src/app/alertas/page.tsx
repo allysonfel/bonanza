@@ -15,7 +15,7 @@ export default async function Divergencias() {
     <div>
       <TituloPagina titulo="Divergências" descricao="Tudo o que as câmeras viram e o PDV não registrou, com o vídeo de cada uma e o que aconteceu depois: o cliente corrigiu na tela ou o caso foi para o fiscal." />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {tipos.map((t) => {
           const n = divs.filter(({ d }) => d.tipo === t);
           return (

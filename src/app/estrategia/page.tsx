@@ -1,5 +1,5 @@
 import { TituloPagina, Secao, Tabela, Aviso } from '@/components/bonanza/Comum';
-import { lerAvaliacao, todasCompras } from '@/lib/bonanza/autoatendimento';
+import { lerAvaliacao, lerAvaliacaoProduto, todasCompras } from '@/lib/bonanza/autoatendimento';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +35,9 @@ const PRECISAMOS = [
 ];
 
 export default async function ComoFunciona() {
-  const [compras, av] = await Promise.all([todasCompras(), lerAvaliacao()]);
+  const [compras, av, avProd] = await Promise.all([todasCompras(), lerAvaliacao(), lerAvaliacaoProduto()]);
+  const margemProd = avProd?.margens?.['0.05'];
+  const pctTrocas = margemProd && margemProd.trocas > 0 ? Math.round((margemProd.trocas_achadas / margemProd.trocas) * 100) : 0;
   const placar = compras.flatMap((c) => c.placar.itens);
   const extras = compras.reduce((s, c) => s + c.placar.extras.length, 0);
   const t = av?.total;
@@ -49,7 +51,7 @@ export default async function ComoFunciona() {
     ['Fraudes encenadas', `${compras.length} compras reais no mesmo terminal, conferidas à mão quadro a quadro`, `${placar.filter((p) => p.ok).length} de ${placar.length} apontadas no segundo certo; ${extras} aviso(s) a mais (inclusive na compra normal, que não teve nenhum).`],
     ['Passagens pelo leitor', t ? `${t.compras} compras, ${passReais} produtos passando pelo leitor` : '-', t ? `A câmera de cima viu ${passAchadas} de ${passReais}, nenhuma a mais${passMais ? ` (${passMais} a mais)` : ''}. Não viu: ${perdidas.join(', ') || 'nenhuma'}${nPerdidas > perdidas.length ? ` (nas ${nPerdidas} compras em que ele passa em 1 a 2 s, garrafa escura)` : ''}.` : '-'],
     ['Tira um produto do cupom', t ? `Para cada um dos ${t.produtos} produtos, o cupom sem ele (o vídeo não muda)` : '-', t ? `Apontou ${t.achados} de ${t.produtos} no produto certo, com ${t.avisos_errados} aviso(s) errado(s). Com o cupom completo: ${t.avisos_com_cupom_completo} aviso(s).` : '-'],
-    ['Sem ajuste por cena', 'Mesma instalação do terminal e mesmos parâmetros para todas as compras', 'As compras 3 e 4 rodaram às cegas e mostraram 2 erros, corrigidos com regra geral (não por vídeo): na compra 3, bananas pesadas partidas em duas passagens (agora um sumiço breve de até 2,5 s não divide a passagem); na compra 4, maçã com reflexo no vidro contada como "dois juntos" (agora a IA de imagem confere antes de avisar). Depois das correções, as 4 compras rodam sem aviso falso; falta uma compra nunca vista para confirmar. Produto no cesto: a IA de imagem olha o cesto no Pagar, sem foto de referência.'],
+    ['Sem ajuste por cena', 'Mesma instalação do terminal e mesmos parâmetros para todas as compras', 'As compras 3 e 4 rodaram às cegas e mostraram 2 erros, corrigidos com regra geral (não por vídeo): na compra 3, bananas pesadas partidas em duas passagens (agora um sumiço breve de até 2,5 s não divide a passagem); na compra 4, maçã com reflexo no vidro contada como "dois juntos" (agora só conta como 2º item o produto que está perto da mão do cliente; as mãos vêm do MediaPipe, sem consultar a IA de imagem). Depois das correções, as 4 compras rodam sem aviso falso; falta uma compra nunca vista para confirmar. Produto no cesto: a IA de imagem olha o cesto no Pagar, sem foto de referência.'],
     ['Regras', '15 testes automáticos', 'Passou sem bip, dois juntos, deixado de lado, objeto da bancada, esquecido no cesto, correção pelo cliente e chamada do fiscal.'],
   ];
 
@@ -76,6 +78,31 @@ export default async function ComoFunciona() {
           linhas={TESTES.map(([t, b, r]) => [<span key="t" className="font-semibold">{t}</span>, <span key="b" className="text-xs">{b}</span>, <span key="r" className="text-xs leading-relaxed">{r}</span>])}
         />
       </Secao>
+
+      {margemProd && (
+        <Secao
+          titulo="Conferência do produto (troca de etiqueta)"
+          className="mb-6"
+          descricao="Avaliação da comparação visual do recorte no leitor com o catálogo do terminal (margem 0,05)."
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded border border-outline-variant bg-surface-container-lowest p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Cupom certo</p>
+              <p className="mt-1 text-lg font-semibold text-on-surface">
+                {margemProd.cupom_certo} passagens com {margemProd.avisos_errados} avisos errados
+              </p>
+              {margemProd.avisos_errados === 0 && <p className="mt-1 text-xs text-on-surface-variant">Nenhum cliente honesto recebeu aviso falso.</p>}
+            </div>
+            <div className="rounded border border-outline-variant bg-surface-container-lowest p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Trocas simuladas</p>
+              <p className="mt-1 text-lg font-semibold text-on-surface">
+                {margemProd.trocas_achadas} de {margemProd.trocas} trocas achadas ({pctTrocas}%)
+              </p>
+              <p className="mt-1 text-xs text-on-surface-variant">Comparação por impressões visuais ({avProd.modelo}).</p>
+            </div>
+          </div>
+        </Secao>
+      )}
 
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
         <Secao titulo="Por que previne">

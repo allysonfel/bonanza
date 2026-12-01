@@ -11,6 +11,7 @@ const ORIENTACAO: Record<string, string> = {
   ITENS_JUNTOS: 'Vá ao terminal: “Passaram dois juntos e entrou um, vou registrar o outro”. Registre a unidade que faltou e libere o pagamento.',
   ITEM_FORA_DO_FLUXO: 'Vá ao terminal e pergunte se o produto ao lado do leitor também vai: se sim, registre.',
   ITEM_NO_CESTO: 'Vá ao terminal e ajude a registrar o que ficou no cesto.',
+  PRODUTO_DIFERENTE: 'Vá ao terminal e ofereça ajuda: “Parece que entrou outro produto no registro, posso conferir com você?”. Corrija o item no cupom e libere o pagamento.',
 };
 
 const PONTOS = [

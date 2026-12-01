@@ -25,6 +25,12 @@ export const DIV = {
     tela: 'Ainda há produtos no cesto. Deseja registrá-los?',
     explicacao: 'O cliente tocou em Pagar com produto no cesto.',
   },
+  PRODUTO_DIFERENTE: {
+    curto: 'Produto diferente do registrado',
+    intel: 'Product Switching',
+    tela: 'O produto registrado não parece ser o que passou pelo leitor. Confira o item e registre de novo.',
+    explicacao: 'A câmera comparou o produto que passou no leitor com o catálogo e viu que ele é diferente do item registrado no PDV.',
+  },
 } as const;
 
 export const STATUS = {

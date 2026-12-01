@@ -19,6 +19,9 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
   const recortes = (d.detalhes.recortes_ia as string[] | undefined) ?? [];
   const perto = c.cupom.filter((l) => Math.abs(l.t - d.t) <= 12);
   const valor = valorDivergencia(c, d);
+  const registrado = typeof d.detalhes.registrado === 'string' ? d.detalhes.registrado : '';
+  const parecidoRegistrado = typeof d.detalhes.parecido_registrado === 'number' ? Math.round(d.detalhes.parecido_registrado * 100) : null;
+  const parecidoVisto = typeof d.detalhes.parecido_visto === 'number' ? Math.round(d.detalhes.parecido_visto * 100) : null;
 
   const passos: { t: number; titulo: string; texto: string; tom: 'neutro' | 'alerta' | 'ok' | 'erro' }[] = [
     { t: d.t, titulo: 'A câmera viu', texto: DIV[d.tipo].explicacao, tom: 'alerta' },
@@ -35,7 +38,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
       <Link href="/alertas" className="mb-3 inline-block text-xs font-semibold text-primary hover:underline">
         ← Divergências
       </Link>
-      <TituloPagina titulo={DIV[d.tipo].curto} descricao={`${c.compra.nome} · ${PAPEL_CAMERA[d.camera]} · aos ${mmss(d.t)} do vídeo · cenário “${DIV[d.tipo].intel}” da Intel`}>
+      <TituloPagina titulo={DIV[d.tipo].curto} descricao={`${c.compra.nome} · ${PAPEL_CAMERA[d.camera]} · aos ${mmss(d.t)} do vídeo · ${d.tipo === 'PRODUTO_DIFERENTE' ? 'troca de produto simulada no cupom (vídeo da Intel)' : `cenário “${DIV[d.tipo].intel}” da Intel`}`}>
         <Badge variant={STATUS[d.status].variante}>{STATUS[d.status].nome}</Badge>
       </TituloPagina>
 
@@ -54,6 +57,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
                   {d.tipo === 'ITEM_SEM_BIP' && <p><b>1 produto</b> passou sobre o leitor{d.produto_visto ? `: ${d.produto_visto}` : ''}</p>}
                   {d.tipo === 'ITEM_FORA_DO_FLUXO' && <p>Produto parado ao lado do leitor por <b>{segundos(Number(d.detalhes.parado_s))}</b></p>}
                   {d.tipo === 'ITEM_NO_CESTO' && <p>Quando o cliente tocou em Pagar, a IA de imagem viu no cesto: <b>{String(d.detalhes.visto_pela_ia || 'produto')}</b></p>}
+                  {d.tipo === 'PRODUTO_DIFERENTE' && <p>A câmera viu <b>{d.produto_visto}</b> passando pelo leitor</p>}
                 </div>
               </div>
               <div>
@@ -70,10 +74,32 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
                   ))}
                   {d.tipo === 'ITENS_JUNTOS' && <li className="mt-1 font-semibold text-error">faltou: 1× {d.produto_visto}</li>}
                   {d.tipo === 'ITEM_SEM_BIP' && <li className="mt-1 font-semibold text-error">nenhum bip na passagem de {mmss(d.t)}</li>}
+                  {d.tipo === 'PRODUTO_DIFERENTE' && <li className="mt-1 font-semibold text-error">registrado como: {registrado || 'outro produto'}</li>}
                 </ul>
               </div>
             </div>
           </Secao>
+
+          {d.tipo === 'PRODUTO_DIFERENTE' && (
+            <Secao titulo="Registrado x visto" descricao="Comparação do recorte do produto com o catálogo do terminal (impressões visuais aprendidas com as compras anteriores)">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded border border-outline-variant bg-surface-container-lowest p-3 text-sm">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Registrado no PDV</p>
+                  <p className="mt-1 font-semibold text-on-surface">{registrado || '-'}</p>
+                  {parecidoRegistrado !== null && (
+                    <p className="mt-1 text-xs text-on-surface-variant">Semelhança com o recorte: <b className="tabular-nums text-on-surface">{parecidoRegistrado}%</b></p>
+                  )}
+                </div>
+                <div className="rounded border border-outline-variant bg-surface-container-lowest p-3 text-sm">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">A câmera viu</p>
+                  <p className="mt-1 font-semibold text-on-surface">{d.produto_visto || '-'}</p>
+                  {parecidoVisto !== null && (
+                    <p className="mt-1 text-xs text-on-surface-variant">Semelhança com o recorte: <b className="tabular-nums text-on-surface">{parecidoVisto}%</b></p>
+                  )}
+                </div>
+              </div>
+            </Secao>
+          )}
 
           {recortes.length > 0 && (
             <Secao titulo="O que a IA de imagem reconheceu" descricao="Recorte mais nítido do produto em cada câmera. Só é consultada quando há divergência.">

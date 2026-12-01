@@ -6,7 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-export type TipoDiv = 'ITEM_SEM_BIP' | 'ITENS_JUNTOS' | 'ITEM_FORA_DO_FLUXO' | 'ITEM_NO_CESTO';
+export type TipoDiv = 'ITEM_SEM_BIP' | 'ITENS_JUNTOS' | 'ITEM_FORA_DO_FLUXO' | 'ITEM_NO_CESTO' | 'PRODUTO_DIFERENTE';
 export type StatusDiv = 'corrigida_pelo_cliente' | 'fiscal';
 
 export type Camera = { papel: 'cesto' | 'leitor' | 'sacola'; nome: string; video: string; largura: number; altura: number; duracao: number; zonas: { id: string; poli: [number, number][] }[] };
@@ -42,7 +42,7 @@ export type Compra = {
   consultas_ia: number;
 };
 
-export const COMPRAS = ['compra-1', 'compra-2', 'compra-3', 'compra-4'];
+export const COMPRAS = ['compra-1', 'compra-2', 'compra-3', 'compra-4', 'compra-5'];
 export const pasta = (compra: string) => `/bonanza/autoatendimento/${compra}`;
 
 export async function lerCompra(id: string): Promise<Compra | null> {
@@ -58,7 +58,7 @@ export async function todasCompras(): Promise<Compra[]> {
   return (await Promise.all(COMPRAS.map(lerCompra))).filter((c): c is Compra => c !== null);
 }
 
-export async function lerRegras(): Promise<{ ajustes: Record<string, number>; divergencias: Record<TipoDiv, { nome: string; cenario_intel: string; gatilho: string; tela: string; resolve_quando: string; limite_s?: number; limite_ocupacao?: number }> } | null> {
+export async function lerRegras(): Promise<{ ajustes: Record<string, number | string>; divergencias: Record<TipoDiv, { nome: string; cenario_intel: string; gatilho: string; tela: string; resolve_quando: string; limite_s?: number; limite_ocupacao?: number }> } | null> {
   try {
     return JSON.parse(await readFile(path.join(process.cwd(), 'public', 'autoatendimento', 'regras.json'), 'utf8'));
   } catch {
@@ -73,7 +73,13 @@ export function valorDivergencia(c: Compra, d: Divergencia): number {
     return l ? l.preco * l.qtd : 0;
   }
   const f = c.faltou_no_cupom.find((x) => x.divergencia === d.tipo);
-  return f ? f.preco * f.qtd : 0;
+  if (!f) return 0;
+  if (d.tipo === 'PRODUTO_DIFERENTE') {
+    // troca: a perda é o que faltou pagar (preço do produto visto menos o que foi cobrado no lugar dele)
+    const cobrado = c.cupom.find((l) => l.produto === d.detalhes.registrado && Math.abs(l.t - d.t_tela) <= 3);
+    return Math.max(0, f.preco * f.qtd - (cobrado ? cobrado.preco * cobrado.qtd : 0));
+  }
+  return f.preco * f.qtd;
 }
 
 export type Avaliacao = {
@@ -94,6 +100,28 @@ export type Avaliacao = {
 export async function lerAvaliacao(): Promise<Avaliacao | null> {
   try {
     return JSON.parse(await readFile(path.join(process.cwd(), 'public', 'autoatendimento', 'avaliacao.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+export type AvaliacaoProdutoMargem = {
+  cupom_certo: number;
+  avisos_errados: number;
+  trocas: number;
+  trocas_achadas: number;
+  erros: unknown[];
+};
+
+export type AvaliacaoProduto = {
+  modelo: string;
+  cache: string;
+  margens: Record<string, AvaliacaoProdutoMargem>;
+};
+
+export async function lerAvaliacaoProduto(): Promise<AvaliacaoProduto | null> {
+  try {
+    return JSON.parse(await readFile(path.join(process.cwd(), 'public', 'autoatendimento', 'avaliacao-produto.json'), 'utf8'));
   } catch {
     return null;
   }
