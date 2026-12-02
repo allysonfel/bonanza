@@ -4,7 +4,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { dentroDoLimite, ipDe } from '@/lib/limiteRequisicoes';
 
-const LIMITE_GERAL = 120;
+// 300/min: o Next pré-carrega cada link do menu a cada tela (~15 pedidos por
+// página); com 120 a navegação rápida de uma demonstração era bloqueada (2026-12-01).
+const LIMITE_GERAL = 300;
 
 export function proxy(request: NextRequest) {
   const r = dentroDoLimite(`g:${ipDe(request.headers)}`, LIMITE_GERAL);

@@ -42,7 +42,7 @@ export type Compra = {
   consultas_ia: number;
 };
 
-export const COMPRAS = ['compra-1', 'compra-2', 'compra-3', 'compra-4', 'compra-5'];
+export const COMPRAS = ['compra-1', 'compra-2', 'compra-3', 'compra-4', 'compra-5', 'compra-6'];
 export const pasta = (compra: string) => `/bonanza/autoatendimento/${compra}`;
 
 export async function lerCompra(id: string): Promise<Compra | null> {
