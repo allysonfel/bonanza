@@ -24,7 +24,7 @@ function naTela(d: Divergencia, t: number) {
   return t >= d.t_tela && t < fim;
 }
 
-function Quadro({ cam, t, divs, grande }: { cam: Camera; t: number; divs: Divergencia[]; grande: boolean }) {
+export function Quadro({ cam, t, divs, grande }: { cam: Camera; t: number; divs: Divergencia[]; grande: boolean }) {
   const ativas = divs.filter((d) => d.camera === cam.papel && d.caixa && marcada(d, t));
   return (
     <>

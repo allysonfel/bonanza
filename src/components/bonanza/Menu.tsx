@@ -14,8 +14,8 @@ const GRUPOS = [
     abas: [
       { href: '/', label: 'Visão geral', Icone: IconeVisaoGeral },
       { href: '/indicadores', label: 'Indicadores', Icone: IconeComparar },
+      { href: '/central', label: 'Central dos caixas', Icone: IconeLoja },
       { href: '/ao-vivo', label: 'Terminal ao vivo', Icone: IconeCamera },
-      { href: '/cameras', label: 'Câmeras da loja', Icone: IconeLoja },
       { href: '/alertas', label: 'Divergências', Icone: IconeAlerta },
       { href: '/tela-cliente', label: 'Tela do cliente', Icone: IconeLaptop },
       { href: '/fiscal', label: 'Celular do fiscal', Icone: IconePessoas },
