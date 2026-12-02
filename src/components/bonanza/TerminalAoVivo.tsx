@@ -8,8 +8,8 @@ import { Badge } from '@/components/ui/Badge';
 import type { Camera, Compra, Divergencia } from '@/lib/bonanza/autoatendimento';
 import { DIV, PAPEL_CAMERA, brl, mmss } from '@/lib/bonanza/textos-autoatendimento';
 
-const COR_ZONA: Record<string, string> = { leitor: '#5FD3FF', sacola: '#a3e635', cesto: '#a3e635', fora_do_fluxo: '#f59e0b' };
-const NOME_ZONA: Record<string, string> = { leitor: 'Leitor', sacola: 'Sacolas', cesto: 'Cesto', fora_do_fluxo: 'Balcão ao lado' };
+const COR_ZONA: Record<string, string> = { leitor: '#5FD3FF', sacola: '#a3e635', cesto: '#a3e635', balcao: '#a3e635', fora_do_fluxo: '#f59e0b' };
+const NOME_ZONA: Record<string, string> = { leitor: 'Leitor', sacola: 'Sacolas', cesto: 'Cesto', balcao: 'Balcão', fora_do_fluxo: 'Balcão ao lado' };
 
 /** A divergência fica marcada na imagem enquanto acontece. */
 function marcada(d: Divergencia, t: number) {
@@ -50,16 +50,17 @@ export function Quadro({ cam, t, divs, grande }: { cam: Camera; t: number; divs:
   );
 }
 
-function TelaCliente({ c, t, pasta }: { c: Compra; t: number; pasta: string }) {
+function TelaCliente({ c, t, pasta, operador }: { c: Compra; t: number; pasta: string; operador: boolean }) {
   const linhas = c.cupom.filter((l) => l.t <= t);
   const total = linhas.reduce((s, l) => s + l.preco * l.qtd, 0);
-  const aviso = c.divergencias.filter((d) => naTela(d, t)).at(-1);
+  // no caixa com operador não há aviso na tela: o alerta vai direto ao fiscal
+  const aviso = operador ? undefined : c.divergencias.filter((d) => naTela(d, t)).at(-1);
   const pagando = t >= c.compra.pagamento_t;
   const fiscal = c.divergencias.some((d) => d.status === 'fiscal' && d.t_fiscal !== null && t >= d.t_fiscal);
   return (
     <div className="overflow-hidden rounded-xl border-[6px] border-neutral-800 bg-white text-neutral-900 shadow-lg">
       <div className="flex items-center justify-between bg-[#c8102e] px-3 py-2 text-white">
-        <span className="text-xs font-bold tracking-wide">BONANZA · {c.compra.terminal}</span>
+        <span className="text-xs font-bold tracking-wide">{operador ? 'PDV' : 'BONANZA'} · {c.compra.terminal}</span>
         <span className="text-[11px] tabular-nums">{mmss(t)}</span>
       </div>
       <div className="relative min-h-[260px] p-3">
@@ -76,7 +77,7 @@ function TelaCliente({ c, t, pasta }: { c: Compra; t: number; pasta: string }) {
           <span>{linhas.length} itens</span>
           <span className="tabular-nums">{brl(total)}</span>
         </div>
-        {pagando && !aviso && <p className="mt-2 rounded bg-neutral-100 px-2 py-1.5 text-center text-xs font-semibold">{fiscal ? 'Aguarde: um atendente está vindo ajudar.' : 'Escolha a forma de pagamento'}</p>}
+        {pagando && !aviso && <p className="mt-2 rounded bg-neutral-100 px-2 py-1.5 text-center text-xs font-semibold">{operador ? 'Venda finalizada · forma de pagamento' : fiscal ? 'Aguarde: um atendente está vindo ajudar.' : 'Escolha a forma de pagamento'}</p>}
         {aviso && (
           <div className="absolute inset-2 flex flex-col rounded-lg border-2 border-[#c8102e] bg-white p-2.5 shadow-xl">
             <p className="text-sm font-bold text-[#c8102e]">Atenção</p>
@@ -91,7 +92,7 @@ function TelaCliente({ c, t, pasta }: { c: Compra; t: number; pasta: string }) {
   );
 }
 
-export function TerminalAoVivo({ compra: c, pasta }: { compra: Compra; pasta: string }) {
+export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra: Compra; pasta: string; operador?: boolean }) {
   const [t, setT] = useState(0);
   const ordem = useMemo(() => ['sacola', 'leitor', 'cesto'].map((p) => c.cameras.find((x) => x.papel === p)).filter((x): x is Camera => !!x), [c]);
   const [principal, setPrincipal] = useState(ordem[0].papel);
@@ -156,7 +157,7 @@ export function TerminalAoVivo({ compra: c, pasta }: { compra: Compra; pasta: st
             </Card>
           ) : null;
         })}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {ordem.length > 1 && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {ordem.map((cam) => (
             <button key={cam.papel} type="button" onClick={() => trocar(cam.papel)} className={cn('overflow-hidden rounded border text-left transition-colors', cam.papel === principal ? 'border-primary ring-2 ring-primary/40' : 'border-outline-variant hover:border-primary/60')}>
               {cam.papel !== principal ? (
@@ -174,14 +175,14 @@ export function TerminalAoVivo({ compra: c, pasta }: { compra: Compra; pasta: st
               <span className="block px-2 py-1 text-xs font-semibold text-on-surface">{cam.nome}</span>
             </button>
           ))}
-        </div>
+        </div>}
         <p className="text-[11px] text-on-surface-variant">{c.compra.credito}. {c.compra.cupom_simulado || 'Cupom do PDV simulado a partir da conferência manual do vídeo.'} Preços de exemplo.</p>
       </div>
 
       <div className="min-w-0 space-y-4">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Tela do cliente</p>
-          <TelaCliente c={c} t={t} pasta={pasta} />
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{operador ? 'Tela do operador (PDV)' : 'Tela do cliente'}</p>
+          <TelaCliente c={c} t={t} pasta={pasta} operador={operador} />
         </div>
         <Card>
           <div className="mb-3 flex items-center justify-between">
@@ -199,7 +200,7 @@ export function TerminalAoVivo({ compra: c, pasta }: { compra: Compra; pasta: st
                   <li key={d.id} className={cn('rounded border p-3', fechada ? 'border-[var(--color-success)]/50' : noFiscal ? 'border-error bg-error/5' : 'border-[var(--color-warning)]/60')}>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-semibold text-on-surface">{d.nome}</span>
-                      {fechada ? <Badge variant="success">Cliente corrigiu</Badge> : noFiscal ? <Badge variant="error">Fiscal chamado</Badge> : <Badge variant="warning">Aviso na tela</Badge>}
+                      {fechada ? <Badge variant="success">{operador ? 'Fiscal corrigiu na tela' : 'Cliente corrigiu'}</Badge> : noFiscal ? <Badge variant="error">{operador ? 'Fiscal avisado na hora' : 'Fiscal chamado'}</Badge> : <Badge variant="warning">Aviso na tela</Badge>}
                     </div>
                     <p className="mt-1 text-xs text-on-surface-variant">
                       {mmss(d.t)} · {PAPEL_CAMERA[d.camera]}
@@ -220,9 +221,9 @@ export function TerminalAoVivo({ compra: c, pasta }: { compra: Compra; pasta: st
           )}
         </Card>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-on-surface-variant">
-          <span>Passagens pelo leitor vistas pela câmera de cima: {c.passagens.filter((p) => p.ini <= t).length}</span>
+          <span>Passagens pelo leitor vistas pela câmera{operador ? ' do caixa' : ' de cima'}: {c.passagens.filter((p) => p.ini <= t).length}</span>
           <span>Bips no PDV: {c.cupom.filter((l) => l.t <= t).length}</span>
-          {t >= c.compra.pagamento_t && <span>Cliente tocou em Pagar aos {mmss(c.compra.pagamento_t)}</span>}
+          {t >= c.compra.pagamento_t && <span>{operador ? 'Operadora finalizou a venda' : 'Cliente tocou em Pagar'} aos {mmss(c.compra.pagamento_t)}</span>}
         </div>
       </div>
     </div>

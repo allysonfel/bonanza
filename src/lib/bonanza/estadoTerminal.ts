@@ -23,10 +23,14 @@ export function estadoNoInstante(c: Compra, t: number): EstadoTerminal {
   const total = linhas.reduce((s, l) => s + l.preco * l.qtd, 0);
   const ds = c.divergencias;
 
-  const noFiscal = ds.filter((d) => d.status === 'fiscal' && d.t_fiscal !== null && t >= d.t_fiscal).at(-1);
+  // Caixa com operador: não há aviso na tela; do alerta até a correção, o caso está com o fiscal.
+  const operador = c.compra.tipo === 'operador';
+  const noFiscal = ds
+    .filter((d) => d.t_fiscal !== null && t >= d.t_fiscal && (operador ? t < (d.t_resolucao ?? Infinity) : d.status === 'fiscal'))
+    .at(-1);
   if (noFiscal) return { situacao: 'fiscal', itens: linhas.length, total, divergencia: noFiscal };
 
-  const naTela = ds.filter((d) => t >= d.t_tela && t < (d.t_resolucao ?? Infinity)).at(-1);
+  const naTela = ds.filter((d) => !operador && t >= d.t_tela && t < (d.t_resolucao ?? Infinity)).at(-1);
   if (naTela) return { situacao: 'aviso', itens: linhas.length, total, divergencia: naTela };
 
   const corrigida = ds.filter((d) => d.t_resolucao !== null && t >= d.t_resolucao && t < d.t_resolucao + CORRIGIDO_POR_S).at(-1);

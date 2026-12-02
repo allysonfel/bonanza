@@ -35,6 +35,7 @@ export const DIV = {
 
 export const STATUS = {
   corrigida_pelo_cliente: { nome: 'Cliente corrigiu na tela', variante: 'success' },
+  corrigida_pelo_fiscal: { nome: 'Fiscal corrigiu na tela', variante: 'success' },
   fiscal: { nome: 'Foi para o fiscal', variante: 'error' },
 } as const;
 

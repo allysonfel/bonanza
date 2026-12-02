@@ -10,15 +10,28 @@ import { IconeVisaoGeral, IconeCamera, IconeLoja, IconeAlerta, IconePessoas, Ico
 
 const GRUPOS = [
   {
-    titulo: 'Autoatendimento',
+    titulo: 'Loja',
     abas: [
       { href: '/', label: 'Visão geral', Icone: IconeVisaoGeral },
       { href: '/indicadores', label: 'Indicadores', Icone: IconeComparar },
+      { href: '/fiscal', label: 'Celular do fiscal', Icone: IconePessoas },
+    ],
+  },
+  {
+    titulo: 'Autoatendimento',
+    abas: [
       { href: '/central', label: 'Central dos caixas', Icone: IconeLoja },
       { href: '/ao-vivo', label: 'Terminal ao vivo', Icone: IconeCamera },
       { href: '/alertas', label: 'Divergências', Icone: IconeAlerta },
       { href: '/tela-cliente', label: 'Tela do cliente', Icone: IconeLaptop },
-      { href: '/fiscal', label: 'Celular do fiscal', Icone: IconePessoas },
+    ],
+  },
+  {
+    titulo: 'Caixa com operador',
+    abas: [
+      { href: '/central-operador', label: 'Central dos caixas', Icone: IconeLoja },
+      { href: '/caixa-ao-vivo', label: 'Caixa ao vivo', Icone: IconeCamera },
+      { href: '/alertas-operador', label: 'Alertas do operador', Icone: IconeAlerta },
     ],
   },
   {
@@ -26,16 +39,15 @@ const GRUPOS = [
     abas: [
       { href: '/zonas-regras', label: 'Câmeras e regras', Icone: IconeConfig },
       { href: '/estrategia', label: 'Como funciona', Icone: IconeEscudo },
+      { href: '/fases', label: 'Próximas fases', Icone: IconeAtividade },
     ],
-  },
-  {
-    titulo: 'Depois do piloto',
-    abas: [{ href: '/fases', label: 'Próximas fases', Icone: IconeAtividade }],
   },
 ];
 
 function ehAtiva(pathname: string, href: string) {
-  return href === '/' ? pathname === '/' : pathname.startsWith(href);
+  // detalhe de um alerta do caixa com operador fica sob "Alertas do operador"
+  if (pathname.startsWith('/alertas/caixa-')) return href === '/alertas-operador';
+  return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
@@ -94,7 +106,7 @@ function Rodape() {
         {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
         <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="mx-auto h-7 w-auto object-contain" />
       </div>
-      <p className="mt-2 text-center text-[11px] text-on-surface-variant">Protótipo · vídeos da Intel</p>
+      <p className="mt-2 text-center text-[11px] text-on-surface-variant">Protótipo · vídeos de demonstração</p>
     </div>
   );
 }

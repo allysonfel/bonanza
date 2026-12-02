@@ -23,22 +23,30 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
   const parecidoRegistrado = typeof d.detalhes.parecido_registrado === 'number' ? Math.round(d.detalhes.parecido_registrado * 100) : null;
   const parecidoVisto = typeof d.detalhes.parecido_visto === 'number' ? Math.round(d.detalhes.parecido_visto * 100) : null;
 
-  const passos: { t: number; titulo: string; texto: string; tom: 'neutro' | 'alerta' | 'ok' | 'erro' }[] = [
-    { t: d.t, titulo: 'A câmera viu', texto: DIV[d.tipo].explicacao, tom: 'alerta' },
-    { t: d.t_tela, titulo: 'Aviso na tela do cliente', texto: `“${DIV[d.tipo].tela}”`, tom: 'alerta' },
-  ];
-  if (d.t_resolucao !== null) passos.push({ t: d.t_resolucao, titulo: 'Cliente corrigiu sozinho', texto: `Registrou ${d.bip_resolucao ?? 'o produto'}. O alerta fechou sem ninguém abordar.`, tom: 'ok' });
-  if (d.t_fiscal !== null) {
+  const operador = c.compra.tipo === 'operador';
+  const passos: { t: number; titulo: string; texto: string; tom: 'neutro' | 'alerta' | 'ok' | 'erro' }[] = operador
+    ? [
+        { t: d.t, titulo: 'A câmera do caixa viu', texto: 'O produto passou pelo leitor nas mãos do operador e o PDV não registrou nada nesse momento.', tom: 'alerta' },
+        { t: d.t_fiscal ?? d.t_tela, titulo: 'Fiscal recebe o alerta na hora', texto: 'Sem aviso na tela do caixa (o operador não é avisado). O fiscal recebe o vídeo de 10 s, o produto e o caixa, e confere a sacola antes de o cliente sair.', tom: 'erro' },
+      ]
+    : [
+        { t: d.t, titulo: 'A câmera viu', texto: DIV[d.tipo].explicacao, tom: 'alerta' },
+        { t: d.t_tela, titulo: 'Aviso na tela do cliente', texto: `“${DIV[d.tipo].tela}”`, tom: 'alerta' },
+      ];
+  if (operador) {
+    if (d.t_resolucao !== null) passos.push({ t: d.t_resolucao, titulo: 'Fiscal corrigiu na tela do caixa', texto: `Registrou ${d.bip_resolucao ?? 'o produto'} no PDV. O alerta fechou e o valor entrou no cupom.`, tom: 'ok' });
+  } else if (d.t_resolucao !== null) passos.push({ t: d.t_resolucao, titulo: 'Cliente corrigiu sozinho', texto: `Registrou ${d.bip_resolucao ?? 'o produto'}. O alerta fechou sem ninguém abordar.`, tom: 'ok' });
+  if (!operador && d.t_fiscal !== null) {
     passos.push({ t: c.compra.pagamento_t, titulo: 'Cliente tocou em Pagar sem corrigir', texto: 'O pagamento aguarda o atendente.', tom: 'erro' });
     passos.push({ t: d.t_fiscal, titulo: 'Fiscal recebe o alerta no celular', texto: 'Com o vídeo de 10 s e o produto que faltou.', tom: 'erro' });
   }
 
   return (
     <div>
-      <Link href="/alertas" className="mb-3 inline-block text-xs font-semibold text-primary hover:underline">
-        ← Divergências
+      <Link href={operador ? '/alertas-operador' : '/alertas'} className="mb-3 inline-block text-xs font-semibold text-primary hover:underline">
+        ← {operador ? 'Alertas do operador' : 'Divergências'}
       </Link>
-      <TituloPagina titulo={DIV[d.tipo].curto} descricao={`${c.compra.nome} · ${PAPEL_CAMERA[d.camera]} · aos ${mmss(d.t)} do vídeo · ${d.tipo === 'PRODUTO_DIFERENTE' ? 'troca de produto simulada no cupom (vídeo da Intel)' : `cenário “${DIV[d.tipo].intel}” da Intel`}`}>
+      <TituloPagina titulo={DIV[d.tipo].curto} descricao={`${c.compra.nome} · ${operador ? (c.cameras.find((x) => x.papel === d.camera)?.nome ?? 'Câmera do caixa') : PAPEL_CAMERA[d.camera]} · aos ${mmss(d.t)} do vídeo · ${operador ? 'caixa com operador' : d.tipo === 'PRODUTO_DIFERENTE' ? 'troca de produto simulada no cupom (vídeo da Intel)' : `cenário “${DIV[d.tipo].intel}” da Intel`}`}>
         <Badge variant={STATUS[d.status].variante}>{STATUS[d.status].nome}</Badge>
       </TituloPagina>
 
@@ -136,7 +144,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
               ))}
             </ol>
             <p className="mt-4 border-t border-outline-variant pt-3 text-sm">
-              {d.status === 'corrigida_pelo_cliente' ? 'Entrou no cupom depois do aviso: ' : 'Fora do cupom: '}
+              {d.status === 'corrigida_pelo_cliente' || d.status === 'corrigida_pelo_fiscal' ? 'Entrou no cupom depois do aviso: ' : 'Fora do cupom: '}
               <b>{brl(valor)}</b>
             </p>
           </Secao>
@@ -150,11 +158,11 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
             </Secao>
           )}
 
-          <Link href={`/ao-vivo?compra=${cid}`} className="block rounded border border-outline-variant bg-surface p-4 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
-            Ver a compra inteira no terminal ao vivo →
+          <Link href={operador ? `/caixa-ao-vivo?caixa=${cid}` : `/ao-vivo?compra=${cid}`} className="block rounded border border-outline-variant bg-surface p-4 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
+            {operador ? 'Ver a venda inteira no caixa ao vivo →' : 'Ver a compra inteira no terminal ao vivo →'}
           </Link>
 
-          <Aviso>Vídeo real, encenado pela Intel num autoatendimento de supermercado. {c.compra.cupom_simulado || 'O cupom do PDV é simulado a partir da conferência manual do vídeo.'} Preços de exemplo.</Aviso>
+          <Aviso>{operador ? `Vídeo real (${c.compra.credito}).` : 'Vídeo real, encenado pela Intel num autoatendimento de supermercado.'} {c.compra.cupom_simulado || 'O cupom do PDV é simulado a partir da conferência manual do vídeo.'} Preços de exemplo.</Aviso>
         </div>
       </div>
     </div>

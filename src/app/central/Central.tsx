@@ -13,9 +13,11 @@ import { DIV, brl, mmss } from '@/lib/bonanza/textos-autoatendimento';
 function CartaoTerminal({
   compra: c,
   aoMudarSituacao,
+  operador,
 }: {
   compra: Compra;
   aoMudarSituacao: (id: string, situacao: SituacaoTerminal) => void;
+  operador: boolean;
 }) {
   const cam = c.cameras.find((x) => x.papel === 'sacola') ?? c.cameras[0];
   const containerRef = useRef<HTMLAnchorElement | null>(null);
@@ -23,7 +25,7 @@ function CartaoTerminal({
   const [t, setT] = useState(0);
 
   const estado = estadoNoInstante(c, t);
-  const sit = SITUACAO[estado.situacao];
+  const sit = operador && estado.situacao === 'corrigido' ? { ...SITUACAO.corrigido, nome: 'Fiscal corrigiu' } : operador && estado.situacao === 'fiscal' ? { ...SITUACAO.fiscal, nome: 'Fiscal avisado' } : SITUACAO[estado.situacao];
 
   useEffect(() => {
     aoMudarSituacao(c.compra.id, estado.situacao);
@@ -81,7 +83,7 @@ function CartaoTerminal({
   return (
     <Link
       ref={containerRef}
-      href={`/ao-vivo?compra=${c.compra.id}`}
+      href={operador ? `/caixa-ao-vivo?caixa=${c.compra.id}` : `/ao-vivo?compra=${c.compra.id}`}
       className={cn(
         'group flex flex-col overflow-hidden rounded border bg-surface transition-colors',
         classeBorda,
@@ -142,7 +144,7 @@ function CartaoTerminal({
   );
 }
 
-export function Central({ compras }: { compras: Compra[] }) {
+export function Central({ compras, operador = false }: { compras: Compra[]; operador?: boolean }) {
   const [situacoes, setSituacoes] = useState<Record<string, SituacaoTerminal>>(() =>
     Object.fromEntries(compras.map((c) => [c.compra.id, estadoNoInstante(c, 0).situacao])),
   );
@@ -158,17 +160,21 @@ export function Central({ compras }: { compras: Compra[] }) {
   return (
     <div className="space-y-6">
       <TituloPagina
-        titulo="Central dos autoatendimentos"
-        descricao="Todos os autoatendimentos da loja ao mesmo tempo, cada um com a câmera analisando e a situação da compra. Clique num terminal para ver a compra completa."
+        titulo={operador ? 'Central dos caixas com operador' : 'Central dos autoatendimentos'}
+        descricao={
+          operador
+            ? 'Todos os caixas com operador ao mesmo tempo, cada um com a câmera do caixa analisando e a situação da venda. Sem aviso na tela: o alerta vai direto ao fiscal. Clique num caixa para ver a venda completa.'
+            : 'Todos os autoatendimentos da loja ao mesmo tempo, cada um com a câmera analisando e a situação da compra. Clique num terminal para ver a compra completa.'
+        }
       >
         <div className="rounded border border-outline-variant bg-surface px-3 py-1.5 text-xs font-medium tabular-nums text-on-surface-variant">
-          {compras.length} terminais · {comAviso} com aviso na tela · {noFiscal} aguardando fiscal
+          {operador ? `${compras.length} caixas · ${noFiscal} com o fiscal` : `${compras.length} terminais · ${comAviso} com aviso na tela · ${noFiscal} aguardando fiscal`}
         </div>
       </TituloPagina>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {compras.map((c) => (
-          <CartaoTerminal key={c.compra.id} compra={c} aoMudarSituacao={aoMudarSituacao} />
+          <CartaoTerminal key={c.compra.id} compra={c} aoMudarSituacao={aoMudarSituacao} operador={operador} />
         ))}
       </div>
     </div>

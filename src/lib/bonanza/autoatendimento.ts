@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 export type TipoDiv = 'ITEM_SEM_BIP' | 'ITENS_JUNTOS' | 'ITEM_FORA_DO_FLUXO' | 'ITEM_NO_CESTO' | 'PRODUTO_DIFERENTE';
-export type StatusDiv = 'corrigida_pelo_cliente' | 'fiscal';
+export type StatusDiv = 'corrigida_pelo_cliente' | 'corrigida_pelo_fiscal' | 'fiscal';
 
 export type Camera = { papel: 'cesto' | 'leitor' | 'sacola'; nome: string; video: string; largura: number; altura: number; duracao: number; zonas: { id: string; poli: [number, number][] }[] };
 export type LinhaCupom = { t: number; produto: string; qtd: number; preco: number };
@@ -30,7 +30,7 @@ export type Divergencia = {
 };
 
 export type Compra = {
-  compra: { id: string; nome: string; terminal: string; credito: string; pagamento_t: number; resumo: string; cupom_simulado: string };
+  compra: { id: string; nome: string; terminal: string; credito: string; pagamento_t: number; resumo: string; cupom_simulado: string; tipo?: 'autoatendimento' | 'operador' };
   cameras: Camera[];
   cupom: LinhaCupom[];
   faltou_no_cupom: { produto: string; qtd: number; preco: number; divergencia: TipoDiv }[];
@@ -43,10 +43,12 @@ export type Compra = {
 };
 
 export const COMPRAS = ['compra-1', 'compra-2', 'compra-3', 'compra-4', 'compra-5', 'compra-6'];
+/** Caixas com operador: seção própria, fora dos números do autoatendimento. */
+export const CAIXAS = ['caixa-1', 'caixa-3', 'caixa-2', 'caixa-4'];
 export const pasta = (compra: string) => `/bonanza/autoatendimento/${compra}`;
 
 export async function lerCompra(id: string): Promise<Compra | null> {
-  if (!COMPRAS.includes(id)) return null;
+  if (!COMPRAS.includes(id) && !CAIXAS.includes(id)) return null;
   try {
     return JSON.parse(await readFile(path.join(process.cwd(), 'public', 'autoatendimento', id, 'dados.json'), 'utf8')) as Compra;
   } catch {
@@ -56,6 +58,10 @@ export async function lerCompra(id: string): Promise<Compra | null> {
 
 export async function todasCompras(): Promise<Compra[]> {
   return (await Promise.all(COMPRAS.map(lerCompra))).filter((c): c is Compra => c !== null);
+}
+
+export async function todosCaixas(): Promise<Compra[]> {
+  return (await Promise.all(CAIXAS.map(lerCompra))).filter((c): c is Compra => c !== null);
 }
 
 export async function lerRegras(): Promise<{ ajustes: Record<string, number | string>; divergencias: Record<TipoDiv, { nome: string; cenario_intel: string; gatilho: string; tela: string; resolve_quando: string; limite_s?: number; limite_ocupacao?: number }> } | null> {
@@ -68,11 +74,14 @@ export async function lerRegras(): Promise<{ ajustes: Record<string, number | st
 
 /** Valor do produto que faltou no cupom (preço x quantidade). */
 export function valorDivergencia(c: Compra, d: Divergencia): number {
-  if (d.status === 'corrigida_pelo_cliente' && d.bip_resolucao) {
+  if ((d.status === 'corrigida_pelo_cliente' || d.status === 'corrigida_pelo_fiscal') && d.bip_resolucao) {
     const l = c.cupom.find((x) => x.produto === d.bip_resolucao);
     return l ? l.preco * l.qtd : 0;
   }
-  const f = c.faltou_no_cupom.find((x) => x.divergencia === d.tipo);
+  // várias divergências do mesmo tipo na compra: a 1ª pega o 1º item que faltou, a 2ª o 2º...
+  const mesmos = c.faltou_no_cupom.filter((x) => x.divergencia === d.tipo);
+  const ordem = c.divergencias.filter((x) => x.tipo === d.tipo).sort((x, y) => x.t - y.t).findIndex((x) => x.id === d.id);
+  const f = mesmos[Math.max(0, ordem)] ?? mesmos[0];
   if (!f) return 0;
   if (d.tipo === 'PRODUTO_DIFERENTE') {
     // troca: a perda é o que faltou pagar (preço do produto visto menos o que foi cobrado no lugar dele)
