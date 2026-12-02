@@ -1,0 +1,47 @@
+import Link from 'next/link';
+import { TituloPagina } from '@/components/bonanza/Comum';
+import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { pastaEpi, todasCamerasEpi } from '@/lib/bonanza/epi';
+import { mmss } from '@/lib/bonanza/textos-autoatendimento';
+
+export const dynamic = 'force-dynamic';
+
+export default async function AlertasEpi() {
+  const cams = await todasCamerasEpi();
+  const alertas = cams.flatMap((c) => c.alertas.map((a) => ({ a, c })));
+  const pessoas = cams.reduce((s, c) => s + c.pessoas.filter((p) => p.status !== '?').length, 0);
+  const comTouca = cams.reduce((s, c) => s + c.pessoas.filter((p) => p.status === 'com').length, 0);
+  return (
+    <div className="space-y-6">
+      <TituloPagina titulo="Alertas de EPI" descricao="Cada pessoa vista sem touca numa área de manipulação, com a foto do momento e a câmera. O alerta vai para o celular do fiscal na hora." />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card><p className="text-xs text-on-surface-variant">Pessoas analisadas nas áreas</p><p className="mt-1 text-2xl font-bold tabular-nums text-on-surface">{pessoas}</p></Card>
+        <Card><p className="text-xs text-on-surface-variant">De touca</p><p className="mt-1 text-2xl font-bold tabular-nums text-[var(--color-success)]">{comTouca}</p></Card>
+        <Card><p className="text-xs text-on-surface-variant">Alertas (sem touca)</p><p className="mt-1 text-2xl font-bold tabular-nums text-error">{alertas.length}</p></Card>
+      </div>
+      {alertas.length === 0 ? (
+        <Card><p className="text-sm text-on-surface-variant">Nenhum alerta.</p></Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {alertas.map(({ a, c }) => (
+            <Card key={`${c.camera.id}-${a.id}`} className="overflow-hidden p-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${pastaEpi(c.camera.id)}/evidencias/${a.quadro}`} alt={`Pessoa sem touca em ${c.camera.nome}`} className="aspect-video w-full bg-black object-contain" />
+              <div className="flex items-center justify-between gap-3 p-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold text-on-surface">Pessoa sem touca</span>
+                    <Badge variant="error">Fiscal avisado</Badge>
+                  </div>
+                  <p className="mt-1 text-xs text-on-surface-variant">{c.camera.nome} · {c.camera.setor} · {mmss(a.t)} do trecho</p>
+                </div>
+                <Link href={`/epi/ao-vivo?camera=${c.camera.id}&t=${a.t}`} className="shrink-0 text-xs font-semibold text-primary hover:underline">Ver o momento →</Link>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

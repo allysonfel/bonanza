@@ -35,6 +35,14 @@ const GRUPOS = [
     ],
   },
   {
+    titulo: 'EPI (touca)',
+    abas: [
+      { href: '/epi', label: 'Central do EPI', Icone: IconeLoja },
+      { href: '/epi/ao-vivo', label: 'EPI ao vivo', Icone: IconeCamera },
+      { href: '/epi/alertas', label: 'Alertas de EPI', Icone: IconeAlerta },
+    ],
+  },
+  {
     titulo: 'Configuração',
     abas: [
       { href: '/zonas-regras', label: 'Câmeras e regras', Icone: IconeConfig },
@@ -47,6 +55,7 @@ const GRUPOS = [
 function ehAtiva(pathname: string, href: string) {
   // detalhe de um alerta do caixa com operador fica sob "Alertas do operador"
   if (pathname.startsWith('/alertas/caixa-')) return href === '/alertas-operador';
+  if (href === '/epi') return pathname === '/epi';
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 }
 
