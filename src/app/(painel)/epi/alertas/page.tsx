@@ -18,7 +18,11 @@ export default async function AlertasEpi({ searchParams }: { searchParams: Promi
   const comTouca = cams.reduce((s, c) => s + c.pessoas.filter((p) => p.status === 'com').length, 0);
   return (
     <div className="space-y-6">
-      <TituloPagina titulo="Alertas de EPI" />
+      <TituloPagina titulo="Alertas de EPI">
+        <Link href="/historico?modulo=epi" className="rounded-sm border border-outline-variant px-4 py-2 text-xs font-semibold uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-low">
+          Histórico por data →
+        </Link>
+      </TituloPagina>
       <div className="grid gap-4 sm:grid-cols-3">
         <Card><p className="text-xs text-on-surface-variant">Pessoas analisadas nas áreas</p><p className="mt-1 text-2xl font-bold tabular-nums text-on-surface">{pessoas}</p></Card>
         <Card><p className="text-xs text-on-surface-variant">De touca</p><p className="mt-1 text-2xl font-bold tabular-nums text-[var(--color-success)]">{comTouca}</p></Card>

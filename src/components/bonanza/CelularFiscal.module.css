@@ -178,8 +178,6 @@
 .bloco small { display: block; font-size: 10.5px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.12em; }
 .bloco p { margin: 5px 0 0; font-size: 14px; line-height: 1.45; }
 .bloco p i { color: var(--ink-2); }
-.resolverDaqui { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 13px 14px; display: flex; flex-direction: column; gap: 8px; }
-.resolverDaqui small { display: block; font-size: 10.5px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.12em; }
 
 .botao { width: 100%; min-height: 52px; border: none; border-radius: 12px; font-family: var(--body); font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-brand); background: var(--brand); cursor: pointer; transition: transform 0.12s var(--ease), filter 0.15s; }
 .botao:hover { filter: brightness(1.05); }

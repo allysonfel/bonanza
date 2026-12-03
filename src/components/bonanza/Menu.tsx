@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { LogoAIP } from '@/components/shopping/Logo';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
-import { IconeVisaoGeral, IconeCamera, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeComparar } from '@/components/ui/icones';
+import { IconeVisaoGeral, IconeCamera, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeComparar, IconeCalendario } from '@/components/ui/icones';
 
 const GRUPOS = [
   {
@@ -24,6 +24,7 @@ const GRUPOS = [
       { href: '/alertas', label: 'Autoatendimento', Icone: IconeAlerta },
       { href: '/alertas-operador', label: 'Caixa com operador', Icone: IconeAlerta },
       { href: '/epi/alertas', label: 'EPI', Icone: IconeAlerta },
+      { href: '/historico', label: 'Histórico', Icone: IconeCalendario },
     ],
   },
   {

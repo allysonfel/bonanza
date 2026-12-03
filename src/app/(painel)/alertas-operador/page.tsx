@@ -18,7 +18,11 @@ export default async function AlertasOperador({ searchParams }: { searchParams: 
 
   return (
     <div>
-      <TituloPagina titulo="Alertas do operador" />
+      <TituloPagina titulo="Alertas do operador">
+        <Link href="/historico?modulo=operador" className="rounded-sm border border-outline-variant px-4 py-2 text-xs font-semibold uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-low">
+          Histórico por data →
+        </Link>
+      </TituloPagina>
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <div className="hud rounded border border-outline-variant bg-surface p-4">
