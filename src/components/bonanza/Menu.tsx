@@ -27,6 +27,14 @@ const GRUPOS = [
     ],
   },
   {
+    titulo: 'Ao vivo',
+    abas: [
+      { href: '/ao-vivo', label: 'Autoatendimento', Icone: IconeCamera },
+      { href: '/caixa-ao-vivo', label: 'Caixa com operador', Icone: IconeCamera },
+      { href: '/epi/ao-vivo', label: 'EPI', Icone: IconeCamera },
+    ],
+  },
+  {
     titulo: 'Configuração',
     abas: [
       { href: '/zonas-regras', label: 'Zonas e regras', Icone: IconeConfig },
@@ -38,7 +46,6 @@ const GRUPOS = [
 function ehAtiva(pathname: string, href: string) {
   // detalhe de um alerta do caixa com operador fica sob "Alertas do operador"
   if (pathname.startsWith('/alertas/caixa-')) return href === '/alertas-operador';
-  if (/^\/(ao-vivo|caixa-ao-vivo|epi\/ao-vivo)/.test(pathname)) return href === '/cameras';
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 }
 
