@@ -85,16 +85,11 @@ function CartaoTerminal({
       ref={containerRef}
       href={operador ? `/caixa-ao-vivo?caixa=${c.compra.id}` : `/ao-vivo?compra=${c.compra.id}`}
       className={cn(
-        'hud group flex flex-col overflow-hidden rounded border bg-surface transition-colors',
+        'hud group flex flex-col rounded border bg-surface p-2 transition-colors',
         classeBorda,
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-outline-variant px-3 py-2.5">
-        <span className="truncate text-sm font-semibold text-on-surface">{c.compra.terminal}</span>
-        <Badge variant={sit.tom}>{sit.nome}</Badge>
-      </div>
-
-      <div className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: 16 / 9 }}>
+      <div className="moldura-ia relative w-full bg-black" style={{ aspectRatio: 16 / 9 }}>
         <video
           ref={videoRef}
           src={cam.video}
@@ -111,12 +106,16 @@ function CartaoTerminal({
         >
           <Quadro cam={cam} t={t} divs={c.divergencias} grande={false} />
         </div>
-        <span className="pointer-events-none absolute bottom-1.5 right-2 rounded bg-black/65 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-white">
+        <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-[3] rounded-full bg-black/60 px-2 py-0.5 font-mono text-[10px] tabular-nums text-white backdrop-blur-sm">
           <span className="mr-1 text-[#ff5a5a]">●</span><span suppressHydrationWarning>{new Date().toLocaleTimeString('pt-BR')}</span>
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-1.5 px-3 py-2.5">
+      <div className="flex flex-1 flex-col justify-between gap-1.5 px-1.5 pb-1 pt-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-sm font-semibold text-on-surface">{c.compra.terminal}</span>
+          <Badge variant={sit.tom}>{sit.nome}</Badge>
+        </div>
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-medium text-on-surface tabular-nums">
             {estado.itens} {estado.itens === 1 ? 'item' : 'itens'} · {brl(estado.total)}

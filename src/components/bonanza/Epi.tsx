@@ -67,21 +67,21 @@ export function CartaoCameraEpi({ c }: { c: CameraEpi }) {
   const semAgora = q?.p.filter((p) => p.s === 'sem').length ?? 0;
   const pessoasAgora = q?.p.length ?? 0;
   return (
-    <Link href={`/epi/ao-vivo?camera=${c.camera.id}`} className={cn('hud group flex flex-col overflow-hidden rounded border bg-surface transition-colors', semAgora ? 'border-error ring-1 ring-error/40' : 'border-outline-variant hover:border-primary/60')}>
-      <div className="flex items-center justify-between gap-2 border-b border-outline-variant px-3 py-2.5">
+    <Link href={`/epi/ao-vivo?camera=${c.camera.id}`} className={cn('hud group flex flex-col rounded border bg-surface p-2 transition-colors', semAgora ? 'border-error ring-1 ring-error/40' : 'border-outline-variant hover:border-primary/60')}>
+      <div className="moldura-ia relative w-full bg-black" style={{ aspectRatio: 16 / 9 }}>
+        <video ref={ref} src={c.camera.video} autoPlay muted loop playsInline preload="metadata" className="absolute inset-0 h-full w-full object-contain" />
+        <div className="pointer-events-none absolute left-1/2 top-0 h-full max-w-full -translate-x-1/2" style={{ aspectRatio: c.camera.largura / c.camera.altura }}>
+          <MarcasEpi c={c} t={t} grande={false} />
+        </div>
+        <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-[3] rounded-full bg-black/60 px-2 py-0.5 font-mono text-[10px] tabular-nums text-white backdrop-blur-sm"><span className="mr-1 text-[#ff5a5a]">●</span><span suppressHydrationWarning>{new Date().toLocaleTimeString('pt-BR')}</span></span>
+      </div>
+      <div className="flex items-center justify-between gap-2 px-1.5 pt-3">
         <span className="truncate text-sm font-semibold text-on-surface">
           {c.camera.nome} <span className="font-normal text-on-surface-variant">· {c.camera.setor}</span>
         </span>
         {semAgora ? <Badge variant="error">{semAgora === 1 ? '1 sem touca' : `${semAgora} sem touca`}</Badge> : <Badge variant="success">Em ordem</Badge>}
       </div>
-      <div className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: 16 / 9 }}>
-        <video ref={ref} src={c.camera.video} autoPlay muted loop playsInline preload="metadata" className="absolute inset-0 h-full w-full object-contain" />
-        <div className="pointer-events-none absolute left-1/2 top-0 h-full max-w-full -translate-x-1/2" style={{ aspectRatio: c.camera.largura / c.camera.altura }}>
-          <MarcasEpi c={c} t={t} grande={false} />
-        </div>
-        <span className="pointer-events-none absolute bottom-1.5 right-2 rounded bg-black/65 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-white"><span className="mr-1 text-[#ff5a5a]">●</span><span suppressHydrationWarning>{new Date().toLocaleTimeString('pt-BR')}</span></span>
-      </div>
-      <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-xs">
+      <div className="flex items-center justify-between gap-2 px-1.5 pb-1 pt-1.5 text-xs">
         <span className="text-on-surface-variant">
           {pessoasAgora} {pessoasAgora === 1 ? 'pessoa' : 'pessoas'} na imagem · {c.alertas.length} {c.alertas.length === 1 ? 'alerta' : 'alertas'} hoje
         </span>

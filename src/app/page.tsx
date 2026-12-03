@@ -40,7 +40,7 @@ export default async function VisaoGeral() {
       foto: `${pasta('compra-1')}/camera-sacola.jpg`,
       numero: divs.length,
       rotulo: divs.length === 1 ? 'produto sem registro' : 'produtos sem registro',
-      frase: `${naTela} o cliente corrigiu sozinho · ${divs.length - naTela} com o fiscal`,
+      chips: [`${naTela} corrigidos na tela`, `${divs.length - naTela} com o fiscal`, `${compras.length} compras`],
     },
     {
       titulo: 'Caixa com operador',
@@ -48,7 +48,7 @@ export default async function VisaoGeral() {
       foto: `${pasta('caixa-3')}/camera-sacola.jpg`,
       numero: divsOp.length,
       rotulo: divsOp.length === 1 ? 'produto sem registro' : 'produtos sem registro',
-      frase: 'todos conferidos pelo fiscal na saída',
+      chips: ['conferidos na saída', `${caixas.length} vendas`],
     },
     {
       titulo: 'EPI (touca)',
@@ -56,7 +56,7 @@ export default async function VisaoGeral() {
       foto: `${pastaEpi('epi-acougue')}/capa.jpg`,
       numero: semTouca,
       rotulo: semTouca === 1 ? 'pessoa sem touca' : 'pessoas sem touca',
-      frase: `em ${setoresEpi.length} de ${epi.length} setores · fiscal avisado`,
+      chips: [`${setoresEpi.length} de ${epi.length} setores`, 'fiscal avisado'],
     },
   ];
 
@@ -96,7 +96,7 @@ export default async function VisaoGeral() {
 
   return (
     <div>
-      <TituloPagina titulo={ola.titulo} descricao={ola.dia}>
+      <TituloPagina titulo={ola.titulo} descricao={`Sua central de segurança está acompanhando a loja em tempo real. ${ola.dia}.`}>
         <Badge variant="success">● Monitorando · {cameras} câmeras</Badge>
       </TituloPagina>
 
@@ -108,23 +108,30 @@ export default async function VisaoGeral() {
         </p>
       </Card>
 
-      <div className="mb-8 grid gap-4 md:grid-cols-3">
+      <div className="mb-10 grid gap-5 md:grid-cols-3">
         {AREAS.map((a) => (
-          <Link key={a.titulo} href={a.href} className="hud group block overflow-hidden rounded border border-outline-variant bg-surface">
-            <div className="relative aspect-video bg-black">
+          <Link key={a.titulo} href={a.href} className="hud group block rounded border border-outline-variant bg-surface p-2">
+            <div className="moldura-ia aspect-video bg-black">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={a.foto} alt={a.titulo} className="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100" />
-              <span className="absolute left-2 top-2 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
-                <span className="text-[#ff5a5a]">●</span> Ao vivo
+              <img src={a.foto} alt={a.titulo} className="h-full w-full object-cover" />
+              <span className="absolute bottom-2.5 left-2.5 z-[3] inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold uppercase text-white backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ff5a5a]" /> Ao vivo
               </span>
             </div>
-            <div className="p-4">
-              <p className="text-sm font-semibold text-on-surface">{a.titulo}</p>
+            <div className="px-2 pb-2 pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-on-surface">{a.titulo}</p>
+                <span className="text-xs font-semibold text-on-surface-variant transition-colors group-hover:text-primary">Abrir →</span>
+              </div>
               <p className="mt-2 flex items-baseline gap-2">
-                <span className="text-3xl font-bold tabular-nums text-on-surface">{a.numero}</span>
+                <span className="text-4xl font-bold tabular-nums text-on-surface">{a.numero}</span>
                 <span className="text-sm text-on-surface-variant">{a.rotulo}</span>
               </p>
-              <p className="mt-1 text-xs text-on-surface-variant">{a.frase}</p>
+              <div className="mt-3 flex flex-wrap gap-1.5 border-t border-outline-variant pt-3">
+                {a.chips.map((c) => (
+                  <span key={c} className="rounded-full bg-surface-container-low px-2.5 py-0.5 text-xs text-on-surface-variant">{c}</span>
+                ))}
+              </div>
             </div>
           </Link>
         ))}
@@ -134,18 +141,20 @@ export default async function VisaoGeral() {
         <h2 className="text-lg font-bold text-on-surface">Últimos alertas</h2>
         <Link href="/alertas" className="text-xs font-semibold text-primary hover:underline">Ver todos →</Link>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {alertas.map((a) => (
-          <Link key={a.href + a.hora} href={a.href} className="hud block overflow-hidden rounded border border-outline-variant bg-surface">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={a.foto} alt={a.titulo} className="aspect-video w-full bg-black object-cover" />
-            <div className="p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-on-surface">{a.titulo}</span>
-                <span className="font-mono text-xs tabular-nums text-on-surface-variant">{a.hora.slice(0, 5)}</span>
+          <Link key={a.href + a.hora} href={a.href} className="hud group block rounded border border-outline-variant bg-surface p-2">
+            <div className="moldura-ia aspect-video bg-black">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={a.foto} alt={a.titulo} className="h-full w-full object-cover" />
+              <span className="absolute bottom-2.5 right-2.5 z-[3] rounded-full bg-black/60 px-2 py-0.5 font-mono text-[10px] tabular-nums text-white backdrop-blur-sm">{a.hora.slice(0, 5)}</span>
+            </div>
+            <div className="px-1.5 pb-1.5 pt-3">
+              <p className="truncate text-sm font-semibold text-on-surface">{a.titulo}</p>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="truncate text-xs text-on-surface-variant">{a.onde}</span>
+                <Badge variant={a.tom} className="shrink-0">{a.status}</Badge>
               </div>
-              <p className="mt-0.5 text-xs text-on-surface-variant">{a.onde}</p>
-              <Badge variant={a.tom} className="mt-2">{a.status}</Badge>
             </div>
           </Link>
         ))}
