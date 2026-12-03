@@ -19,7 +19,7 @@ export default async function CaixaAoVivo({ searchParams }: { searchParams: Prom
       <Link href="/cameras?area=operador" className="mb-2 inline-block text-xs font-semibold text-on-surface-variant hover:text-primary">← Câmeras</Link>
       <TituloPagina titulo="Caixa ao vivo">
         {todos.length > 1 && (
-          <div className="flex flex-wrap gap-1 rounded border border-outline-variant bg-surface p-1">
+          <div className="flex max-w-full gap-1 overflow-x-auto rounded border border-outline-variant bg-surface p-1 [scrollbar-width:none]">
             {todos.map((c) => (
               <Link key={c.compra.id} href={`/caixa-ao-vivo?caixa=${c.compra.id}`} className={cn('rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', c.compra.id === id ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container-low')}>
                 {c.compra.terminal}

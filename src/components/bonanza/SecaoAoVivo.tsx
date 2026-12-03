@@ -15,7 +15,7 @@ function Cabecalho({ abas, atual, base, param }: { abas: Aba[]; atual: string; b
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-lg font-bold text-on-surface">Alertas em vídeo</h2>
       {abas.length > 1 && (
-        <div className="flex flex-wrap gap-1 rounded border border-outline-variant bg-surface p-1">
+        <div className="flex max-w-full gap-1 overflow-x-auto rounded border border-outline-variant bg-surface p-1 [scrollbar-width:none]">
           {abas.map((a) => (
             <Link
               key={a.id}

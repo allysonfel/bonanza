@@ -18,7 +18,7 @@ export default async function EpiAoVivoPage({ searchParams }: { searchParams: Pr
     <div>
       <Link href="/cameras?area=epi" className="mb-2 inline-block text-xs font-semibold text-on-surface-variant hover:text-primary">← Câmeras</Link>
       <TituloPagina titulo="EPI ao vivo">
-        <div className="flex flex-wrap gap-1 rounded border border-outline-variant bg-surface p-1">
+        <div className="flex max-w-full gap-1 overflow-x-auto rounded border border-outline-variant bg-surface p-1 [scrollbar-width:none]">
           {todas.map((x) => (
             <Link key={x.camera.id} href={`/epi/ao-vivo?camera=${x.camera.id}`} className={cn('rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', x.camera.id === id ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container-low')}>
               {x.camera.nome}

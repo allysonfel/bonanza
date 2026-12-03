@@ -199,6 +199,15 @@ html.dark .tema-shopping :is(a, button).hud:hover {
 }
 
 
+/* Abas de filtro (barra com rolagem lateral no celular) */
+.tema-shopping main a.rounded-sm.px-3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 /* ---------- toque no celular ----------
  * Abas de filtro e links de texto pequenos ganham altura mínima de toque. */
 @media (max-width: 640px) {

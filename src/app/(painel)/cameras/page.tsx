@@ -37,7 +37,7 @@ export default async function Cameras({ searchParams }: { searchParams: Promise<
   return (
     <div className="space-y-8">
       <TituloPagina titulo="Câmeras">
-        <div className="flex flex-wrap gap-1 rounded border border-outline-variant bg-surface p-1">
+        <div className="flex max-w-full gap-1 overflow-x-auto rounded border border-outline-variant bg-surface p-1 [scrollbar-width:none]">
           {AREAS.map((a) => (
             <Link
               key={a.id}

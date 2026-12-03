@@ -32,13 +32,13 @@ export default async function Indicadores() {
       <TituloPagina titulo="Indicadores" />
 
       <Secao titulo="Hoje" descricao={`${compras.length} compras no autoatendimento e ${caixas.length} vendas nos caixas com operador.`} className="mb-6">
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <StatCard label="Cliente corrigiu na tela" value={pct(corrigidas.length, divs.length)} hint={`${corrigidas.length} de ${divs.length} divergências, sem atendente`} tone="primary" />
           <StatCard label="Compras com chamada ao fiscal" value={pct(comprasComFiscal, compras.length)} hint={`${comprasComFiscal} de ${compras.length} compras`} tone={comprasComFiscal ? 'warning' : 'neutral'} />
           <StatCard label="Tempo até o aviso" value={seg(tempoAviso)} hint="da câmera ver até a tela do cliente avisar" />
           <StatCard label="Alertas no caixa com operador" value={divsOp.length} hint={`${brl(valorOp)} conferidos pelo fiscal`} />
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <StatCard label="Entrou no cupom" value={brl(recuperado)} hint="o cliente corrigiu depois do aviso" tone="primary" />
           <StatCard label="Foi ao fiscal" value={brl(aoFiscal)} hint="o cliente ia pagar sem corrigir" tone={aoFiscal ? 'error' : 'neutral'} />
           <StatCard label="Perda evitada" value={brl(recuperado + aoFiscal + valorOp)} hint="autoatendimento e caixas com operador" tone="primary" />
