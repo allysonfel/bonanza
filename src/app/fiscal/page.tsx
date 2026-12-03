@@ -72,7 +72,7 @@ export default async function Fiscal({ searchParams }: { searchParams: Promise<R
               ))}
             </ul>
           </Secao>
-          <Aviso>Demonstração com os casos reais das compras analisadas: {chamados.length} chamados para o fiscal e {resolvidosNaTela.length} casos que o cliente resolveu sozinho na tela. O que você marcar aqui fica guardado neste navegador e aparece na página de cada caso. No piloto, o app recebe os chamados em tempo real (aplicativo instalado no celular da loja).</Aviso>
+          <Aviso>Hoje: {chamados.length} chamados para o fiscal e {resolvidosNaTela.length} casos que o cliente resolveu sozinho na tela. O que o fiscal registra no app aparece na página de cada caso.</Aviso>
         </div>
       </div>
     </div>

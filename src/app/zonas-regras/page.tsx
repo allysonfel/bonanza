@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { TituloPagina, Secao, Tabela, Aviso } from '@/components/bonanza/Comum';
+import { TituloPagina, Secao, Tabela } from '@/components/bonanza/Comum';
 import { lerCompra, lerRegras, pasta, type TipoDiv } from '@/lib/bonanza/autoatendimento';
 import { DIV } from '@/lib/bonanza/textos-autoatendimento';
 
@@ -21,7 +21,7 @@ export default async function Regras() {
 
   return (
     <div>
-      <TituloPagina titulo="Câmeras e regras" descricao="Três câmeras em cima de cada terminal e cinco regras para os cenários de fraude no autoatendimento. Os limites ficam num arquivo de configuração e são calibrados no piloto." />
+      <TituloPagina titulo="Câmeras e regras" descricao="Três câmeras em cima de cada terminal e cinco regras para os casos de fraude no autoatendimento. Os limites são ajustados na instalação de cada loja." />
 
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         {c.cameras.map((cam) => (
@@ -46,12 +46,11 @@ export default async function Regras() {
 
       <Secao titulo="Regras" className="mb-6" descricao="Cada uma compara o que a câmera viu com o que o PDV registrou.">
         <Tabela
-          cabecalho={['Divergência', 'Cenário da Intel', 'Quando dispara', 'Aviso na tela', 'Fecha sozinha quando']}
+          cabecalho={['Divergência', 'Quando dispara', 'Aviso na tela', 'Fecha sozinha quando']}
           linhas={tipos.map((t) => {
             const r = regras.divergencias[t];
             return [
               <span key="n" className="font-semibold">{DIV[t].curto}</span>,
-              <span key="i" className="text-xs">{r.cenario_intel}</span>,
               <span key="g" className="text-xs">
                 {r.gatilho}
                 {r.limite_s ? ` (mais de ${r.limite_s} s)` : ''}
@@ -87,8 +86,6 @@ export default async function Regras() {
           <dd className="text-right">quando o cliente toca em Pagar</dd>
         </dl>
       </Secao>
-
-      <Aviso>Fonte: arquivo <code>regras.yaml</code> do motor. O ciclo aviso na tela → fiscal é o da Everseen; os cinco cenários cobrem os casos encenados pela Intel no projeto aberto intel-retail/loss-prevention e a troca de produto na balança.</Aviso>
     </div>
   );
 }

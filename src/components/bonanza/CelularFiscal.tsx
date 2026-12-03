@@ -372,7 +372,7 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
       </div>
       <div className="mt-4 flex justify-center">
         <button type="button" onClick={iniciarDemo} className="rounded border border-outline-variant bg-surface px-4 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-low">
-          Reiniciar demonstração
+          Recomeçar o turno
         </button>
       </div>
     </div>

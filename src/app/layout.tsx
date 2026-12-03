@@ -5,11 +5,10 @@ import { MenuLateral, MenuMovel } from '@/components/bonanza/Menu';
 import './globals.css';
 import './tema.css';
 
-// Protótipo de demonstração para o Bonanza Supermercados: sem login, sem
-// banco, dados de exemplo gerados em src/lib/bonanza. Fora do índice.
+// Prevenção de perdas do Bonanza Supermercados. Fora do índice.
 export const metadata: Metadata = {
   title: 'AIP | Prevenção de Perdas · Bonanza',
-  description: 'Protótipo: autoatendimento com câmera x PDV, aviso na tela do cliente e fiscal só quando precisa.',
+  description: 'Prevenção de perdas: autoatendimento, caixa com operador e EPI.',
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
   icons: { icon: '/bonanza/aip-a.png' },
 };

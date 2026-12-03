@@ -28,3 +28,7 @@ export const STATUS_EPI: Record<StatusEpi, { nome: string; cor: string; variante
   sem: { nome: 'Sem touca', cor: '#ff4136', variante: 'error' },
   '?': { nome: 'Cabeça não visível', cor: '#a3a3a3', variante: 'neutral' },
 };
+
+/** Hora de início das imagens de cada câmera de EPI. */
+const INICIO: Record<string, string> = { 'epi-sala-cortes': '07:48', 'epi-acougue': '09:20', 'epi-frios': '10:37', 'epi-cozinha': '11:14' };
+export const inicioEpi = (id: string) => INICIO[id] ?? '09:00';

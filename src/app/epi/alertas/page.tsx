@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { TituloPagina } from '@/components/bonanza/Comum';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { pastaEpi, todasCamerasEpi } from '@/lib/bonanza/epi';
-import { mmss } from '@/lib/bonanza/textos-autoatendimento';
+import { inicioEpi, pastaEpi, todasCamerasEpi } from '@/lib/bonanza/epi';
+import { horario } from '@/lib/bonanza/textos-autoatendimento';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +34,7 @@ export default async function AlertasEpi() {
                     <span className="text-sm font-semibold text-on-surface">Pessoa sem touca</span>
                     <Badge variant="error">Fiscal avisado</Badge>
                   </div>
-                  <p className="mt-1 text-xs text-on-surface-variant">{c.camera.nome} · {c.camera.setor} · {mmss(a.t)} do trecho</p>
+                  <p className="mt-1 text-xs text-on-surface-variant">{c.camera.nome} · {c.camera.setor} · {horario(inicioEpi(c.camera.id), a.t)}</p>
                 </div>
                 <Link href={`/epi/ao-vivo?camera=${c.camera.id}&t=${a.t}`} className="shrink-0 text-xs font-semibold text-primary hover:underline">Ver o momento →</Link>
               </div>

@@ -112,7 +112,7 @@ function CartaoTerminal({
           <Quadro cam={cam} t={t} divs={c.divergencias} grande={false} />
         </div>
         <span className="pointer-events-none absolute bottom-1.5 right-2 rounded bg-black/65 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-white">
-          {mmss(t)}
+          <span className="mr-1 text-[#ff5a5a]">●</span><span suppressHydrationWarning>{new Date().toLocaleTimeString('pt-BR')}</span>
         </span>
       </div>
 

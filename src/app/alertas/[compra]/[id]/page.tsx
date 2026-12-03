@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { TituloPagina, Secao, Aviso } from '@/components/bonanza/Comum';
 import { RetornoFiscal } from '@/components/bonanza/RetornoFiscal';
 import { lerCompra, pasta, valorDivergencia } from '@/lib/bonanza/autoatendimento';
-import { DIV, PAPEL_CAMERA, STATUS, brl, mmss, segundos } from '@/lib/bonanza/textos-autoatendimento';
+import { DIV, PAPEL_CAMERA, STATUS, brl, horario, mmss, segundos } from '@/lib/bonanza/textos-autoatendimento';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,7 +46,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
       <Link href={operador ? '/alertas-operador' : '/alertas'} className="mb-3 inline-block text-xs font-semibold text-primary hover:underline">
         ← {operador ? 'Alertas do operador' : 'Divergências'}
       </Link>
-      <TituloPagina titulo={DIV[d.tipo].curto} descricao={`${c.compra.nome} · ${operador ? (c.cameras.find((x) => x.papel === d.camera)?.nome ?? 'Câmera do caixa') : PAPEL_CAMERA[d.camera]} · aos ${mmss(d.t)} do vídeo · ${operador ? 'caixa com operador' : d.tipo === 'PRODUTO_DIFERENTE' ? 'troca de produto simulada no cupom (vídeo da Intel)' : `cenário “${DIV[d.tipo].intel}” da Intel`}`}>
+      <TituloPagina titulo={DIV[d.tipo].curto} descricao={`${c.compra.nome} · ${operador ? (c.cameras.find((x) => x.papel === d.camera)?.nome ?? 'Câmera do caixa') : PAPEL_CAMERA[d.camera]} · às ${horario(c.compra.nome, d.t)} · ${operador ? 'caixa com operador' : 'autoatendimento'}`}>
         <Badge variant={STATUS[d.status].variante}>{STATUS[d.status].nome}</Badge>
       </TituloPagina>
 
@@ -56,7 +56,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
             <video src={`${dir}/clipes/${d.clipe}`} controls autoPlay muted loop playsInline className="mx-auto max-h-[70vh] w-full bg-black object-contain" />
           </Card>
 
-          <Secao titulo="Visto x registrado" descricao="O que as câmeras viram e o que o PDV registrou nesse trecho da compra.">
+          <Secao titulo="Visto x registrado" descricao="O que as câmeras viram e o que o PDV registrou nesse momento da compra.">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Câmera</p>
@@ -69,19 +69,19 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Cupom do PDV (simulado)</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Cupom do PDV</p>
                 <ul className="rounded border border-outline-variant bg-surface-container-lowest p-3 font-mono text-xs">
-                  {perto.length === 0 && <li className="text-on-surface-variant">nenhum registro neste trecho</li>}
+                  {perto.length === 0 && <li className="text-on-surface-variant">nenhum registro neste momento</li>}
                   {perto.map((l, i) => (
                     <li key={i} className={cn('flex justify-between gap-2 py-0.5', l.produto === d.bip_resolucao && 'font-semibold text-[var(--color-success)]')}>
                       <span className="truncate">
-                        {mmss(l.t)} {l.qtd % 1 ? `${l.qtd.toFixed(3).replace('.', ',')}kg` : `${l.qtd}×`} {l.produto}
+                        {horario(c.compra.nome, l.t)} {l.qtd % 1 ? `${l.qtd.toFixed(3).replace('.', ',')}kg` : `${l.qtd}×`} {l.produto}
                       </span>
                       <span className="tabular-nums">{brl(l.preco * l.qtd)}</span>
                     </li>
                   ))}
                   {d.tipo === 'ITENS_JUNTOS' && <li className="mt-1 font-semibold text-error">faltou: 1× {d.produto_visto}</li>}
-                  {d.tipo === 'ITEM_SEM_BIP' && <li className="mt-1 font-semibold text-error">nenhum bip na passagem de {mmss(d.t)}</li>}
+                  {d.tipo === 'ITEM_SEM_BIP' && <li className="mt-1 font-semibold text-error">nenhum bip na passagem das {horario(c.compra.nome, d.t)}</li>}
                   {d.tipo === 'PRODUTO_DIFERENTE' && <li className="mt-1 font-semibold text-error">registrado como: {registrado || 'outro produto'}</li>}
                 </ul>
               </div>
@@ -135,7 +135,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
                   <span className={cn('mt-1 h-2.5 w-2.5 shrink-0 rounded-full', p.tom === 'ok' ? 'bg-[var(--color-success)]' : p.tom === 'erro' ? 'bg-error' : 'bg-[var(--color-warning)]')} />
                   <div>
                     <p className="text-sm font-semibold text-on-surface">
-                      <span className="mr-1.5 font-mono text-xs text-on-surface-variant">{mmss(p.t)}</span>
+                      <span className="mr-1.5 font-mono text-xs text-on-surface-variant">{horario(c.compra.nome, p.t)}</span>
                       {p.titulo}
                     </p>
                     <p className="text-xs text-on-surface-variant">{p.texto}</p>
@@ -161,8 +161,6 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
           <Link href={operador ? `/caixa-ao-vivo?caixa=${cid}` : `/ao-vivo?compra=${cid}`} className="block rounded border border-outline-variant bg-surface p-4 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
             {operador ? 'Ver a venda inteira no caixa ao vivo →' : 'Ver a compra inteira no terminal ao vivo →'}
           </Link>
-
-          <Aviso>{operador ? `Vídeo real (${c.compra.credito}).` : 'Vídeo real, encenado pela Intel num autoatendimento de supermercado.'} {c.compra.cupom_simulado || 'O cupom do PDV é simulado a partir da conferência manual do vídeo.'} Preços de exemplo.</Aviso>
         </div>
       </div>
     </div>

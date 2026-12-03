@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { STATUS_EPI, pastaEpi, quadroNoInstante, type CameraEpi } from '@/lib/bonanza/epi-tipos';
-import { mmss } from '@/lib/bonanza/textos-autoatendimento';
+import { inicioEpi, STATUS_EPI, pastaEpi, quadroNoInstante, type CameraEpi } from '@/lib/bonanza/epi-tipos';
+import { horario } from '@/lib/bonanza/textos-autoatendimento';
 
 /** Caixas por cima do vídeo: verde com touca, vermelho sem, cinza quando a cabeça não aparece. */
 export function MarcasEpi({ c, t, grande }: { c: CameraEpi; t: number; grande: boolean }) {
@@ -79,11 +79,11 @@ export function CartaoCameraEpi({ c }: { c: CameraEpi }) {
         <div className="pointer-events-none absolute left-1/2 top-0 h-full max-w-full -translate-x-1/2" style={{ aspectRatio: c.camera.largura / c.camera.altura }}>
           <MarcasEpi c={c} t={t} grande={false} />
         </div>
-        <span className="pointer-events-none absolute bottom-1.5 right-2 rounded bg-black/65 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-white">{mmss(t)}</span>
+        <span className="pointer-events-none absolute bottom-1.5 right-2 rounded bg-black/65 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-white"><span className="mr-1 text-[#ff5a5a]">●</span><span suppressHydrationWarning>{new Date().toLocaleTimeString('pt-BR')}</span></span>
       </div>
       <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-xs">
         <span className="text-on-surface-variant">
-          {pessoasAgora} {pessoasAgora === 1 ? 'pessoa' : 'pessoas'} na imagem · {c.alertas.length} {c.alertas.length === 1 ? 'alerta' : 'alertas'} no trecho
+          {pessoasAgora} {pessoasAgora === 1 ? 'pessoa' : 'pessoas'} na imagem · {c.alertas.length} {c.alertas.length === 1 ? 'alerta' : 'alertas'} hoje
         </span>
         <span className="font-semibold text-primary group-hover:underline">Abrir →</span>
       </div>
@@ -133,17 +133,16 @@ export function EpiAoVivo({ c, inicio = 0 }: { c: CameraEpi; inicio?: number }) 
           <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: STATUS_EPI['?'].cor }} /> cabeça não visível</span>
           <span>Regra: {c.camera.regra}.</span>
         </div>
-        <p className="text-[11px] text-on-surface-variant">{c.camera.credito}. Vídeo de demonstração; a análise (pessoas, cabeça e touca) é do motor de visão.</p>
       </div>
 
       <div className="min-w-0 space-y-4">
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-base font-bold text-on-surface">Alertas de EPI</h2>
-            <span className="text-xs tabular-nums text-on-surface-variant">{mmss(t)}</span>
+            <span className="text-xs tabular-nums text-on-surface-variant">{horario(inicioEpi(c.camera.id), t)}</span>
           </div>
           {vistos.length === 0 ? (
-            <p className="text-sm text-on-surface-variant">{c.alertas.length ? 'Nada até agora. Dê o play: quem entrar na área sem touca aparece aqui na hora, com a foto.' : 'Ninguém sem touca neste trecho.'}</p>
+            <p className="text-sm text-on-surface-variant">{c.alertas.length ? 'Nada até agora. Dê o play: quem entrar na área sem touca aparece aqui na hora, com a foto.' : 'Ninguém sem touca hoje.'}</p>
           ) : (
             <ul className="space-y-2">
               {[...vistos].reverse().map((a) => (
@@ -155,7 +154,7 @@ export function EpiAoVivo({ c, inicio = 0 }: { c: CameraEpi; inicio?: number }) 
                       <span className="text-sm font-semibold text-on-surface">Pessoa sem touca</span>
                       <Badge variant="error">Fiscal avisado</Badge>
                     </div>
-                    <p className="mt-1 text-xs text-on-surface-variant">{mmss(a.t)} · {c.camera.nome} · {c.camera.setor}</p>
+                    <p className="mt-1 text-xs text-on-surface-variant">{horario(inicioEpi(c.camera.id), a.t)} · {c.camera.nome} · {c.camera.setor}</p>
                     <button type="button" onClick={() => ir(a.t - 2)} className="mt-1.5 text-xs font-semibold text-primary hover:underline">
                       Ver o momento
                     </button>

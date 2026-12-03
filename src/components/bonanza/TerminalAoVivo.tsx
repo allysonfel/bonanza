@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import type { Camera, Compra, Divergencia } from '@/lib/bonanza/autoatendimento';
-import { DIV, PAPEL_CAMERA, brl, mmss } from '@/lib/bonanza/textos-autoatendimento';
+import { DIV, PAPEL_CAMERA, brl, horario } from '@/lib/bonanza/textos-autoatendimento';
 
 const COR_ZONA: Record<string, string> = { leitor: '#5FD3FF', sacola: '#a3e635', cesto: '#a3e635', balcao: '#a3e635', fora_do_fluxo: '#f59e0b' };
 const NOME_ZONA: Record<string, string> = { leitor: 'Leitor', sacola: 'Sacolas', cesto: 'Cesto', balcao: 'Balcão', fora_do_fluxo: 'Balcão ao lado' };
@@ -61,7 +61,7 @@ function TelaCliente({ c, t, pasta, operador }: { c: Compra; t: number; pasta: s
     <div className="overflow-hidden rounded-xl border-[6px] border-neutral-800 bg-white text-neutral-900 shadow-lg">
       <div className="flex items-center justify-between bg-[#c8102e] px-3 py-2 text-white">
         <span className="text-xs font-bold tracking-wide">{operador ? 'PDV' : 'BONANZA'} · {c.compra.terminal}</span>
-        <span className="text-[11px] tabular-nums">{mmss(t)}</span>
+        <span className="text-[11px] tabular-nums">{horario(c.compra.nome, t)}</span>
       </div>
       <div className="relative min-h-[260px] p-3">
         <ul className="max-h-[190px] space-y-0.5 overflow-hidden text-xs">
@@ -176,7 +176,6 @@ export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra:
             </button>
           ))}
         </div>}
-        <p className="text-[11px] text-on-surface-variant">{c.compra.credito}. {c.compra.cupom_simulado || 'Cupom do PDV simulado a partir da conferência manual do vídeo.'} Preços de exemplo.</p>
       </div>
 
       <div className="min-w-0 space-y-4">
@@ -187,7 +186,7 @@ export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra:
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-base font-bold text-on-surface">O que a câmera viu e o PDV não</h2>
-            <span className="text-xs tabular-nums text-on-surface-variant">{mmss(t)}</span>
+            <span className="text-xs tabular-nums text-on-surface-variant">{horario(c.compra.nome, t)}</span>
           </div>
           {vistas.length === 0 ? (
             <p className="text-sm text-on-surface-variant">Nada até agora. Dê o play: cada divergência aparece aqui na hora em que as câmeras a veem.</p>
@@ -203,7 +202,7 @@ export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra:
                       {fechada ? <Badge variant="success">{operador ? 'Fiscal corrigiu na tela' : 'Cliente corrigiu'}</Badge> : noFiscal ? <Badge variant="error">{operador ? 'Fiscal avisado na hora' : 'Fiscal chamado'}</Badge> : <Badge variant="warning">Aviso na tela</Badge>}
                     </div>
                     <p className="mt-1 text-xs text-on-surface-variant">
-                      {mmss(d.t)} · {PAPEL_CAMERA[d.camera]}
+                      {horario(c.compra.nome, d.t)} · {PAPEL_CAMERA[d.camera]}
                       {d.produto_visto ? ` · ${d.produto_visto}` : ''}
                     </p>
                     <div className="mt-2 flex gap-3 text-xs font-semibold">
@@ -223,7 +222,7 @@ export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra:
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-on-surface-variant">
           <span>Passagens pelo leitor vistas pela câmera{operador ? ' do caixa' : ' de cima'}: {c.passagens.filter((p) => p.ini <= t).length}</span>
           <span>Bips no PDV: {c.cupom.filter((l) => l.t <= t).length}</span>
-          {t >= c.compra.pagamento_t && <span>{operador ? 'Operadora finalizou a venda' : 'Cliente tocou em Pagar'} aos {mmss(c.compra.pagamento_t)}</span>}
+          {t >= c.compra.pagamento_t && <span>{operador ? 'Operadora finalizou a venda' : 'Cliente tocou em Pagar'} às {horario(c.compra.nome, c.compra.pagamento_t)}</span>}
         </div>
       </div>
     </div>

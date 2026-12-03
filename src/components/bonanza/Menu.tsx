@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
 import { LogoAIP } from '@/components/shopping/Logo';
-import { IconeVisaoGeral, IconeCamera, IconeLoja, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeEscudo, IconeLaptop, IconeComparar } from '@/components/ui/icones';
+import { IconeVisaoGeral, IconeCamera, IconeLoja, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeComparar } from '@/components/ui/icones';
 
 const GRUPOS = [
   {
@@ -23,7 +23,6 @@ const GRUPOS = [
       { href: '/central', label: 'Central dos caixas', Icone: IconeLoja },
       { href: '/ao-vivo', label: 'Terminal ao vivo', Icone: IconeCamera },
       { href: '/alertas', label: 'Divergências', Icone: IconeAlerta },
-      { href: '/tela-cliente', label: 'Tela do cliente', Icone: IconeLaptop },
     ],
   },
   {
@@ -46,8 +45,7 @@ const GRUPOS = [
     titulo: 'Configuração',
     abas: [
       { href: '/zonas-regras', label: 'Câmeras e regras', Icone: IconeConfig },
-      { href: '/estrategia', label: 'Como funciona', Icone: IconeEscudo },
-      { href: '/fases', label: 'Próximas fases', Icone: IconeAtividade },
+      { href: '/conexoes', label: 'Conexões', Icone: IconeAtividade },
     ],
   },
 ];
@@ -62,7 +60,7 @@ function ehAtiva(pathname: string, href: string) {
 function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-4">
+    <nav className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 pb-4">
       {GRUPOS.map((g) => (
         <div key={g.titulo}>
           <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">{g.titulo}</p>
@@ -75,7 +73,7 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
                   href={href}
                   onClick={aoNavegar}
                   className={cn(
-                    'relative flex items-center gap-3 rounded-sm px-3 py-2 text-sm font-medium transition-colors',
+                    'relative flex items-center gap-3 rounded-sm px-3 py-1.5 text-sm font-medium transition-colors',
                     ativa
                       ? 'bg-primary-container font-semibold text-on-primary-container before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-primary'
                       : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
@@ -95,7 +93,7 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
 
 function Cabecalho() {
   return (
-    <div className="flex items-center gap-3 px-6 pb-4 pt-6">
+    <div className="flex items-center gap-3 px-6 pb-3 pt-5">
       <LogoAIP className="h-7 text-on-surface" />
       <span className="h-6 w-px bg-outline-variant" />
       <span className="text-[11px] font-semibold uppercase leading-tight tracking-wider text-on-surface-variant">
@@ -109,13 +107,17 @@ function Cabecalho() {
 
 function Rodape() {
   return (
-    <div className="border-t border-outline-variant p-4">
-      <ThemeToggle />
-      <div className="rounded border border-outline-variant bg-white px-3 py-2.5">
-        {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
-        <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="mx-auto h-7 w-auto object-contain" />
+    <div className="border-t border-outline-variant px-4 py-3">
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1 rounded border border-outline-variant bg-white px-2 py-1.5">
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
+          <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="mx-auto h-5 w-auto object-contain" />
+        </div>
+        <div className="w-[84px] shrink-0 [&>div]:mb-0">
+          <ThemeToggle />
+        </div>
       </div>
-      <p className="mt-2 text-center text-[11px] text-on-surface-variant">Protótipo · vídeos de demonstração</p>
+      <p className="mt-1.5 text-center text-[11px] text-on-surface-variant">Loja Caruaru</p>
     </div>
   );
 }

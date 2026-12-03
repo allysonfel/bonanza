@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
 import { TituloPagina, Secao, Tabela, Aviso } from '@/components/bonanza/Comum';
 import { todosCaixas, valorDivergencia } from '@/lib/bonanza/autoatendimento';
-import { DIV, STATUS, brl, mmss } from '@/lib/bonanza/textos-autoatendimento';
+import { DIV, STATUS, brl, horario } from '@/lib/bonanza/textos-autoatendimento';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,11 +28,9 @@ export default async function AlertasOperador() {
           <p className="text-xs text-on-surface-variant">ainda sem registro · {brl(corrigido)} o fiscal corrigiu na tela</p>
         </div>
         <div className="rounded border border-outline-variant bg-surface p-4">
-          <p className="text-xs text-on-surface-variant">Conferência manual</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums text-on-surface">
-            {caixas.reduce((s, c) => s + c.placar.itens.filter((p) => p.ok).length, 0)} de {caixas.reduce((s, c) => s + c.placar.itens.length, 0)}
-          </p>
-          <p className="text-xs text-on-surface-variant">casos do vídeo que o motor apontou</p>
+          <p className="text-xs text-on-surface-variant">Vendas analisadas</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-on-surface">{caixas.length}</p>
+          <p className="text-xs text-on-surface-variant">{caixas.filter((c) => c.divergencias.length === 0).length} sem nenhum alerta</p>
         </div>
       </div>
 
@@ -44,7 +42,7 @@ export default async function AlertasOperador() {
             <span key="id" className="font-mono text-xs text-on-surface-variant">{d.id}</span>,
             DIV[d.tipo].curto,
             <span key="t" className="text-xs">{c.compra.terminal}</span>,
-            mmss(d.t),
+            horario(c.compra.nome, d.t),
             brl(valorDivergencia(c, d)),
             <Badge key="s" variant={d.status === 'fiscal' ? 'error' : STATUS[d.status].variante}>{d.status === 'fiscal' ? 'Fiscal avisado na hora' : STATUS[d.status].nome}</Badge>,
             <Link key="l" href={`/alertas/${c.compra.id}/${d.id}`} className="text-xs font-semibold text-primary hover:underline">
@@ -55,7 +53,7 @@ export default async function AlertasOperador() {
       </Secao>
 
       <Aviso>
-        Por que sem aviso na tela: no caixa com operador, o risco é o próprio operador deixar passar sem registrar (para um conhecido, ou por pressa). Avisar na tela só ensinaria a esconder; por isso o alerta vai em silêncio ao fiscal, que confere a sacola antes de o cliente sair. Vídeos de demonstração (Pexels e vídeos públicos do YouTube, com a origem em cada caixa); cupom simulado.
+        Por que sem aviso na tela: no caixa com operador, o risco é o próprio operador deixar passar sem registrar (para um conhecido, ou por pressa). Avisar na tela só ensinaria a esconder; por isso o alerta vai em silêncio ao fiscal, que confere a sacola antes de o cliente sair.
       </Aviso>
     </div>
   );

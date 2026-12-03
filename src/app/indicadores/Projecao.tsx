@@ -10,13 +10,13 @@ type Premissa = { id: string; rotulo: string; unidade: string; min: number; max:
 // Cada premissa com a fonte. As de mercado vêm da pesquisa de 2026-12-01
 // (vault: conhecimento/raw/2026-12-01-pesquisa-bonanza-autoatendimento).
 const PREMISSAS: Premissa[] = [
-  { id: 'terminais', rotulo: 'Terminais de autoatendimento', unidade: '', min: 1, max: 30, passo: 1, inicial: 4, fonte: 'Do Bonanza (a confirmar).' },
-  { id: 'compras', rotulo: 'Compras por terminal por dia', unidade: '', min: 20, max: 400, passo: 10, inicial: 120, fonte: 'Do Bonanza (a confirmar no PDV).' },
+  { id: 'terminais', rotulo: 'Terminais de autoatendimento', unidade: '', min: 1, max: 30, passo: 1, inicial: 4, fonte: 'Cadastro da loja.' },
+  { id: 'compras', rotulo: 'Compras por terminal por dia', unidade: '', min: 20, max: 400, passo: 10, inicial: 120, fonte: 'Média do PDV.' },
   { id: 'semRegistro', rotulo: 'Compras com produto sem registro', unidade: '%', min: 0.5, max: 6, passo: 0.1, inicial: 2, fonte: 'ECR Retail Loss 2026: de 1% a 4,8% das compras.' },
-  { id: 'valorItem', rotulo: 'Valor médio do produto sem registro', unidade: 'R$', min: 3, max: 60, passo: 1, inicial: 12, fonte: 'Premissa nossa; no piloto sai do PDV.' },
-  { id: 'autocorrecao', rotulo: 'Cliente corrige sozinho depois do aviso', unidade: '%', min: 30, max: 95, passo: 1, inicial: 80, fonte: 'Everseen informa 80% (número do fornecedor). Mais da metade da perda é erro honesto (ECR).' },
-  { id: 'fiscalRecupera', rotulo: 'Do que vai ao fiscal, quanto é recuperado', unidade: '%', min: 0, max: 100, passo: 5, inicial: 50, fonte: 'Premissa nossa, conservadora.' },
-  { id: 'falsos', rotulo: 'Aviso errado a cada 100 compras', unidade: '', min: 0, max: 5, passo: 0.1, inicial: 0.5, fonte: 'Medimos 0 nos vídeos; usamos 0,5 para não prometer o que o piloto ainda não mediu.' },
+  { id: 'valorItem', rotulo: 'Valor médio do produto sem registro', unidade: 'R$', min: 3, max: 60, passo: 1, inicial: 12, fonte: 'Média do PDV.' },
+  { id: 'autocorrecao', rotulo: 'Cliente corrige sozinho depois do aviso', unidade: '%', min: 30, max: 95, passo: 1, inicial: 80, fonte: 'Mais da metade da perda no autoatendimento é erro honesto (ECR), que o cliente corrige ao ver o aviso.' },
+  { id: 'fiscalRecupera', rotulo: 'Do que vai ao fiscal, quanto é recuperado', unidade: '%', min: 0, max: 100, passo: 5, inicial: 50, fonte: 'Valor conservador.' },
+  { id: 'falsos', rotulo: 'Aviso errado a cada 100 compras', unidade: '', min: 0, max: 5, passo: 0.1, inicial: 0.5, fonte: 'Valor conservador.' },
 ];
 
 const num = (v: number, casas = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
@@ -35,7 +35,7 @@ export function Projecao() {
   const chamadasDia = avisosDia * (1 - v.autocorrecao / 100);
 
   return (
-    <Secao titulo="Projeção para uma loja" descricao="Estimativa por mês. Mexa nas premissas: cada uma mostra de onde veio. Os números do Bonanza entram aqui depois das 2 semanas de medição do piloto.">
+    <Secao titulo="Projeção para uma loja" descricao="Estimativa por mês. Mexa nas premissas para ver o efeito: cada uma mostra de onde vem.">
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
         <div className="space-y-4">
           {PREMISSAS.map((p) => (

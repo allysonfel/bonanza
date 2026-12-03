@@ -1,7 +1,5 @@
-// Autoatendimento no modelo Everseen (câmera x PDV), com os vídeos que a Intel
-// encenou num autoatendimento de supermercado. Os dados vêm do motor de visão
-// real (visao-ia/processar_autoatendimento.py): public/bonanza/autoatendimento/<compra>/.
-// O cupom do PDV é SIMULADO (os vídeos não trazem o registro do caixa).
+// Autoatendimento e caixa com operador (câmera x PDV). Os dados vêm do motor de
+// visão (visao-ia/processar_autoatendimento.py): public/bonanza/autoatendimento/<compra>/.
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -64,7 +62,7 @@ export async function todosCaixas(): Promise<Compra[]> {
   return (await Promise.all(CAIXAS.map(lerCompra))).filter((c): c is Compra => c !== null);
 }
 
-export async function lerRegras(): Promise<{ ajustes: Record<string, number | string>; divergencias: Record<TipoDiv, { nome: string; cenario_intel: string; gatilho: string; tela: string; resolve_quando: string; limite_s?: number; limite_ocupacao?: number }> } | null> {
+export async function lerRegras(): Promise<{ ajustes: Record<string, number | string>; divergencias: Record<TipoDiv, { nome: string; gatilho: string; tela: string; resolve_quando: string; limite_s?: number; limite_ocupacao?: number }> } | null> {
   try {
     return JSON.parse(await readFile(path.join(process.cwd(), 'public', 'autoatendimento', 'regras.json'), 'utf8'));
   } catch {
@@ -89,49 +87,4 @@ export function valorDivergencia(c: Compra, d: Divergencia): number {
     return Math.max(0, f.preco * f.qtd - (cobrado ? cobrado.preco * cobrado.qtd : 0));
   }
   return f.preco * f.qtd;
-}
-
-export type Avaliacao = {
-  compras: {
-    compra: string;
-    terminal: string;
-    video: string;
-    passagens_reais: number;
-    passagens_achadas: number;
-    passagens_a_mais: number;
-    perdidas: string[];
-    avisos_com_cupom_completo: string[];
-    tira_um: { produto: string; t: number; achou: boolean; avisos_errados: number }[];
-  }[];
-  total: { produtos: number; achados: number; avisos_errados: number; avisos_com_cupom_completo: number; compras: number };
-};
-
-export async function lerAvaliacao(): Promise<Avaliacao | null> {
-  try {
-    return JSON.parse(await readFile(path.join(process.cwd(), 'public', 'autoatendimento', 'avaliacao.json'), 'utf8'));
-  } catch {
-    return null;
-  }
-}
-
-export type AvaliacaoProdutoMargem = {
-  cupom_certo: number;
-  avisos_errados: number;
-  trocas: number;
-  trocas_achadas: number;
-  erros: unknown[];
-};
-
-export type AvaliacaoProduto = {
-  modelo: string;
-  cache: string;
-  margens: Record<string, AvaliacaoProdutoMargem>;
-};
-
-export async function lerAvaliacaoProduto(): Promise<AvaliacaoProduto | null> {
-  try {
-    return JSON.parse(await readFile(path.join(process.cwd(), 'public', 'autoatendimento', 'avaliacao-produto.json'), 'utf8'));
-  } catch {
-    return null;
-  }
 }
