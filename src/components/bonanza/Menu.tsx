@@ -126,13 +126,20 @@ export function MenuMovel() {
     <div className="lg:hidden print:hidden">
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-outline-variant bg-surface/80 px-4 py-3 backdrop-blur-md">
         <LogoAIP className="h-7 text-on-surface" />
-        <button onClick={() => setAberto(true)} className="rounded-sm border border-outline-variant px-3 py-1.5 text-sm text-on-surface" aria-label="Abrir menu">
-          Menu
+        <button onClick={() => setAberto(true)} className="-mr-2 flex h-11 w-11 items-center justify-center rounded-sm text-on-surface hover:bg-surface-container-low" aria-label="Abrir menu" aria-expanded={aberto}>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
         </button>
       </div>
       {aberto && (
         <div className="fixed inset-0 z-50 flex">
-          <div className="flex w-72 flex-col bg-surface">
+          <div className="relative flex w-72 max-w-[85vw] flex-col bg-surface">
+            <button onClick={() => setAberto(false)} className="absolute right-2 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface" aria-label="Fechar menu">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
             <Cabecalho />
             <Navegacao aoNavegar={() => setAberto(false)} />
             <Rodape />

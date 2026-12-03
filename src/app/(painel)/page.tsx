@@ -96,12 +96,12 @@ export default async function VisaoGeral() {
   return (
     <div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-5">
-          <div className="flex h-[76px] shrink-0 items-center rounded-[14px] bg-white px-4 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
+        <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
+          <div className="flex h-14 shrink-0 items-center rounded-[12px] bg-white px-3 shadow-[0_0_0_1px_rgb(0_0_0/0.06)] sm:h-[76px] sm:rounded-[14px] sm:px-4">
             {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
-            <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-11 w-auto" />
+            <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-8 w-auto sm:h-11" />
           </div>
-          <div className="min-w-0 border-l border-outline-variant pl-5">
+          <div className="min-w-0 sm:border-l sm:border-outline-variant sm:pl-5">
             <h1 className="text-[28px] font-bold leading-tight text-on-surface">{ola.titulo}</h1>
             <p className="mt-1 max-w-3xl text-sm leading-relaxed text-on-surface-variant">Sua central de segurança está acompanhando a loja em tempo real. {ola.dia}.</p>
           </div>

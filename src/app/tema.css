@@ -198,3 +198,18 @@ html.dark .tema-shopping :is(a, button).hud:hover {
   }
 }
 
+
+/* ---------- toque no celular ----------
+ * Abas de filtro e links de texto pequenos ganham altura mínima de toque. */
+@media (max-width: 640px) {
+  .tema-shopping main a.rounded-sm.px-3 {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .tema-shopping main a.text-xs:not(.rounded-sm) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+}

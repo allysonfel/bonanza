@@ -50,14 +50,14 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
         <Badge variant={STATUS[d.status].variante}>{STATUS[d.status].nome}</Badge>
       </TituloPagina>
 
-      <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
+      <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr] [&>*]:min-w-0">
         <div className="min-w-0 space-y-6">
           <Card className="overflow-hidden p-0">
             <video src={`${dir}/clipes/${d.clipe}`} controls autoPlay muted loop playsInline className="mx-auto max-h-[70vh] w-full bg-black object-contain" />
           </Card>
 
           <Secao titulo="Visto x registrado">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Câmera</p>
                 <div className="rounded border border-outline-variant bg-surface-container-lowest p-3 text-sm">
@@ -90,7 +90,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
 
           {d.tipo === 'PRODUTO_DIFERENTE' && (
             <Secao titulo="Registrado x visto">
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
                 <div className="rounded border border-outline-variant bg-surface-container-lowest p-3 text-sm">
                   <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Registrado no PDV</p>
                   <p className="mt-1 font-semibold text-on-surface">{registrado || '-'}</p>
