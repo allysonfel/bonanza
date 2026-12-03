@@ -10,117 +10,63 @@
  * "site público" (botões em pílula) daquele arquivo.
  */
 
-:root {
-  --color-surface: #ffffff;
-  --color-surface-dim: #f9f9f9;
-  --color-surface-bright: #ffffff;
-  --color-surface-container-lowest: #f4f7f6;
-  --color-surface-container-low: #f3f3f3;
-  --color-surface-container: #efefef;
-  --color-surface-container-high: #e8e8e8;
-  --color-surface-container-highest: #dcdcdc;
-  --color-on-surface: #1e2124;
-  --color-on-surface-variant: #636363;
-  --color-outline: #767676;
-  --color-outline-variant: #b9b9b9;
-  --color-inverse-surface: #202426;
-  --color-inverse-on-surface: #f3f3f3;
-
-  --color-primary: #2563eb;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #eff6ff;
-  --color-on-primary-container: #1d4ed8;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-active: #1e40af;
-
-  --color-secondary: #4e8af7;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #e8f1ff;
-  --color-on-secondary-container: #4e8af7;
-
-  --color-tertiary: #147eb3;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #d4ebf7;
-  --color-on-tertiary-container: #147eb3;
-
-  --color-success: #16a34a;
-  --color-on-success: #ffffff;
-  --color-success-container: #dcfce7;
-  --color-on-success-container: #15803d;
-
-  --color-error: #ff4136;
-  --color-on-error: #ffffff;
-  --color-error-container: #ffe8e6;
-  --color-on-error-container: #ff4136;
-
-  --color-warning: #f59e0b;
-  --color-on-warning: #ffffff;
-  --color-warning-container: #fef3c7;
-  --color-on-warning-container: #b45309;
-
-  --color-background: var(--color-surface-dim);
-  --color-foreground: var(--color-on-surface);
-
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
-}
-
-/*
- * Modo escuro — mesmo padrão do outro produto Logos (ThemeToggle.tsx +
- * script bloqueante em layout.tsx): classe "dark" na <html>, sem
- * @media prefers-color-scheme, sem Context/Provider. Claro continua
- * sendo o padrão; a classe só existe quando a pessoa escolhe.
- */
+:root,
 html.dark {
-  --color-surface: #1a1c1e;
-  --color-surface-dim: #131415;
-  --color-surface-bright: #26282b;
-  --color-surface-container-lowest: #131415;
-  --color-surface-container-low: #202225;
-  --color-surface-container: #26282b;
-  --color-surface-container-high: #2f3134;
-  --color-surface-container-highest: #3a3c40;
-  --color-on-surface: #e7e7e7;
-  --color-on-surface-variant: #a3a3a3;
-  --color-outline: #6b6b6b;
-  --color-outline-variant: #45474a;
-  --color-inverse-surface: #f3f3f3;
-  --color-inverse-on-surface: #1e2124;
+  /* Identidade do site aipbrasil.com: fundo preto, painéis quase pretos,
+     texto branco, cinza nos textos de apoio e o ciano da "visão da IA" como
+     único acento (estados ativos, números de destaque, botão principal). */
+  --color-surface: #0d0d0d;
+  --color-surface-dim: #000000;
+  --color-surface-bright: #161616;
+  --color-surface-container-lowest: #080808;
+  --color-surface-container-low: #161616;
+  --color-surface-container: #1c1c1c;
+  --color-surface-container-high: #242424;
+  --color-surface-container-highest: #2e2e2e;
+  --color-on-surface: #ffffff;
+  --color-on-surface-variant: #9a9a9a;
+  --color-outline: #5c5c5c;
+  --color-outline-variant: #242424;
+  --color-inverse-surface: #ffffff;
+  --color-inverse-on-surface: #000000;
 
-  --color-primary: #5b8cf5;
-  --color-on-primary: #06132c;
-  --color-primary-container: #16233f;
-  --color-on-primary-container: #a9c6ff;
-  --color-primary-hover: #7ba1f7;
-  --color-primary-active: #416ecf;
+  --color-primary: #5ce1e6;
+  --color-on-primary: #001a1b;
+  --color-primary-container: #0a2729;
+  --color-on-primary-container: #a5f1f4;
+  --color-primary-hover: #8eeaee;
+  --color-primary-active: #3fc9ce;
 
-  --color-secondary: #5b8cf5;
-  --color-on-secondary: #06132c;
-  --color-secondary-container: #16233f;
-  --color-on-secondary-container: #a9c6ff;
+  --color-secondary: #5ce1e6;
+  --color-on-secondary: #001a1b;
+  --color-secondary-container: #0a2729;
+  --color-on-secondary-container: #a5f1f4;
 
-  --color-tertiary: #55b8e8;
-  --color-on-tertiary: #00293b;
-  --color-tertiary-container: #0f3346;
-  --color-on-tertiary-container: #aee0f7;
+  --color-tertiary: #5ce1e6;
+  --color-on-tertiary: #001a1b;
+  --color-tertiary-container: #0a2729;
+  --color-on-tertiary-container: #a5f1f4;
 
   --color-success: #4ade80;
-  --color-on-success: #06280f;
-  --color-success-container: #0f3a1e;
+  --color-on-success: #04210d;
+  --color-success-container: #0c2a17;
   --color-on-success-container: #86efac;
 
-  --color-error: #ff6b61;
-  --color-on-error: #3a0a06;
-  --color-error-container: #4a120d;
-  --color-on-error-container: #ffb4ac;
+  --color-error: #ff5a52;
+  --color-on-error: #2e0604;
+  --color-error-container: #34100d;
+  --color-on-error-container: #ffb0aa;
 
   --color-warning: #fbbf24;
-  --color-on-warning: #3a2905;
-  --color-warning-container: #4a3407;
-  --color-on-warning-container: #fde68a;
+  --color-on-warning: #2e2003;
+  --color-warning-container: #2e2208;
+  --color-on-warning-container: #fcd96b;
 
   --color-background: var(--color-surface-dim);
   --color-foreground: var(--color-on-surface);
+
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  color-scheme: dark;
 }
 
 @theme inline {

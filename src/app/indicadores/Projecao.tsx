@@ -68,9 +68,6 @@ export function Projecao() {
             <StatCard label="Avisos na tela por dia" value={num(avisosDia, 1)} hint={`em ${num(comprasDia)} compras (inclui avisos errados)`} />
             <StatCard label="Chamadas ao fiscal por dia" value={num(chamadasDia, 1)} hint="o que sobra depois da tela; o fiscal resolve do celular" tone="warning" />
           </div>
-          <p className="mt-4 text-xs leading-relaxed text-on-surface-variant">
-            Conta: compras por mês × % com produto sem registro × valor médio = perda. Evitado = o que o cliente corrige na tela + a parte do restante que o fiscal recupera. Avisos errados também passam pela tela antes de chegar ao fiscal. Não inclui furto no salão nem perda de estoque.
-          </p>
         </div>
       </div>
     </Secao>

@@ -161,11 +161,6 @@ export function Central({ compras, operador = false }: { compras: Compra[]; oper
     <div className="space-y-6">
       <TituloPagina
         titulo={operador ? 'Central dos caixas com operador' : 'Central dos autoatendimentos'}
-        descricao={
-          operador
-            ? 'Todos os caixas com operador ao mesmo tempo, cada um com a câmera do caixa analisando e a situação da venda. Sem aviso na tela: o alerta vai direto ao fiscal. Clique num caixa para ver a venda completa.'
-            : 'Todos os autoatendimentos da loja ao mesmo tempo, cada um com a câmera analisando e a situação da compra. Clique num terminal para ver a compra completa.'
-        }
       >
         <div className="rounded border border-outline-variant bg-surface px-3 py-1.5 text-xs font-medium tabular-nums text-on-surface-variant">
           {operador ? `${compras.length} caixas · ${noFiscal} com o fiscal` : `${compras.length} terminais · ${comAviso} com aviso na tela · ${noFiscal} aguardando fiscal`}

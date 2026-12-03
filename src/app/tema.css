@@ -10,44 +10,53 @@
  */
 
 .tema-shopping {
-  --radius-sm: 6px; /* botões, campos, itens de menu (utilitário rounded-sm) */
-  --raio-cartao: 12px;
-  --color-outline-variant: #e4e4e7; /* bordas recessivas (era #b9b9b9) */
-  --sombra-hover: 0 8px 30px rgb(15 23 42 / 0.08);
-  --anel-foco: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  --radius-sm: 4px; /* botões, campos, itens de menu (cantos quase retos, como no site) */
+  --raio-cartao: 10px;
+  --sombra-hover: 0 10px 34px rgb(0 0 0 / 0.55);
+  --anel-foco: 0 0 0 3px color-mix(in srgb, var(--color-primary) 28%, transparent);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-html.dark .tema-shopping {
-  --color-outline-variant: #303236;
-  --sombra-hover: 0 8px 30px rgb(0 0 0 / 0.4);
-}
-
-/* ---------- tipografia ---------- */
+/* ---------- tipografia (igual ao site aipbrasil.com) ---------- */
 
 .tema-shopping :is(h1, h2, h3) {
   font-family: var(--font-titulo), var(--font-sans);
-  letter-spacing: -0.01em;
-  /* a Plus Jakarta tem espaço entre palavras estreito; com letras juntas, as palavras emendavam */
-  word-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.05;
 }
 
-.tema-shopping h1 {
-  letter-spacing: -0.02em;
+.tema-shopping main h1 {
+  font-size: clamp(2.25rem, 3.4vw, 3rem);
+  text-wrap: balance;
 }
 
-/* Números de destaque (StatCard e afins) na fonte de títulos */
-.tema-shopping :is(.text-2xl, .text-3xl).tabular-nums {
+.tema-shopping main h2 {
+  font-size: 1.375rem;
+}
+
+/* Números de destaque na fonte condensada dos títulos */
+.tema-shopping :is(.text-2xl, .text-3xl, .text-4xl, .text-5xl).tabular-nums {
   font-family: var(--font-titulo), var(--font-sans);
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Rótulos em caixa alta com letras espaçadas */
+.tema-shopping .uppercase {
+  letter-spacing: 0.1em;
 }
 
 /* ---------- superfícies ---------- */
 
-/* Cartões e painéis (utilitário `rounded`, valor fixo no Tailwind) */
 .tema-shopping .rounded {
   border-radius: var(--raio-cartao);
+}
+
+/* Cartões clicáveis acendem a borda no ciano */
+.tema-shopping main a.rounded.border:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
 }
 
 /* ---------- botões ---------- */

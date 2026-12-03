@@ -8,14 +8,14 @@ type Size = 'sm' | 'md';
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary: 'bg-primary text-on-primary hover:bg-[var(--color-primary-hover)]',
-  outline: 'border border-outline-variant text-on-surface bg-surface hover:bg-surface-container-low',
+  outline: 'border border-white/40 text-on-surface bg-transparent hover:border-white hover:bg-white hover:text-black',
   ghost: 'text-on-surface hover:bg-surface-container-low',
   danger: 'bg-error text-on-error hover:opacity-90',
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: 'h-8 px-3 text-xs rounded-sm',
-  md: 'h-10 px-4 text-sm rounded-sm',
+  sm: 'h-8 px-3 text-[11px] rounded-sm',
+  md: 'h-11 px-5 text-xs rounded-sm',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -28,7 +28,7 @@ export function Button({ variant = 'primary', size = 'md', fullWidth, className,
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-2 font-semibold transition-colors',
+        'inline-flex items-center justify-center gap-2 font-semibold uppercase tracking-[0.08em] transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-40',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
