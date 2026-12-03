@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { TituloPagina, Secao, Aviso } from '@/components/bonanza/Comum';
+import { TituloPagina, Secao } from '@/components/bonanza/Comum';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
@@ -447,7 +447,7 @@ export function Conexoes() {
     <div className="min-w-0">
       <TituloPagina
         titulo="Conexões"
-        descricao="Ligue o sistema ao PDV, às câmeras e aos terminais da loja. Depois de conectado, os alertas passam a chegar sozinhos."
+       
       >
         <div className="w-full sm:w-auto">
           <label htmlFor="seletor-loja" className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
@@ -787,10 +787,6 @@ export function Conexoes() {
           aberto={aberto.fiscais}
           aoAlternar={() => alternarCard('fiscais')}
         >
-          <Aviso className="mb-4">
-            O app do fiscal é instalado diretamente pelo link enviado após a ativação, sem precisar de loja de aplicativos.
-          </Aviso>
-
           <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
             <div>
               <label htmlFor="fiscal-nome" className={LABEL_CLS}>Nome do fiscal</label>
@@ -951,7 +947,7 @@ export function Conexoes() {
       {/* Checklist da instalação */}
       <Secao
         titulo="Checklist da instalação"
-        descricao="Marque o que já está pronto na loja antes da entrada em operação."
+       
         acao={
           <Badge variant={concluidos === CHECKLIST_ITENS.length ? 'success' : 'neutral'}>
             {concluidos} de {CHECKLIST_ITENS.length} concluídos

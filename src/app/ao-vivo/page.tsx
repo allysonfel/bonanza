@@ -16,11 +16,12 @@ export default async function AoVivo({ searchParams }: { searchParams: Promise<R
 
   return (
     <div>
-      <TituloPagina titulo="Terminal ao vivo" descricao="As câmeras do terminal, a tela do cliente e o cupom do PDV, sincronizados. Dê o play: cada produto que passa sem registrar aparece na hora, e a tela avisa o cliente.">
+      <TituloPagina titulo="Terminal ao vivo">
         <div className="flex flex-wrap gap-1 rounded border border-outline-variant bg-surface p-1">
-          {todas.map((c) => (
+          {[...todas].sort((x, y) => x.compra.terminal.localeCompare(y.compra.terminal, 'pt-BR', { numeric: true }) || x.compra.nome.localeCompare(y.compra.nome)).map((c) => (
             <Link key={c.compra.id} href={`/ao-vivo?compra=${c.compra.id}`} className={cn('rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', c.compra.id === id ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container-low')}>
               {c.compra.terminal}
+              {todas.filter((x) => x.compra.terminal === c.compra.terminal).length > 1 && ` · ${c.compra.nome.match(/\d{1,2}:\d{2}\s*$/)?.[0] ?? ''}`}
             </Link>
           ))}
         </div>

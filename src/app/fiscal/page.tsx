@@ -1,4 +1,4 @@
-import { TituloPagina, Secao, Aviso } from '@/components/bonanza/Comum';
+import { TituloPagina } from '@/components/bonanza/Comum';
 import { CelularFiscal, type ChamadoFiscal, type ResolvidoNaTela, type TerminalInfo } from '@/components/bonanza/CelularFiscal';
 import { pasta, todasCompras, valorDivergencia } from '@/lib/bonanza/autoatendimento';
 import { DIV, brl } from '@/lib/bonanza/textos-autoatendimento';
@@ -13,15 +13,6 @@ const ORIENTACAO: Record<string, string> = {
   ITEM_NO_CESTO: 'Vá ao terminal e ajude a registrar o que ficou no cesto.',
   PRODUTO_DIFERENTE: 'Vá ao terminal e ofereça ajuda: “Parece que entrou outro produto no registro, posso conferir com você?”. Corrija o item no cupom e libere o pagamento.',
 };
-
-const PONTOS = [
-  ['Notificação na hora', 'O chamado chega quando o cliente toca em Pagar sem corrigir o que a tela apontou. O celular vibra.'],
-  ['Vídeo de 10 s', 'O fiscal vê o que aconteceu antes de chegar: sabe qual produto faltou e quanto vale.'],
-  ['Resolver daqui', 'O fiscal vê o vídeo e libera o pagamento ou pede para o cliente registrar, sem ir até o terminal (modelo Fiscal Remoto, usado pelo Assaí). Só vai ao terminal quando precisa.'],
-  ['Atendimento, não acusação', 'O pagamento fica aguardando o atendente, que ajuda a registrar. É o mesmo procedimento de quando a balança da sacola trava.'],
-  ['Três toques', 'Quando precisa ir: ir até o terminal, cheguei, o que aconteceu. O tempo de atendimento e o resultado ficam no painel e medem o acerto de cada regra.'],
-  ['Visão dos terminais', 'Em uma tela, o estado de cada autoatendimento: aguardando fiscal, cliente corrigiu na tela, compra normal.'],
-];
 
 export default async function Fiscal({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
@@ -58,22 +49,9 @@ export default async function Fiscal({ searchParams }: { searchParams: Promise<R
 
   return (
     <div>
-      <TituloPagina titulo="Celular do fiscal" descricao="O aplicativo do fiscal do autoatendimento. Os chamados chegam como notificação: toque nela, veja o vídeo, vá ao terminal e registre o que aconteceu. Experimente as abas Terminais e Histórico." />
-      <div className="grid items-start gap-8 lg:grid-cols-[400px_1fr]">
+      <TituloPagina titulo="Celular do fiscal" />
+      <div className="flex justify-center">
         <CelularFiscal chamados={chamados} resolvidosNaTela={resolvidosNaTela} terminais={terminais} inicial={inicial} />
-        <div className="space-y-6">
-          <Secao titulo="Como o fiscal usa">
-            <ul className="space-y-3">
-              {PONTOS.map(([t, d]) => (
-                <li key={t}>
-                  <p className="text-sm font-semibold text-on-surface">{t}</p>
-                  <p className="text-sm text-on-surface-variant">{d}</p>
-                </li>
-              ))}
-            </ul>
-          </Secao>
-          <Aviso>Hoje: {chamados.length} chamados para o fiscal e {resolvidosNaTela.length} casos que o cliente resolveu sozinho na tela. O que o fiscal registra no app aparece na página de cada caso.</Aviso>
-        </div>
       </div>
     </div>
   );

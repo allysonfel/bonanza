@@ -14,7 +14,7 @@ export default async function AlertasEpi() {
   const comTouca = cams.reduce((s, c) => s + c.pessoas.filter((p) => p.status === 'com').length, 0);
   return (
     <div className="space-y-6">
-      <TituloPagina titulo="Alertas de EPI" descricao="Cada pessoa vista sem touca numa área de manipulação, com a foto do momento e a câmera. O alerta vai para o celular do fiscal na hora." />
+      <TituloPagina titulo="Alertas de EPI" />
       <div className="grid gap-4 sm:grid-cols-3">
         <Card><p className="text-xs text-on-surface-variant">Pessoas analisadas nas áreas</p><p className="mt-1 text-2xl font-bold tabular-nums text-on-surface">{pessoas}</p></Card>
         <Card><p className="text-xs text-on-surface-variant">De touca</p><p className="mt-1 text-2xl font-bold tabular-nums text-[var(--color-success)]">{comTouca}</p></Card>

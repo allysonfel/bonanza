@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { cn } from '@/lib/cn';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
-import { TituloPagina, Secao, Aviso } from '@/components/bonanza/Comum';
+import { TituloPagina, Secao } from '@/components/bonanza/Comum';
 import { RetornoFiscal } from '@/components/bonanza/RetornoFiscal';
 import { lerCompra, pasta, valorDivergencia } from '@/lib/bonanza/autoatendimento';
 import { DIV, PAPEL_CAMERA, STATUS, brl, horario, mmss, segundos } from '@/lib/bonanza/textos-autoatendimento';
@@ -56,7 +56,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
             <video src={`${dir}/clipes/${d.clipe}`} controls autoPlay muted loop playsInline className="mx-auto max-h-[70vh] w-full bg-black object-contain" />
           </Card>
 
-          <Secao titulo="Visto x registrado" descricao="O que as câmeras viram e o que o PDV registrou nesse momento da compra.">
+          <Secao titulo="Visto x registrado">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Câmera</p>
@@ -89,7 +89,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
           </Secao>
 
           {d.tipo === 'PRODUTO_DIFERENTE' && (
-            <Secao titulo="Registrado x visto" descricao="Comparação do recorte do produto com o catálogo do terminal (impressões visuais aprendidas com as compras anteriores)">
+            <Secao titulo="Registrado x visto">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded border border-outline-variant bg-surface-container-lowest p-3 text-sm">
                   <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Registrado no PDV</p>
@@ -110,7 +110,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
           )}
 
           {recortes.length > 0 && (
-            <Secao titulo="O que a IA de imagem reconheceu" descricao="Recorte mais nítido do produto em cada câmera. Só é consultada quando há divergência.">
+            <Secao titulo="O que a IA de imagem reconheceu">
               <div className="flex flex-wrap items-end gap-3">
                 {recortes.map((r) => (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -150,7 +150,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
           </Secao>
 
           {d.status === 'fiscal' && (
-            <Secao titulo="Retorno do fiscal" descricao="O que aconteceu no terminal. Mede o acerto e calibra as regras.">
+            <Secao titulo="Retorno do fiscal">
               <RetornoFiscal id={`${cid}-${d.id}`} />
               <Link href={`/fiscal?alerta=${cid}-${d.id}`} className="mt-3 inline-block text-xs font-semibold text-primary hover:underline">
                 Ver como chega no celular →

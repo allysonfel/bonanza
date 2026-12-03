@@ -16,7 +16,7 @@ export default async function CaixaAoVivo({ searchParams }: { searchParams: Prom
 
   return (
     <div>
-      <TituloPagina titulo="Caixa ao vivo" descricao="A câmera do caixa, a tela do operador e o cupom do PDV, sincronizados. Dê o play: o produto que passa pelo leitor sem registrar aparece na hora e o alerta vai direto ao fiscal, sem aviso na tela do caixa.">
+      <TituloPagina titulo="Caixa ao vivo">
         {todos.length > 1 && (
           <div className="flex flex-wrap gap-1 rounded border border-outline-variant bg-surface p-1">
             {todos.map((c) => (

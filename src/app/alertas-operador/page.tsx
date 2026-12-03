@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
-import { TituloPagina, Secao, Tabela, Aviso } from '@/components/bonanza/Comum';
+import { TituloPagina, Secao, Tabela } from '@/components/bonanza/Comum';
 import { todosCaixas, valorDivergencia } from '@/lib/bonanza/autoatendimento';
 import { DIV, STATUS, brl, horario } from '@/lib/bonanza/textos-autoatendimento';
 
@@ -14,7 +14,7 @@ export default async function AlertasOperador() {
 
   return (
     <div>
-      <TituloPagina titulo="Alertas do operador" descricao="Caixas com operador: o que a câmera do caixa viu passar pelo leitor e o PDV não registrou. Não há aviso na tela (o operador não é avisado); cada caso vai direto ao fiscal, com vídeo e valor." />
+      <TituloPagina titulo="Alertas do operador" />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <div className="rounded border border-outline-variant bg-surface p-4">
@@ -51,10 +51,6 @@ export default async function AlertasOperador() {
           ])}
         />
       </Secao>
-
-      <Aviso>
-        Por que sem aviso na tela: no caixa com operador, o risco é o próprio operador deixar passar sem registrar (para um conhecido, ou por pressa). Avisar na tela só ensinaria a esconder; por isso o alerta vai em silêncio ao fiscal, que confere a sacola antes de o cliente sair.
-      </Aviso>
     </div>
   );
 }

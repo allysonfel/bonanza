@@ -16,7 +16,7 @@ export default async function EpiAoVivoPage({ searchParams }: { searchParams: Pr
   if (!c) notFound();
   return (
     <div>
-      <TituloPagina titulo="EPI ao vivo" descricao="A câmera do setor com cada pessoa marcada: verde está de touca, vermelho está sem. Dê o play: quem fica sem touca na área vira alerta para o fiscal, com a foto do momento.">
+      <TituloPagina titulo="EPI ao vivo">
         <div className="flex flex-wrap gap-1 rounded border border-outline-variant bg-surface p-1">
           {todas.map((x) => (
             <Link key={x.camera.id} href={`/epi/ao-vivo?camera=${x.camera.id}`} className={cn('rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', x.camera.id === id ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container-low')}>

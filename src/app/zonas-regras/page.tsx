@@ -21,7 +21,7 @@ export default async function Regras() {
 
   return (
     <div>
-      <TituloPagina titulo="Câmeras e regras" descricao="Três câmeras em cima de cada terminal e cinco regras para os casos de fraude no autoatendimento. Os limites são ajustados na instalação de cada loja." />
+      <TituloPagina titulo="Câmeras e regras" />
 
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         {c.cameras.map((cam) => (
@@ -44,7 +44,7 @@ export default async function Regras() {
         ))}
       </div>
 
-      <Secao titulo="Regras" className="mb-6" descricao="Cada uma compara o que a câmera viu com o que o PDV registrou.">
+      <Secao titulo="Regras" className="mb-6">
         <Tabela
           cabecalho={['Divergência', 'Quando dispara', 'Aviso na tela', 'Fecha sozinha quando']}
           linhas={tipos.map((t) => {

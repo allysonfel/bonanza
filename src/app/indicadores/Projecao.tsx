@@ -35,7 +35,7 @@ export function Projecao() {
   const chamadasDia = avisosDia * (1 - v.autocorrecao / 100);
 
   return (
-    <Secao titulo="Projeção para uma loja" descricao="Estimativa por mês. Mexa nas premissas para ver o efeito: cada uma mostra de onde vem.">
+    <Secao titulo="Projeção para uma loja">
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
         <div className="space-y-4">
           {PREMISSAS.map((p) => (

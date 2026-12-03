@@ -29,7 +29,7 @@ export default async function Indicadores() {
 
   return (
     <div>
-      <TituloPagina titulo="Indicadores" descricao="Quanto o sistema evitou de perda hoje, e quanto isso representa por mês na loja." />
+      <TituloPagina titulo="Indicadores" />
 
       <Secao titulo="Hoje" descricao={`${compras.length} compras no autoatendimento e ${caixas.length} vendas nos caixas com operador.`} className="mb-6">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

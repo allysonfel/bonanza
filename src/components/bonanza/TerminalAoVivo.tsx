@@ -189,7 +189,7 @@ export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra:
             <span className="text-xs tabular-nums text-on-surface-variant">{horario(c.compra.nome, t)}</span>
           </div>
           {vistas.length === 0 ? (
-            <p className="text-sm text-on-surface-variant">Nada até agora. Dê o play: cada divergência aparece aqui na hora em que as câmeras a veem.</p>
+            <p className="text-sm text-on-surface-variant">Nenhuma divergência até agora.</p>
           ) : (
             <ul className="space-y-2">
               {[...vistas].reverse().map((d) => {

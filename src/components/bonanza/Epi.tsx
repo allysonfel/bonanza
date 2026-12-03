@@ -142,7 +142,7 @@ export function EpiAoVivo({ c, inicio = 0 }: { c: CameraEpi; inicio?: number }) 
             <span className="text-xs tabular-nums text-on-surface-variant">{horario(inicioEpi(c.camera.id), t)}</span>
           </div>
           {vistos.length === 0 ? (
-            <p className="text-sm text-on-surface-variant">{c.alertas.length ? 'Nada até agora. Dê o play: quem entrar na área sem touca aparece aqui na hora, com a foto.' : 'Ninguém sem touca hoje.'}</p>
+            <p className="text-sm text-on-surface-variant">{c.alertas.length ? 'Nenhum alerta até agora.' : 'Ninguém sem touca hoje.'}</p>
           ) : (
             <ul className="space-y-2">
               {[...vistos].reverse().map((a) => (
