@@ -10,7 +10,63 @@
  * "site público" (botões em pílula) daquele arquivo.
  */
 
-:root,
+:root {
+  /* Modo claro com a identidade do AIP: branco, texto preto e o ciano da IA
+     um tom mais escuro (o #5ce1e6 do site some no branco). */
+  --color-surface: #ffffff;
+  --color-surface-dim: #f3f5f6;
+  --color-surface-bright: #ffffff;
+  --color-surface-container-lowest: #f7f9fa;
+  --color-surface-container-low: #eef2f3;
+  --color-surface-container: #e6ebed;
+  --color-surface-container-high: #dde3e6;
+  --color-surface-container-highest: #d2d9dc;
+  --color-on-surface: #0b0d0e;
+  --color-on-surface-variant: #5b6266;
+  --color-outline: #8a9296;
+  --color-outline-variant: #dfe5e8;
+  --color-inverse-surface: #0b0d0e;
+  --color-inverse-on-surface: #ffffff;
+
+  --color-primary: #0a8f95;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #dcf6f7;
+  --color-on-primary-container: #066a6f;
+  --color-primary-hover: #087a7f;
+  --color-primary-active: #066a6f;
+
+  --color-secondary: #0a8f95;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #dcf6f7;
+  --color-on-secondary-container: #066a6f;
+
+  --color-tertiary: #0a8f95;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #dcf6f7;
+  --color-on-tertiary-container: #066a6f;
+
+  --color-success: #16a34a;
+  --color-on-success: #ffffff;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #15803d;
+
+  --color-error: #e5322b;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffe6e4;
+  --color-on-error-container: #c0241e;
+
+  --color-warning: #d97706;
+  --color-on-warning: #ffffff;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #a75806;
+
+  --color-background: var(--color-surface-dim);
+  --color-foreground: var(--color-on-surface);
+
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  color-scheme: light;
+}
+
 html.dark {
   /* Identidade do site aipbrasil.com: fundo preto, painéis quase pretos,
      texto branco, cinza nos textos de apoio e o ciano da "visão da IA" como

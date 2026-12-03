@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { LogoAIP } from '@/components/shopping/Logo';
+import { ThemeToggle } from '@/components/admin/ThemeToggle';
 import { IconeVisaoGeral, IconeCamera, IconeLoja, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeComparar } from '@/components/ui/icones';
 
 const GRUPOS = [
@@ -74,7 +75,7 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
                   className={cn(
                     'relative flex items-center gap-3 rounded-sm px-3 py-2 text-sm font-medium transition-colors',
                     ativa
-                      ? 'bg-primary-container font-semibold text-primary before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-primary'
+                      ? 'bg-surface-container-low font-semibold text-on-surface before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-primary'
                       : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
                   )}
                 >
@@ -111,18 +112,19 @@ function Rodape() {
         {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
         <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-6 w-auto object-contain" />
       </div>
-      <span className="text-xs leading-tight text-on-surface-variant">
+      <span className="flex-1 text-xs leading-tight text-on-surface-variant">
         Loja
         <br />
         Caruaru
       </span>
+      <ThemeToggle />
     </div>
   );
 }
 
 export function MenuLateral() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-outline-variant bg-black lg:flex print:hidden">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-outline-variant bg-surface lg:flex print:hidden">
       <Cabecalho />
       <Navegacao />
       <Rodape />
@@ -134,7 +136,7 @@ export function MenuMovel() {
   const [aberto, setAberto] = useState(false);
   return (
     <div className="lg:hidden print:hidden">
-      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-outline-variant bg-black/80 px-4 py-3 backdrop-blur-md">
+      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-outline-variant bg-surface/80 px-4 py-3 backdrop-blur-md">
         <LogoAIP className="h-7 text-on-surface" />
         <button onClick={() => setAberto(true)} className="rounded-sm border border-outline-variant px-3 py-1.5 text-sm text-on-surface" aria-label="Abrir menu">
           Menu
@@ -142,7 +144,7 @@ export function MenuMovel() {
       </div>
       {aberto && (
         <div className="fixed inset-0 z-50 flex">
-          <div className="flex w-72 flex-col bg-black">
+          <div className="flex w-72 flex-col bg-surface">
             <Cabecalho />
             <Navegacao aoNavegar={() => setAberto(false)} />
             <Rodape />

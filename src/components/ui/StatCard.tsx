@@ -19,7 +19,7 @@ export function StatCard({
 }) {
   const toneClasses: Record<string, string> = {
     neutral: 'text-on-surface',
-    primary: 'text-primary',
+    primary: 'text-on-surface',
     warning: 'text-[var(--color-on-warning-container)]',
     error: 'text-error',
   };

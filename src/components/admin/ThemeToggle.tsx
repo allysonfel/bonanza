@@ -1,0 +1,58 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { IconeSol, IconeLua } from '@/components/ui/icones';
+
+const CHAVE_STORAGE = 'aip-theme';
+
+// Alternador claro/escuro: escuro é o padrão (ver script em layout.tsx, que só
+// tira a classe "dark" se o localStorage disser "light"). Escolha salva no navegador.
+export function ThemeToggle() {
+  const [escuro, setEscuro] = useState(false);
+
+  useEffect(() => {
+    setEscuro(document.documentElement.classList.contains('dark'));
+  }, []);
+
+  function aplicarTema(dark: boolean) {
+    document.documentElement.classList.toggle('dark', dark);
+    try {
+      localStorage.setItem(CHAVE_STORAGE, dark ? 'dark' : 'light');
+    } catch {
+      // Sem localStorage (modo privado etc.) — a escolha só não persiste
+      // entre sessões, sem quebrar o alternador nessa aba.
+    }
+    setEscuro(dark);
+  }
+
+  return (
+    <div className="flex gap-1">
+      <button
+        type="button"
+        onClick={() => aplicarTema(false)}
+        aria-label="Modo claro"
+        aria-pressed={!escuro}
+        className={`flex h-8 w-8 items-center justify-center rounded-sm border transition-colors ${
+          !escuro
+            ? 'border-outline bg-surface-container-low text-on-surface'
+            : 'border-outline-variant text-on-surface-variant hover:bg-surface-container-low'
+        }`}
+      >
+        <IconeSol width={16} height={16} />
+      </button>
+      <button
+        type="button"
+        onClick={() => aplicarTema(true)}
+        aria-label="Modo escuro"
+        aria-pressed={escuro}
+        className={`flex h-8 w-8 items-center justify-center rounded-sm border transition-colors ${
+          escuro
+            ? 'border-outline bg-surface-container-low text-on-surface'
+            : 'border-outline-variant text-on-surface-variant hover:bg-surface-container-low'
+        }`}
+      >
+        <IconeLua width={16} height={16} />
+      </button>
+    </div>
+  );
+}

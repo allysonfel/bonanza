@@ -188,7 +188,7 @@ function CartaoConexao({
   children: ReactNode;
 }) {
   return (
-    <div className="min-w-0 rounded border border-outline-variant bg-surface p-4 sm:p-5">
+    <div className="hud min-w-0 rounded border border-outline-variant bg-surface p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-outline-variant bg-surface-container-low text-on-surface">

@@ -67,7 +67,7 @@ export function CartaoCameraEpi({ c }: { c: CameraEpi }) {
   const semAgora = q?.p.filter((p) => p.s === 'sem').length ?? 0;
   const pessoasAgora = q?.p.length ?? 0;
   return (
-    <Link href={`/epi/ao-vivo?camera=${c.camera.id}`} className={cn('group flex flex-col overflow-hidden rounded border bg-surface transition-colors', semAgora ? 'border-error ring-1 ring-error/40' : 'border-outline-variant hover:border-primary/60')}>
+    <Link href={`/epi/ao-vivo?camera=${c.camera.id}`} className={cn('hud group flex flex-col overflow-hidden rounded border bg-surface transition-colors', semAgora ? 'border-error ring-1 ring-error/40' : 'border-outline-variant hover:border-primary/60')}>
       <div className="flex items-center justify-between gap-2 border-b border-outline-variant px-3 py-2.5">
         <span className="truncate text-sm font-semibold text-on-surface">
           {c.camera.nome} <span className="font-normal text-on-surface-variant">· {c.camera.setor}</span>

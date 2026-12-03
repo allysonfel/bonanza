@@ -158,7 +158,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
             </Secao>
           )}
 
-          <Link href={operador ? `/caixa-ao-vivo?caixa=${cid}` : `/ao-vivo?compra=${cid}`} className="block rounded border border-outline-variant bg-surface p-4 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
+          <Link href={operador ? `/caixa-ao-vivo?caixa=${cid}` : `/ao-vivo?compra=${cid}`} className="hud block rounded border border-outline-variant bg-surface p-4 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low">
             {operador ? 'Ver a venda inteira no caixa ao vivo →' : 'Ver a compra inteira no terminal ao vivo →'}
           </Link>
         </div>

@@ -54,9 +54,77 @@
   border-radius: var(--raio-cartao);
 }
 
-/* Cartões clicáveis acendem a borda no ciano */
-.tema-shopping main a.rounded.border:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
+
+/* ---------- cartões "HUD" (visão da IA) ----------
+ * Cantoneiras em ciano como as caixas de detecção, borda com um toque de
+ * ciano, leve brilho no topo e luz ao passar o mouse. */
+
+/* Cor da borda e fundo numa camada baixa: border-error e afins (utilitários) vencem. */
+@layer components {
+  .tema-shopping .hud {
+    border-color: var(--color-outline-variant);
+  }
+}
+
+.tema-shopping .hud {
+  position: relative;
+  isolation: isolate;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+
+.tema-shopping .hud::before,
+.tema-shopping .hud::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border: 0 solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  transition:
+    width 200ms ease,
+    height 200ms ease;
+}
+
+.tema-shopping .hud::before {
+  top: 0;
+  left: 0;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+  border-top-left-radius: var(--raio-cartao);
+}
+
+.tema-shopping .hud::after {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+  border-bottom-right-radius: var(--raio-cartao);
+}
+
+.tema-shopping :is(a, button).hud:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-outline-variant));
+  transform: translateY(-1px);
+}
+
+.tema-shopping :is(a, button).hud:hover::before,
+.tema-shopping :is(a, button).hud:hover::after {
+  width: 18px;
+  height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tema-shopping .hud,
+  .tema-shopping .hud::before,
+  .tema-shopping .hud::after {
+    transition: none;
+  }
+  .tema-shopping :is(a, button).hud:hover {
+    transform: none;
+  }
 }
 
 /* ---------- botões ---------- */

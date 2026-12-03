@@ -100,9 +100,9 @@ export default async function VisaoGeral() {
         <Badge variant="success">● Monitorando · {cameras} câmeras</Badge>
       </TituloPagina>
 
-      <Card className="mb-6 bg-primary-container/40">
+      <Card className="mb-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Perda evitada hoje</p>
-        <p className="mt-1 text-5xl font-bold tabular-nums text-primary">{brl(evitado)}</p>
+        <p className="mt-1 text-5xl font-bold tabular-nums text-on-surface">{brl(evitado)}</p>
         <p className="mt-2 text-sm text-on-surface">
           {produtos} produtos iam sair sem pagar e foram registrados. {semTouca} alertas de touca nos setores de manipulação.
         </p>
@@ -110,7 +110,7 @@ export default async function VisaoGeral() {
 
       <div className="mb-8 grid gap-4 md:grid-cols-3">
         {AREAS.map((a) => (
-          <Link key={a.titulo} href={a.href} className="group block overflow-hidden rounded border border-outline-variant bg-surface transition-colors hover:border-primary">
+          <Link key={a.titulo} href={a.href} className="hud group block overflow-hidden rounded border border-outline-variant bg-surface">
             <div className="relative aspect-video bg-black">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={a.foto} alt={a.titulo} className="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100" />
@@ -136,7 +136,7 @@ export default async function VisaoGeral() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {alertas.map((a) => (
-          <Link key={a.href + a.hora} href={a.href} className="block overflow-hidden rounded border border-outline-variant bg-surface transition-colors hover:border-primary">
+          <Link key={a.href + a.hora} href={a.href} className="hud block overflow-hidden rounded border border-outline-variant bg-surface">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={a.foto} alt={a.titulo} className="aspect-video w-full bg-black object-cover" />
             <div className="p-3">

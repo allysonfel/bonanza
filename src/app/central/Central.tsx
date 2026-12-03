@@ -85,7 +85,7 @@ function CartaoTerminal({
       ref={containerRef}
       href={operador ? `/caixa-ao-vivo?caixa=${c.compra.id}` : `/ao-vivo?compra=${c.compra.id}`}
       className={cn(
-        'group flex flex-col overflow-hidden rounded border bg-surface transition-colors',
+        'hud group flex flex-col overflow-hidden rounded border bg-surface transition-colors',
         classeBorda,
       )}
     >

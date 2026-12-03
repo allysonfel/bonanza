@@ -29,9 +29,15 @@ const fonteApp = localFont({
 const fonteTexto = DM_Sans({ subsets: ['latin'], variable: '--f-body', display: 'swap' });
 const fonteMono = JetBrains_Mono({ subsets: ['latin'], variable: '--f-mono', display: 'swap' });
 
+// Escuro (como o site aipbrasil.com) é o padrão; o claro só quando a pessoa escolhe.
+const SCRIPT_TEMA = `try{if(localStorage.getItem('aip-theme')==='light'){document.documentElement.classList.remove('dark')}}catch(e){}`;
+
 export default function BonanzaLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`dark ${fonteBase.variable} ${fonteTitulo.variable}`}>
+    <html lang="pt-BR" className={`dark ${fonteBase.variable} ${fonteTitulo.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body>
     <div className={`tema-shopping ${fonteApp.variable} ${fonteTexto.variable} ${fonteMono.variable} min-h-screen bg-surface-dim`}>
       <MenuLateral />

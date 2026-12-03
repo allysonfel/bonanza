@@ -19,7 +19,7 @@ export default async function Divergencias() {
         {tipos.map((t) => {
           const n = divs.filter(({ d }) => d.tipo === t);
           return (
-            <div key={t} className="rounded border border-outline-variant bg-surface p-4" title={DIV[t].explicacao}>
+            <div key={t} className="hud rounded border border-outline-variant bg-surface p-4" title={DIV[t].explicacao}>
               <p className="text-xs text-on-surface-variant">
                 {DIV[t].curto}
               </p>

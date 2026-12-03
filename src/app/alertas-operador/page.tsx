@@ -17,17 +17,17 @@ export default async function AlertasOperador() {
       <TituloPagina titulo="Alertas do operador" />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <div className="rounded border border-outline-variant bg-surface p-4">
+        <div className="hud rounded border border-outline-variant bg-surface p-4">
           <p className="text-xs text-on-surface-variant">Alertas</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums text-on-surface">{divs.length}</p>
           <p className="text-xs text-on-surface-variant">em {caixas.length} {caixas.length === 1 ? 'caixa' : 'caixas'}</p>
         </div>
-        <div className="rounded border border-outline-variant bg-surface p-4">
+        <div className="hud rounded border border-outline-variant bg-surface p-4">
           <p className="text-xs text-on-surface-variant">Fora do cupom</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums text-on-surface">{brl(total)}</p>
           <p className="text-xs text-on-surface-variant">ainda sem registro · {brl(corrigido)} o fiscal corrigiu na tela</p>
         </div>
-        <div className="rounded border border-outline-variant bg-surface p-4">
+        <div className="hud rounded border border-outline-variant bg-surface p-4">
           <p className="text-xs text-on-surface-variant">Vendas analisadas</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums text-on-surface">{caixas.length}</p>
           <p className="text-xs text-on-surface-variant">{caixas.filter((c) => c.divergencias.length === 0).length} sem nenhum alerta</p>
