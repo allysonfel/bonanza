@@ -23,7 +23,7 @@ const GRUPOS = [
     abas: [
       { href: '/alertas', label: 'Autoatendimento', Icone: IconeAlerta },
       { href: '/alertas-operador', label: 'Caixa com operador', Icone: IconeAlerta },
-      { href: '/epi/alertas', label: 'EPI (touca)', Icone: IconeAlerta },
+      { href: '/epi/alertas', label: 'EPI', Icone: IconeAlerta },
     ],
   },
   {

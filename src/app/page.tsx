@@ -51,7 +51,7 @@ export default async function VisaoGeral() {
       chips: ['conferidos na saída', `${caixas.length} vendas`],
     },
     {
-      titulo: 'EPI (touca)',
+      titulo: 'EPI',
       href: '/cameras?area=epi',
       foto: `${pastaEpi('epi-acougue')}/capa.jpg`,
       numero: semTouca,

@@ -13,7 +13,7 @@ const AREAS = [
   { id: 'todas', nome: 'Todas' },
   { id: 'autoatendimento', nome: 'Autoatendimento' },
   { id: 'operador', nome: 'Caixa com operador' },
-  { id: 'epi', nome: 'EPI (touca)' },
+  { id: 'epi', nome: 'EPI' },
 ] as const;
 type Area = (typeof AREAS)[number]['id'];
 
@@ -68,7 +68,7 @@ export default async function Cameras({ searchParams }: { searchParams: Promise<
       )}
       {ver('epi') && (
         <section>
-          {titulo('EPI (touca)', epi.length)}
+          {titulo('EPI', epi.length)}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {epi.map((c) => <CartaoCameraEpi key={c.camera.id} c={c} />)}
           </div>
