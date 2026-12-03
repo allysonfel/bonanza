@@ -15,7 +15,7 @@ const GRUPOS = [
       { href: '/', label: 'Visão geral', Icone: IconeVisaoGeral },
       { href: '/cameras', label: 'Câmeras', Icone: IconeCamera },
       { href: '/indicadores', label: 'Indicadores', Icone: IconeComparar },
-      { href: '/fiscal', label: 'Celular do fiscal', Icone: IconePessoas },
+      { href: '/fiscal', label: 'App do fiscal', Icone: IconePessoas, externo: true },
     ],
   },
   {
@@ -57,13 +57,15 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
         <div key={g.titulo}>
           <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">{g.titulo}</p>
           <div className="flex flex-col gap-0.5">
-            {g.abas.map(({ href, label, Icone }) => {
+            {g.abas.map(({ href, label, Icone, ...resto }) => {
+              const externo = 'externo' in resto && resto.externo;
               const ativa = ehAtiva(pathname, href);
               return (
                 <Link
                   key={href}
                   href={href}
                   onClick={aoNavegar}
+                  {...(externo ? { target: '_blank', rel: 'noopener' } : {})}
                   className={cn(
                     'relative flex items-center gap-3 rounded-sm px-3 py-2 text-sm font-medium transition-colors',
                     ativa
@@ -73,6 +75,7 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
                 >
                   <Icone strokeWidth={ativa ? 2 : 1.75} className="shrink-0" />
                   {label}
+                  {externo && <span className="ml-auto text-xs text-on-surface-variant" aria-label="abre em outra aba">↗</span>}
                 </Link>
               );
             })}

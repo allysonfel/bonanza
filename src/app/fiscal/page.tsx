@@ -1,9 +1,12 @@
-import { TituloPagina } from '@/components/bonanza/Comum';
+import type { Metadata, Viewport } from 'next';
 import { CelularFiscal, type ChamadoFiscal, type ResolvidoNaTela, type TerminalInfo } from '@/components/bonanza/CelularFiscal';
 import { pasta, todasCompras, valorDivergencia } from '@/lib/bonanza/autoatendimento';
 import { DIV, brl } from '@/lib/bonanza/textos-autoatendimento';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = { title: 'AIP Fiscal · Bonanza', robots: { index: false, follow: false } };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#000000' };
 
 // Atendimento, nunca acusação: o fiscal ajuda a registrar.
 const ORIENTACAO: Record<string, string> = {
@@ -48,11 +51,6 @@ export default async function Fiscal({ searchParams }: { searchParams: Promise<R
     .sort((a, b) => a.nome.localeCompare(b.nome));
 
   return (
-    <div>
-      <TituloPagina titulo="Celular do fiscal" />
-      <div className="flex justify-center">
-        <CelularFiscal chamados={chamados} resolvidosNaTela={resolvidosNaTela} terminais={terminais} inicial={inicial} />
-      </div>
-    </div>
+    <CelularFiscal chamados={chamados} resolvidosNaTela={resolvidosNaTela} terminais={terminais} inicial={inicial} />
   );
 }

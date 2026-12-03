@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Barlow, Barlow_Condensed, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import localFont from 'next/font/local';
-import { MenuLateral, MenuMovel } from '@/components/bonanza/Menu';
 import './globals.css';
 import './tema.css';
 
@@ -34,19 +33,11 @@ const SCRIPT_TEMA = `try{if(localStorage.getItem('aip-theme')==='light'){documen
 
 export default function BonanzaLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`dark ${fonteBase.variable} ${fonteTitulo.variable}`} suppressHydrationWarning>
+    <html lang="pt-BR" className={`dark ${fonteBase.variable} ${fonteTitulo.variable} ${fonteApp.variable} ${fonteTexto.variable} ${fonteMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>
-      <body>
-    <div className={`tema-shopping ${fonteApp.variable} ${fonteTexto.variable} ${fonteMono.variable} min-h-screen bg-surface-dim`}>
-      <MenuLateral />
-      <MenuMovel />
-      <main className="pb-24 lg:pl-64 print:pl-0">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 lg:py-8">{children}</div>
-      </main>
-    </div>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

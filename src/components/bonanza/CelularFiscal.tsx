@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { RETORNO, type Retorno } from '@/lib/bonanza/textos-autoatendimento';
+import { LogoAIP, MarcaAIP } from '@/components/shopping/Logo';
 import s from './CelularFiscal.module.css';
 
 export type ChamadoFiscal = {
@@ -164,7 +165,15 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
   const temEstado = Object.keys(estado).length > 0;
 
   return (
-    <div className={cn(s.app, 'mx-auto w-full max-w-[380px]')}>
+    <div className={cn(s.app, s.palco)}>
+      <div className={s.marcaPalco}>
+        <LogoAIP className="h-7" />
+        <span>
+          App do
+          <br />
+          fiscal
+        </span>
+      </div>
       <div className={cn(s.aparelho, aviso && s.tremer)}>
         <div className={s.tela}>
           <div className={s.status}>
@@ -183,7 +192,9 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
                 setAviso(null);
               }}
             >
-              <span className={s.marcaIcone}>B</span>
+              <span className={s.marcaIcone}>
+                <MarcaAIP />
+              </span>
               <span>
                 <small>AIP Fiscal · agora</small>
                 <strong>Chamado no {curto(aviso.terminal)}</strong>
@@ -196,9 +207,13 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
 
           <div className={s.topo}>
             <div className={s.marca}>
-              {!atual && <span className={s.marcaIcone}>B</span>}
+              {!atual && (
+                <span className={s.marcaIcone}>
+                  <MarcaAIP />
+                </span>
+              )}
               <span>
-                <small>{atual ? 'Chamado' : 'Bonanza · Fiscal do autoatendimento'}</small>
+                <small>{atual ? 'Chamado' : 'Bonanza Caruaru · Fiscal'}</small>
                 <strong>{titulo}</strong>
               </span>
             </div>
@@ -346,6 +361,9 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
                     })}
                   </div>
                 )}
+                <button type="button" className={s.recomecar} onClick={iniciarDemo}>
+                  Recomeçar o turno
+                </button>
               </>
             )}
           </div>
@@ -370,14 +388,11 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
           <div className={s.home} />
         </div>
       </div>
-      <div className="mt-4 flex justify-center">
-        <button type="button" onClick={iniciarDemo} className="rounded border border-outline-variant bg-surface px-4 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-low">
-          Recomeçar o turno
-        </button>
-      </div>
     </div>
   );
 }
+
+const etapaAberta = (e?: Estado) => Boolean(e && e.etapa !== 'resolvido');
 
 function Detalhe({ c, e, agora, passo }: { c: ChamadoFiscal; e: Estado | undefined; agora: number; passo: (c: ChamadoFiscal, etapa: Etapa, r?: Retorno, remoto?: boolean) => void }) {
   const etapa = e?.etapa ?? 'novo';
@@ -394,7 +409,10 @@ function Detalhe({ c, e, agora, passo }: { c: ChamadoFiscal; e: Estado | undefin
   return (
     <>
       <div className={s.faixa}>
-        <small>{e ? `Chamado há ${desde(e.chegou, agora)}` : 'Chamado'}</small>
+        <small>
+          {etapaAberta(e) && <span className={s.pulso} />}
+          {e ? `Chamado há ${desde(e.chegou, agora)}` : 'Chamado'}
+        </small>
         <strong>{c.titulo}</strong>
         <span>
           {c.produto} · {c.valorTexto}
@@ -408,7 +426,9 @@ function Detalhe({ c, e, agora, passo }: { c: ChamadoFiscal; e: Estado | undefin
           </div>
         ))}
       </div>
-      <video src={c.clipe} autoPlay muted loop playsInline controls className={s.video} />
+      <div className={s.molduraVideo}>
+        <video src={c.clipe} autoPlay muted loop playsInline controls className={s.video} />
+      </div>
 
       {etapa === 'novo' && (
         <div className={s.resolverDaqui}>

@@ -152,7 +152,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
           {d.status === 'fiscal' && (
             <Secao titulo="Retorno do fiscal">
               <RetornoFiscal id={`${cid}-${d.id}`} />
-              <Link href={`/fiscal?alerta=${cid}-${d.id}`} className="mt-3 inline-block text-xs font-semibold text-primary hover:underline">
+              <Link href={`/fiscal?alerta=${cid}-${d.id}`} target="_blank" rel="noopener" className="mt-3 inline-block text-xs font-semibold text-primary hover:underline">
                 Ver como chega no celular →
               </Link>
             </Secao>

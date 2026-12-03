@@ -32,3 +32,7 @@ export function LogoAIP({ className }: { className?: string }) {
 export function LogoA({ className }: { className?: string }) {
   return <Mascara src="/bonanza/aip-a.png" proporcao={1090 / 586} className={className} />;
 }
+
+export function MarcaAIP({ className }: { className?: string }) {
+  return <Mascara src="/bonanza/aip-a.png" proporcao={1090 / 586} className={className} />;
+}

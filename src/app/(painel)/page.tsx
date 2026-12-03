@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
-import { TituloPagina } from '@/components/bonanza/Comum';
 import { pasta, todasCompras, todosCaixas, valorDivergencia } from '@/lib/bonanza/autoatendimento';
 import { inicioEpi, pastaEpi, todasCamerasEpi } from '@/lib/bonanza/epi';
 import { DIV, brl, horario } from '@/lib/bonanza/textos-autoatendimento';
@@ -96,9 +95,19 @@ export default async function VisaoGeral() {
 
   return (
     <div>
-      <TituloPagina titulo={ola.titulo} descricao={`Sua central de segurança está acompanhando a loja em tempo real. ${ola.dia}.`}>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-5">
+          <div className="flex h-[76px] shrink-0 items-center rounded-[14px] bg-white px-4 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
+            <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-11 w-auto" />
+          </div>
+          <div className="min-w-0 border-l border-outline-variant pl-5">
+            <h1 className="text-[28px] font-bold leading-tight text-on-surface">{ola.titulo}</h1>
+            <p className="mt-1 max-w-3xl text-sm leading-relaxed text-on-surface-variant">Sua central de segurança está acompanhando a loja em tempo real. {ola.dia}.</p>
+          </div>
+        </div>
         <Badge variant="success">● Monitorando · {cameras} câmeras</Badge>
-      </TituloPagina>
+      </div>
 
       <Card className="mb-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Perda evitada hoje</p>
