@@ -36,7 +36,7 @@ export default async function VisaoGeral() {
   const AREAS = [
     {
       titulo: 'Autoatendimento',
-      href: '/central',
+      href: '/cameras?area=autoatendimento',
       foto: `${pasta('compra-1')}/camera-sacola.jpg`,
       numero: divs.length,
       rotulo: divs.length === 1 ? 'produto sem registro' : 'produtos sem registro',
@@ -44,7 +44,7 @@ export default async function VisaoGeral() {
     },
     {
       titulo: 'Caixa com operador',
-      href: '/central-operador',
+      href: '/cameras?area=operador',
       foto: `${pasta('caixa-3')}/camera-sacola.jpg`,
       numero: divsOp.length,
       rotulo: divsOp.length === 1 ? 'produto sem registro' : 'produtos sem registro',
@@ -52,7 +52,7 @@ export default async function VisaoGeral() {
     },
     {
       titulo: 'EPI (touca)',
-      href: '/epi',
+      href: '/cameras?area=epi',
       foto: `${pastaEpi('epi-acougue')}/capa.jpg`,
       numero: semTouca,
       rotulo: semTouca === 1 ? 'pessoa sem touca' : 'pessoas sem touca',

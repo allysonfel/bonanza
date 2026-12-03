@@ -79,7 +79,7 @@ export function CartaoCameraEpi({ c }: { c: CameraEpi }) {
         <span className="truncate text-sm font-semibold text-on-surface">
           {c.camera.nome} <span className="font-normal text-on-surface-variant">· {c.camera.setor}</span>
         </span>
-        {semAgora ? <Badge variant="error">{semAgora === 1 ? '1 sem touca' : `${semAgora} sem touca`}</Badge> : <Badge variant="success">Em ordem</Badge>}
+        {semAgora ? <Badge variant="error" className="shrink-0 whitespace-nowrap">{semAgora === 1 ? '1 sem touca' : `${semAgora} sem touca`}</Badge> : <Badge variant="success" className="shrink-0">Em ordem</Badge>}
       </div>
       <div className="flex items-center justify-between gap-2 px-1.5 pb-1 pt-1.5 text-xs">
         <span className="text-on-surface-variant">

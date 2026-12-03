@@ -21,7 +21,7 @@ export default async function Regras() {
 
   return (
     <div>
-      <TituloPagina titulo="Câmeras e regras" />
+      <TituloPagina titulo="Zonas e regras" />
 
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         {c.cameras.map((cam) => (

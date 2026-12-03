@@ -16,6 +16,7 @@ export default async function EpiAoVivoPage({ searchParams }: { searchParams: Pr
   if (!c) notFound();
   return (
     <div>
+      <Link href="/cameras?area=epi" className="mb-2 inline-block text-xs font-semibold text-on-surface-variant hover:text-primary">← Câmeras</Link>
       <TituloPagina titulo="EPI ao vivo">
         <div className="flex flex-wrap gap-1 rounded border border-outline-variant bg-surface p-1">
           {todas.map((x) => (

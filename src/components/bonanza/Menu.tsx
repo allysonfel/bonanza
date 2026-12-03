@@ -6,45 +6,30 @@ import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { LogoAIP } from '@/components/shopping/Logo';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
-import { IconeVisaoGeral, IconeCamera, IconeLoja, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeComparar } from '@/components/ui/icones';
+import { IconeVisaoGeral, IconeCamera, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeComparar } from '@/components/ui/icones';
 
 const GRUPOS = [
   {
     titulo: 'Loja',
     abas: [
       { href: '/', label: 'Visão geral', Icone: IconeVisaoGeral },
+      { href: '/cameras', label: 'Câmeras', Icone: IconeCamera },
       { href: '/indicadores', label: 'Indicadores', Icone: IconeComparar },
       { href: '/fiscal', label: 'Celular do fiscal', Icone: IconePessoas },
     ],
   },
   {
-    titulo: 'Autoatendimento',
+    titulo: 'Alertas',
     abas: [
-      { href: '/central', label: 'Central dos caixas', Icone: IconeLoja },
-      { href: '/ao-vivo', label: 'Terminal ao vivo', Icone: IconeCamera },
-      { href: '/alertas', label: 'Divergências', Icone: IconeAlerta },
-    ],
-  },
-  {
-    titulo: 'Caixa com operador',
-    abas: [
-      { href: '/central-operador', label: 'Central dos caixas', Icone: IconeLoja },
-      { href: '/caixa-ao-vivo', label: 'Caixa ao vivo', Icone: IconeCamera },
-      { href: '/alertas-operador', label: 'Alertas do operador', Icone: IconeAlerta },
-    ],
-  },
-  {
-    titulo: 'EPI (touca)',
-    abas: [
-      { href: '/epi', label: 'Central do EPI', Icone: IconeLoja },
-      { href: '/epi/ao-vivo', label: 'EPI ao vivo', Icone: IconeCamera },
-      { href: '/epi/alertas', label: 'Alertas de EPI', Icone: IconeAlerta },
+      { href: '/alertas', label: 'Autoatendimento', Icone: IconeAlerta },
+      { href: '/alertas-operador', label: 'Caixa com operador', Icone: IconeAlerta },
+      { href: '/epi/alertas', label: 'EPI (touca)', Icone: IconeAlerta },
     ],
   },
   {
     titulo: 'Configuração',
     abas: [
-      { href: '/zonas-regras', label: 'Câmeras e regras', Icone: IconeConfig },
+      { href: '/zonas-regras', label: 'Zonas e regras', Icone: IconeConfig },
       { href: '/conexoes', label: 'Conexões', Icone: IconeAtividade },
     ],
   },
@@ -53,7 +38,7 @@ const GRUPOS = [
 function ehAtiva(pathname: string, href: string) {
   // detalhe de um alerta do caixa com operador fica sob "Alertas do operador"
   if (pathname.startsWith('/alertas/caixa-')) return href === '/alertas-operador';
-  if (href === '/epi') return pathname === '/epi';
+  if (/^\/(ao-vivo|caixa-ao-vivo|epi\/ao-vivo)/.test(pathname)) return href === '/cameras';
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 }
 

@@ -1,24 +1,5 @@
-import { TituloPagina } from '@/components/bonanza/Comum';
-import { CartaoCameraEpi } from '@/components/bonanza/Epi';
-import { todasCamerasEpi } from '@/lib/bonanza/epi';
+import { redirect } from 'next/navigation';
 
-export const dynamic = 'force-dynamic';
-
-export default async function CentralEpi() {
-  const cams = await todasCamerasEpi();
-  const alertas = cams.reduce((s, c) => s + c.alertas.length, 0);
-  return (
-    <div className="space-y-6">
-      <TituloPagina titulo="Central do EPI">
-        <div className="rounded border border-outline-variant bg-surface px-3 py-1.5 text-xs font-medium tabular-nums text-on-surface-variant">
-          {cams.length} câmeras · {alertas} {alertas === 1 ? 'alerta' : 'alertas'} hoje
-        </div>
-      </TituloPagina>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {cams.map((c) => (
-          <CartaoCameraEpi key={c.camera.id} c={c} />
-        ))}
-      </div>
-    </div>
-  );
+export default function Atalho() {
+  redirect('/cameras?area=epi');
 }

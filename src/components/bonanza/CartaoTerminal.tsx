@@ -1,22 +1,21 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
-import { TituloPagina } from '@/components/bonanza/Comum';
 import { Quadro } from '@/components/bonanza/TerminalAoVivo';
 import { cn } from '@/lib/cn';
 import type { Compra } from '@/lib/bonanza/autoatendimento';
 import { SITUACAO, estadoNoInstante, type SituacaoTerminal } from '@/lib/bonanza/estadoTerminal';
-import { DIV, brl, mmss } from '@/lib/bonanza/textos-autoatendimento';
+import { DIV, brl } from '@/lib/bonanza/textos-autoatendimento';
 
-function CartaoTerminal({
+export function CartaoTerminal({
   compra: c,
   aoMudarSituacao,
   operador,
 }: {
   compra: Compra;
-  aoMudarSituacao: (id: string, situacao: SituacaoTerminal) => void;
+  aoMudarSituacao?: (id: string, situacao: SituacaoTerminal) => void;
   operador: boolean;
 }) {
   const cam = c.cameras.find((x) => x.papel === 'sacola') ?? c.cameras[0];
@@ -28,7 +27,7 @@ function CartaoTerminal({
   const sit = operador && estado.situacao === 'corrigido' ? { ...SITUACAO.corrigido, nome: 'Fiscal corrigiu' } : operador && estado.situacao === 'fiscal' ? { ...SITUACAO.fiscal, nome: 'Fiscal avisado' } : SITUACAO[estado.situacao];
 
   useEffect(() => {
-    aoMudarSituacao(c.compra.id, estado.situacao);
+    aoMudarSituacao?.(c.compra.id, estado.situacao);
   }, [aoMudarSituacao, c.compra.id, estado.situacao]);
 
   useEffect(() => {
@@ -140,37 +139,5 @@ function CartaoTerminal({
         )}
       </div>
     </Link>
-  );
-}
-
-export function Central({ compras, operador = false }: { compras: Compra[]; operador?: boolean }) {
-  const [situacoes, setSituacoes] = useState<Record<string, SituacaoTerminal>>(() =>
-    Object.fromEntries(compras.map((c) => [c.compra.id, estadoNoInstante(c, 0).situacao])),
-  );
-
-  const aoMudarSituacao = useCallback((id: string, situacao: SituacaoTerminal) => {
-    setSituacoes((ant) => (ant[id] === situacao ? ant : { ...ant, [id]: situacao }));
-  }, []);
-
-  const valores = Object.values(situacoes);
-  const comAviso = valores.filter((s) => s === 'aviso').length;
-  const noFiscal = valores.filter((s) => s === 'fiscal').length;
-
-  return (
-    <div className="space-y-6">
-      <TituloPagina
-        titulo={operador ? 'Central dos caixas com operador' : 'Central dos autoatendimentos'}
-      >
-        <div className="rounded border border-outline-variant bg-surface px-3 py-1.5 text-xs font-medium tabular-nums text-on-surface-variant">
-          {operador ? `${compras.length} caixas · ${noFiscal} com o fiscal` : `${compras.length} terminais · ${comAviso} com aviso na tela · ${noFiscal} aguardando fiscal`}
-        </div>
-      </TituloPagina>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {compras.map((c) => (
-          <CartaoTerminal key={c.compra.id} compra={c} aoMudarSituacao={aoMudarSituacao} operador={operador} />
-        ))}
-      </div>
-    </div>
   );
 }
