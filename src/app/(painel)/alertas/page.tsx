@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { VideoAutoatendimento } from '@/components/bonanza/SecaoAoVivo';
 import { Badge } from '@/components/ui/Badge';
 import { TituloPagina, Secao, Tabela } from '@/components/bonanza/Comum';
 import { todasCompras, valorDivergencia, type TipoDiv } from '@/lib/bonanza/autoatendimento';
@@ -6,7 +7,10 @@ import { DIV, PAPEL_CAMERA, STATUS, brl, horario } from '@/lib/bonanza/textos-au
 
 export const dynamic = 'force-dynamic';
 
-export default async function Divergencias() {
+const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+export default async function Divergencias({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
   const compras = await todasCompras();
   const divs = compras.flatMap((c) => c.divergencias.map((d) => ({ c, d })));
   const tipos = Object.keys(DIV) as TipoDiv[];
@@ -48,6 +52,7 @@ export default async function Divergencias() {
           ])}
         />
       </Secao>
+      <VideoAutoatendimento pedido={um(sp.compra)} />
     </div>
   );
 }

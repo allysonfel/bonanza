@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { VideoOperador } from '@/components/bonanza/SecaoAoVivo';
 import { Badge } from '@/components/ui/Badge';
 import { TituloPagina, Secao, Tabela } from '@/components/bonanza/Comum';
 import { todosCaixas, valorDivergencia } from '@/lib/bonanza/autoatendimento';
@@ -6,7 +7,10 @@ import { DIV, STATUS, brl, horario } from '@/lib/bonanza/textos-autoatendimento'
 
 export const dynamic = 'force-dynamic';
 
-export default async function AlertasOperador() {
+const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+export default async function AlertasOperador({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
   const caixas = await todosCaixas();
   const divs = caixas.flatMap((c) => c.divergencias.map((d) => ({ c, d })));
   const total = divs.filter(({ d }) => d.status === 'fiscal').reduce((s, { c, d }) => s + valorDivergencia(c, d), 0);
@@ -51,6 +55,7 @@ export default async function AlertasOperador() {
           ])}
         />
       </Secao>
+      <VideoOperador pedido={um(sp.caixa)} />
     </div>
   );
 }

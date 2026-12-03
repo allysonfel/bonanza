@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { VideoEpi } from '@/components/bonanza/SecaoAoVivo';
 import { TituloPagina } from '@/components/bonanza/Comum';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -7,7 +8,10 @@ import { horario } from '@/lib/bonanza/textos-autoatendimento';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AlertasEpi() {
+const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+export default async function AlertasEpi({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
   const cams = await todasCamerasEpi();
   const alertas = cams.flatMap((c) => c.alertas.map((a) => ({ a, c })));
   const pessoas = cams.reduce((s, c) => s + c.pessoas.filter((p) => p.status !== '?').length, 0);
@@ -36,12 +40,13 @@ export default async function AlertasEpi() {
                   </div>
                   <p className="mt-1 text-xs text-on-surface-variant">{c.camera.nome} · {c.camera.setor} · {horario(inicioEpi(c.camera.id), a.t)}</p>
                 </div>
-                <Link href={`/epi/ao-vivo?camera=${c.camera.id}&t=${a.t}`} className="shrink-0 text-xs font-semibold text-primary hover:underline">Ver o momento →</Link>
+                <Link href={`/epi/alertas?camera=${c.camera.id}&t=${a.t}#video`} scroll={false} className="shrink-0 text-xs font-semibold text-primary hover:underline">Ver o momento →</Link>
               </div>
             </Card>
           ))}
         </div>
       )}
+      <VideoEpi pedido={um(sp.camera)} t={sp.t ? Number(um(sp.t)) : undefined} />
     </div>
   );
 }
