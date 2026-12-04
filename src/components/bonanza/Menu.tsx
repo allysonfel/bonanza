@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { LogoAIP } from '@/components/shopping/Logo';
+import { LogoA, LogoAIP } from '@/components/shopping/Logo';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
 import { IconeVisaoGeral, IconeCamera, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeComparar, IconeCalendario } from '@/components/ui/icones';
+
+const CHAVE_MENU = 'bonanza-menu-recolhido';
 
 const GRUPOS = [
   {
@@ -43,13 +45,17 @@ function ehAtiva(pathname: string, href: string) {
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
+function Navegacao({ aoNavegar, recolhido = false }: { aoNavegar?: () => void; recolhido?: boolean }) {
   const pathname = usePathname();
   return (
-    <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-1">
-      {GRUPOS.map((g) => (
+    <nav className={cn('flex flex-1 flex-col overflow-y-auto pb-1', recolhido ? 'gap-3 px-2' : 'gap-4 px-3')}>
+      {GRUPOS.map((g, idx) => (
         <div key={g.titulo}>
-          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">{g.titulo}</p>
+          {recolhido ? (
+            idx > 0 && <div className="mx-2 mb-2 h-px bg-outline-variant/70" aria-hidden />
+          ) : (
+            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">{g.titulo}</p>
+          )}
           <div className="flex flex-col gap-0.5">
             {g.abas.map(({ href, label, Icone, ...resto }) => {
               const externo = 'externo' in resto && resto.externo;
@@ -59,17 +65,27 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
                   key={href}
                   href={href}
                   onClick={aoNavegar}
+                  title={recolhido ? label : undefined}
+                  aria-label={recolhido ? label : undefined}
                   {...(externo ? { target: '_blank', rel: 'noopener' } : {})}
                   className={cn(
-                    'relative flex items-center gap-3 rounded-sm px-3 py-2 text-sm font-medium transition-colors',
+                    'relative flex items-center rounded-sm text-sm font-medium transition-colors',
+                    recolhido ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2',
                     ativa
-                      ? 'bg-surface-container-low font-semibold text-on-surface before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-primary'
+                      ? cn(
+                          'bg-surface-container-low font-semibold text-on-surface before:absolute before:inset-y-2 before:w-[3px] before:rounded-r-full before:bg-primary',
+                          recolhido ? 'before:-left-2' : 'before:-left-3',
+                        )
                       : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
                   )}
                 >
                   <Icone strokeWidth={ativa ? 2 : 1.75} className="shrink-0" />
-                  {label}
-                  {externo && <span className="ml-auto text-xs text-on-surface-variant" aria-label="abre em outra aba">↗</span>}
+                  {!recolhido && (
+                    <>
+                      <span className="truncate">{label}</span>
+                      {externo && <span className="ml-auto text-xs text-on-surface-variant" aria-label="abre em outra aba">↗</span>}
+                    </>
+                  )}
                 </Link>
               );
             })}
@@ -80,7 +96,14 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
   );
 }
 
-function Cabecalho() {
+function Cabecalho({ recolhido = false }: { recolhido?: boolean }) {
+  if (recolhido) {
+    return (
+      <div className="flex items-center justify-center px-2 pb-8 pt-6">
+        <LogoA className="h-6 text-on-surface" />
+      </div>
+    );
+  }
   return (
     <div className="px-5 pb-10 pt-5">
       <div className="flex items-center justify-center gap-2.5">
@@ -98,7 +121,14 @@ function Cabecalho() {
   );
 }
 
-function Rodape() {
+function Rodape({ recolhido = false }: { recolhido?: boolean }) {
+  if (recolhido) {
+    return (
+      <div className="flex items-center justify-center border-t border-outline-variant px-2 py-3">
+        <ThemeToggle compacto />
+      </div>
+    );
+  }
   return (
     <div className="flex items-center justify-between gap-3 border-t border-outline-variant px-5 py-3">
       <span className="text-xs font-medium text-on-surface-variant">Loja Caruaru</span>
@@ -107,13 +137,77 @@ function Rodape() {
   );
 }
 
-export function MenuLateral() {
+export function MenuLateral({ recolhido = false, aoAlternar }: { recolhido?: boolean; aoAlternar?: () => void }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-outline-variant bg-surface lg:flex print:hidden">
-      <Cabecalho />
-      <Navegacao />
-      <Rodape />
+    <aside
+      className={cn(
+        'fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-outline-variant bg-surface transition-[width] duration-200 ease-out lg:flex print:hidden',
+        recolhido ? 'w-[72px]' : 'w-64',
+      )}
+    >
+      {aoAlternar && (
+        <button
+          type="button"
+          onClick={aoAlternar}
+          aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'}
+          title={recolhido ? 'Expandir menu' : 'Recolher menu'}
+          aria-expanded={!recolhido}
+          className="absolute -right-3 top-6 z-50 flex h-6 w-6 items-center justify-center rounded-full border border-outline-variant bg-surface text-on-surface-variant shadow-sm transition-colors hover:border-outline hover:text-on-surface"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={cn('transition-transform duration-200', recolhido && 'rotate-180')}
+            aria-hidden
+          >
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+      )}
+      <Cabecalho recolhido={recolhido} />
+      <Navegacao recolhido={recolhido} />
+      <Rodape recolhido={recolhido} />
     </aside>
+  );
+}
+
+export function EstruturaPainel({ children }: { children: ReactNode }) {
+  const [recolhido, setRecolhido] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(CHAVE_MENU) === '1') setRecolhido(true);
+    } catch {
+      /* sem armazenamento */
+    }
+  }, []);
+
+  const alternar = () => {
+    setRecolhido((prev) => {
+      const proximo = !prev;
+      try {
+        localStorage.setItem(CHAVE_MENU, proximo ? '1' : '0');
+      } catch {
+        /* sem armazenamento */
+      }
+      return proximo;
+    });
+  };
+
+  return (
+    <div className="tema-shopping min-h-screen overflow-x-clip bg-surface-dim">
+      <MenuLateral recolhido={recolhido} aoAlternar={alternar} />
+      <MenuMovel />
+      <main className={cn('pb-24 transition-[padding] duration-200 ease-out print:pl-0', recolhido ? 'lg:pl-[72px]' : 'lg:pl-64')}>
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 lg:py-8">{children}</div>
+      </main>
+    </div>
   );
 }
 

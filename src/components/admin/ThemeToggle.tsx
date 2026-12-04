@@ -7,7 +7,7 @@ const CHAVE_STORAGE = 'aip-theme';
 
 // Alternador claro/escuro: escuro é o padrão (ver script em layout.tsx, que só
 // tira a classe "dark" se o localStorage disser "light"). Escolha salva no navegador.
-export function ThemeToggle() {
+export function ThemeToggle({ compacto = false }: { compacto?: boolean }) {
   const [escuro, setEscuro] = useState(false);
 
   useEffect(() => {
@@ -19,10 +19,24 @@ export function ThemeToggle() {
     try {
       localStorage.setItem(CHAVE_STORAGE, dark ? 'dark' : 'light');
     } catch {
-      // Sem localStorage (modo privado etc.) — a escolha só não persiste
-      // entre sessões, sem quebrar o alternador nessa aba.
+      // Sem localStorage (modo privado etc.) - a escolha so nao persiste
+      // entre sessoes, sem quebrar o alternador nessa aba.
     }
     setEscuro(dark);
+  }
+
+  if (compacto) {
+    return (
+      <button
+        type="button"
+        onClick={() => aplicarTema(!escuro)}
+        aria-label={escuro ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
+        title={escuro ? 'Modo claro' : 'Modo escuro'}
+        className="flex h-9 w-9 items-center justify-center rounded-sm border border-outline-variant text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface"
+      >
+        {escuro ? <IconeSol width={16} height={16} /> : <IconeLua width={16} height={16} />}
+      </button>
+    );
   }
 
   return (
