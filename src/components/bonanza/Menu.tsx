@@ -100,16 +100,8 @@ function Cabecalho() {
 
 function Rodape() {
   return (
-    <div className="flex items-center gap-3 border-t border-outline-variant px-4 py-2.5">
-      <div className="rounded bg-white px-2.5 py-1.5">
-        {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
-        <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-6 w-auto object-contain" />
-      </div>
-      <span className="flex-1 text-xs leading-tight text-on-surface-variant">
-        Loja
-        <br />
-        Caruaru
-      </span>
+    <div className="flex items-center justify-between gap-3 border-t border-outline-variant px-5 py-3">
+      <span className="text-xs font-medium text-on-surface-variant">Loja Caruaru</span>
       <ThemeToggle />
     </div>
   );
