@@ -83,7 +83,7 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
 function Cabecalho() {
   return (
     <div className="px-5 pb-10 pt-5">
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center justify-center gap-2.5">
         <LogoAIP className="h-6 shrink-0 text-on-surface" />
         <span className="h-5 w-px shrink-0 bg-outline-variant" aria-hidden />
         <span className="inline-flex items-center rounded bg-white px-2 py-1 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
@@ -91,7 +91,7 @@ function Cabecalho() {
           <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-5 w-auto object-contain" />
         </span>
       </div>
-      <p className="mt-2 text-[10.5px] font-semibold uppercase leading-snug tracking-wider text-on-surface-variant">
+      <p className="mt-3 text-center text-[10.5px] font-semibold uppercase leading-snug tracking-wider text-on-surface-variant">
         Monitoramento inteligente
       </p>
     </div>
