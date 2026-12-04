@@ -20,6 +20,27 @@ export function dentroDoLimite(chave: string, max: number, janelaMs = 60_000): {
   return { ok: true, esperarSeg: 0, restam: max - l.length };
 }
 
+export function verificarBloqueio(chave: string, max: number, janelaMs: number): { bloqueado: boolean; esperarSeg: number } {
+  const agora = Date.now();
+  const l = (contagens.get(chave) ?? []).filter((t) => agora - t < janelaMs);
+  if (l.length >= max) {
+    contagens.set(chave, l);
+    return { bloqueado: true, esperarSeg: Math.max(1, Math.ceil((l[0] + janelaMs - agora) / 1000)) };
+  }
+  return { bloqueado: false, esperarSeg: 0 };
+}
+
+export function registrarFalha(chave: string, janelaMs: number): void {
+  const agora = Date.now();
+  const l = (contagens.get(chave) ?? []).filter((t) => agora - t < janelaMs);
+  l.push(agora);
+  contagens.set(chave, l);
+}
+
+export function limparChave(chave: string): void {
+  contagens.delete(chave);
+}
+
 // IP do cliente: primeiro IP do x-forwarded-for (o Traefik do Coolify acrescenta
 // o IP real). É dica para o freio, nunca identidade.
 export function ipDe(headers: Headers): string {
