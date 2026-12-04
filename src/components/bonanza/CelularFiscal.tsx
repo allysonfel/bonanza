@@ -68,7 +68,6 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
   const [agora, setAgora] = useState(() => Date.now());
   const [escuro, setEscuro] = useState(true);
   const [perfilAberto, setPerfilAberto] = useState(false);
-  const [menuOculto, setMenuOculto] = useState(false);
   const [desconectado, setDesconectado] = useState(false);
   const perfilRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
@@ -498,35 +497,21 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
           </div>
 
               {!atual && (
-                <div className={cn(s.menuArea, menuOculto && s.menuOculto)}>
-                  <button
-                    type="button"
-                    className={s.alcaMenu}
-                    onClick={() => setMenuOculto((v) => !v)}
-                    aria-expanded={!menuOculto}
-                    aria-label={menuOculto ? 'Mostrar menu' : 'Esconder menu'}
-                  >
-                    <IconeChevron virado={menuOculto} />
-                    <span>{menuOculto ? 'Mostrar menu' : 'Esconder menu'}</span>
+                <nav className={s.abas} aria-label="Menu do fiscal">
+                  <button type="button" className={cn(s.aba, aba === 'chamados' && s.on)} onClick={() => setAba('chamados')}>
+                    <IconeSino />
+                    Chamados
+                    {abertos.length > 0 && <span className={s.contador}>{abertos.length}</span>}
                   </button>
-                  <div className={s.abasWrap}>
-                    <nav className={s.abas} aria-label="Menu do fiscal">
-                      <button type="button" className={cn(s.aba, aba === 'chamados' && s.on)} onClick={() => setAba('chamados')}>
-                        <IconeSino />
-                        Chamados
-                        {abertos.length > 0 && <span className={s.contador}>{abertos.length}</span>}
-                      </button>
-                      <button type="button" className={cn(s.aba, aba === 'terminais' && s.on)} onClick={() => setAba('terminais')}>
-                        <IconeTerminais />
-                        Terminais
-                      </button>
-                      <button type="button" className={cn(s.aba, aba === 'turno' && s.on)} onClick={() => setAba('turno')}>
-                        <IconeTurno />
-                        Meu turno
-                      </button>
-                    </nav>
-                  </div>
-                </div>
+                  <button type="button" className={cn(s.aba, aba === 'terminais' && s.on)} onClick={() => setAba('terminais')}>
+                    <IconeTerminais />
+                    Terminais
+                  </button>
+                  <button type="button" className={cn(s.aba, aba === 'turno' && s.on)} onClick={() => setAba('turno')}>
+                    <IconeTurno />
+                    Meu turno
+                  </button>
+                </nav>
               )}
             </>
           )}
@@ -678,24 +663,6 @@ function IconeSair() {
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
       <polyline points="16 17 21 12 16 7" />
       <line x1="21" y1="12" x2="9" y2="12" />
-    </svg>
-  );
-}
-function IconeChevron({ virado }: { virado: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="14"
-      height="14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={cn(s.chevron, virado && s.chevronVirado)}
-      aria-hidden
-    >
-      <polyline points="6 9 12 15 18 9" />
     </svg>
   );
 }

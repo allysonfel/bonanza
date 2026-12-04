@@ -121,18 +121,48 @@ function Cabecalho({ recolhido = false }: { recolhido?: boolean }) {
   );
 }
 
-function Rodape({ recolhido = false }: { recolhido?: boolean }) {
-  if (recolhido) {
-    return (
-      <div className="flex items-center justify-center border-t border-outline-variant px-2 py-3">
-        <ThemeToggle compacto />
-      </div>
-    );
-  }
+function Rodape({ recolhido = false, aoAlternar }: { recolhido?: boolean; aoAlternar?: () => void }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-outline-variant px-5 py-3">
-      <span className="text-xs font-medium text-on-surface-variant">Loja Caruaru</span>
-      <ThemeToggle />
+    <div className={cn('border-t border-outline-variant py-2.5', recolhido ? 'px-2' : 'px-3')}>
+      {aoAlternar && (
+        <button
+          type="button"
+          onClick={aoAlternar}
+          aria-label={recolhido ? 'Expandir menu' : 'Reduzir menu'}
+          title={recolhido ? 'Expandir menu' : 'Reduzir menu'}
+          aria-expanded={!recolhido}
+          className={cn(
+            'hidden w-full items-center rounded-sm text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface lg:flex',
+            recolhido ? 'justify-center px-0 py-2' : 'gap-3 px-3 py-2',
+          )}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={cn('shrink-0 transition-transform duration-200', recolhido && 'rotate-180')}
+            aria-hidden
+          >
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+          {!recolhido && <span>Reduzir</span>}
+        </button>
+      )}
+      <div
+        className={cn(
+          'flex items-center',
+          aoAlternar && 'mt-2 border-t border-outline-variant/70 pt-2.5',
+          recolhido ? 'justify-center' : 'justify-between gap-3 px-2',
+        )}
+      >
+        {!recolhido && <span className="text-xs font-medium text-on-surface-variant">Loja Caruaru</span>}
+        <ThemeToggle compacto={recolhido} />
+      </div>
     </div>
   );
 }
@@ -145,34 +175,9 @@ export function MenuLateral({ recolhido = false, aoAlternar }: { recolhido?: boo
         recolhido ? 'w-[72px]' : 'w-64',
       )}
     >
-      {aoAlternar && (
-        <button
-          type="button"
-          onClick={aoAlternar}
-          aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'}
-          title={recolhido ? 'Expandir menu' : 'Recolher menu'}
-          aria-expanded={!recolhido}
-          className="group absolute -right-[18px] top-1/2 z-50 flex h-12 w-[18px] -translate-y-1/2 items-center justify-center rounded-r-md border border-l-0 border-outline-variant bg-surface text-on-surface-variant transition-colors hover:border-outline hover:bg-surface-container-low hover:text-primary"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="13"
-            height="13"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={cn('transition-transform duration-200', recolhido && 'rotate-180')}
-            aria-hidden
-          >
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-      )}
       <Cabecalho recolhido={recolhido} />
       <Navegacao recolhido={recolhido} />
-      <Rodape recolhido={recolhido} />
+      <Rodape recolhido={recolhido} aoAlternar={aoAlternar} />
     </aside>
   );
 }

@@ -250,17 +250,8 @@
 .notif strong { display: block; font-size: 17px; font-family: var(--head); font-weight: 700; color: var(--ink); }
 .notifDesc { display: block; font-size: 12.5px; color: var(--ink-2); }
 
-/* Abas e opção de esconder menu */
-.menuArea { border-top: 1px solid var(--line); background: var(--tab); backdrop-filter: blur(10px); display: flex; flex-direction: column; flex-shrink: 0; }
-.alcaMenu { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-height: 28px; padding: 4px 10px; border: none; background: transparent; color: var(--ink-2); font-family: var(--body); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: color 0.15s var(--ease), background 0.15s var(--ease); }
-.alcaMenu:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, transparent); }
-.menuOculto .alcaMenu { min-height: 36px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-.chevron { transition: transform 0.22s var(--ease); }
-.chevronVirado { transform: rotate(180deg); }
-.abasWrap { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 0.24s var(--ease), opacity 0.2s var(--ease); }
-.menuOculto .abasWrap { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
-.abas { display: flex; overflow: hidden; padding: 2px 8px max(10px, env(safe-area-inset-bottom)); }
-.menuOculto .abas { padding-top: 0; padding-bottom: 0; }
+/* Abas */
+.abas { display: flex; border-top: 1px solid var(--line); background: var(--tab); backdrop-filter: blur(10px); padding: 6px 8px max(10px, env(safe-area-inset-bottom)); }
 .aba { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; color: var(--ink-2); font-weight: 600; padding: 7px 2px; border-radius: 12px; border: none; background: none; cursor: pointer; transition: color 0.15s, background 0.15s; font-family: var(--body); }
 .aba svg { width: 22px; height: 22px; }
 .aba.on { color: var(--brand-600); background: var(--brand-tint); }
@@ -269,4 +260,4 @@
 
 .recomecar { align-self: center; margin-top: 4px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); border-radius: 999px; padding: 8px 14px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
 .recomecar:hover { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 25%, var(--line)); }
-@media (prefers-reduced-motion: reduce) { .corpo, .notif, .tremer, .pronto .circ, .pulso, .perfilMenu, .sessaoEncerrada, .abasWrap, .chevron { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .corpo, .notif, .tremer, .pronto .circ, .pulso, .perfilMenu, .sessaoEncerrada { animation: none; transition: none; } }
