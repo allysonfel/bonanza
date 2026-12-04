@@ -82,7 +82,7 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
 
 function Cabecalho() {
   return (
-    <div className="px-5 pb-3 pt-5">
+    <div className="px-5 pb-6 pt-5">
       <div className="flex items-center gap-2.5">
         <LogoAIP className="h-6 shrink-0 text-on-surface" />
         <span className="h-5 w-px shrink-0 bg-outline-variant" aria-hidden />
@@ -92,7 +92,7 @@ function Cabecalho() {
         </span>
       </div>
       <p className="mt-2 text-[10.5px] font-semibold uppercase leading-snug tracking-wider text-on-surface-variant">
-        Painel de monitoramento inteligente
+        Monitoramento inteligente
       </p>
     </div>
   );

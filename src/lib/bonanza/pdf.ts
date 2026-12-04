@@ -125,7 +125,7 @@ function montarPdfBytes(relatorio: RelatorioPdf): Uint8Array {
     const wDir = larguraTexto(rotuloDir, 8.5);
     stream += textoCmd(MARGEM + LARGURA_UTIL - wDir, y + 1, rotuloDir, 8.5, 'F1', COR_CINZA);
     y -= 13;
-    stream += textoCmd(MARGEM, y, 'Painel de monitoramento inteligente · Loja Caruaru', 8.5, 'F1', COR_CINZA);
+    stream += textoCmd(MARGEM, y, 'Monitoramento inteligente · Loja Caruaru', 8.5, 'F1', COR_CINZA);
     y -= 10;
     stream += linhaCmd(MARGEM, y, MARGEM + LARGURA_UTIL, y, COR_BORDA, 0.7);
     y -= 18;
@@ -206,7 +206,7 @@ function montarPdfBytes(relatorio: RelatorioPdf): Uint8Array {
     const numPag = `Pagina ${idx + 1} de ${totalPaginas}`;
     const wNum = larguraTexto(numPag, 8);
     let rodape = linhaCmd(MARGEM, MARGEM + 14, MARGEM + LARGURA_UTIL, MARGEM + 14, COR_BORDA, 0.5);
-    rodape += textoCmd(MARGEM, MARGEM + 4, 'AIP | Bonanza · Painel de monitoramento inteligente', 8, 'F1', COR_CINZA);
+    rodape += textoCmd(MARGEM, MARGEM + 4, 'AIP | Bonanza · Monitoramento inteligente', 8, 'F1', COR_CINZA);
     rodape += textoCmd(MARGEM + LARGURA_UTIL - wNum, MARGEM + 4, numPag, 8, 'F1', COR_CINZA);
     return conteudo + rodape;
   });
