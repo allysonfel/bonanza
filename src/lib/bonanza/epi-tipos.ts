@@ -11,7 +11,7 @@ export type CameraEpi = {
   alertas: AlertaEpi[];
 };
 
-export const pastaEpi = (id: string) => `/bonanza/epi/${id}`;
+export const pastaEpi = (id: string) => `/epi/${id}`;
 
 /** Quadro analisado mais próximo do instante (o motor analisa 3 por segundo). */
 export function quadroNoInstante(c: CameraEpi, t: number) {

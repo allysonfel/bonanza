@@ -43,7 +43,7 @@ export type Compra = {
 export const COMPRAS = ['compra-1', 'compra-2', 'compra-3', 'compra-4', 'compra-5', 'compra-6'];
 /** Caixas com operador: seção própria, fora dos números do autoatendimento. */
 export const CAIXAS = ['caixa-1', 'caixa-3', 'caixa-2', 'caixa-4'];
-export const pasta = (compra: string) => `/bonanza/autoatendimento/${compra}`;
+export const pasta = (compra: string) => `/autoatendimento/${compra}`;
 
 export async function lerCompra(id: string): Promise<Compra | null> {
   if (!COMPRAS.includes(id) && !CAIXAS.includes(id)) return null;

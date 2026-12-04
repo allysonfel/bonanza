@@ -1,9 +1,7 @@
 import type { NextConfig } from 'next';
 
-// Protótipo do Bonanza, separado do AIP: o roteador da VPS manda
-// aipbrasil.com/bonanza e /bonanza/... para este app (o resto fica no AIP).
+// AIP Bonanza: servido na raiz do subdominio proprio (ex: bonanza.aipbrasil.com).
 const nextConfig: NextConfig = {
-  basePath: '/bonanza',
   poweredByHeader: false,
   async headers() {
     return [

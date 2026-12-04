@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: 'AIP | Bonanza · Monitoramento inteligente',
   description: 'Monitoramento inteligente: autoatendimento, caixa com operador e EPI.',
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
-  icons: { icon: '/bonanza/aip-a.png' },
+  icons: { icon: '/aip-a.png' },
 };
 
 // Mesmas fontes do site aipbrasil.com: Barlow no texto, Barlow Condensed nos títulos.
