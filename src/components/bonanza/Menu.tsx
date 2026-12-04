@@ -82,7 +82,7 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
 
 function Cabecalho() {
   return (
-    <div className="px-5 pb-6 pt-5">
+    <div className="px-5 pb-10 pt-5">
       <div className="flex items-center gap-2.5">
         <LogoAIP className="h-6 shrink-0 text-on-surface" />
         <span className="h-5 w-px shrink-0 bg-outline-variant" aria-hidden />
