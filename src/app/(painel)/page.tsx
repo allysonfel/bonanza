@@ -4,22 +4,17 @@ import { Card } from '@/components/ui/Card';
 import { pasta, todasCompras, todosCaixas, valorDivergencia } from '@/lib/bonanza/autoatendimento';
 import { inicioEpi, pastaEpi, todasCamerasEpi } from '@/lib/bonanza/epi';
 import { DIV, brl, horario } from '@/lib/bonanza/textos-autoatendimento';
+import { exigirSessao } from '@/lib/auth';
+import { saudacaoHorario } from '@/lib/usuario-ui';
 
 export const dynamic = 'force-dynamic';
-
-// Saudação pelo horário da loja (Caruaru); a página é gerada a cada acesso.
-function saudacao(agora = new Date()) {
-  const hora = Number(new Intl.DateTimeFormat('pt-BR', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Recife' }).format(agora));
-  const dia = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Recife' }).format(agora);
-  const texto = hora >= 5 && hora < 12 ? 'Bom dia' : hora >= 12 && hora < 18 ? 'Boa tarde' : 'Boa noite';
-  return { titulo: `${texto}, Bonanza`, dia: dia.charAt(0).toUpperCase() + dia.slice(1) };
-}
 
 type Tom = 'success' | 'warning' | 'error';
 type Alerta = { hora: string; titulo: string; onde: string; foto: string; status: string; tom: Tom; href: string };
 
 export default async function VisaoGeral() {
-  const ola = saudacao();
+  const usuario = await exigirSessao(['central']);
+  const ola = saudacaoHorario(usuario.nome);
   const [compras, caixas, epi] = await Promise.all([todasCompras(), todosCaixas(), todasCamerasEpi()]);
 
   const divs = compras.flatMap((c) => c.divergencias.map((d) => ({ c, d })));
@@ -99,7 +94,7 @@ export default async function VisaoGeral() {
         <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
           <div className="flex h-14 shrink-0 items-center rounded-[12px] bg-white px-3 shadow-[0_0_0_1px_rgb(0_0_0/0.06)] sm:h-[76px] sm:rounded-[14px] sm:px-4">
             {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
-            <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-8 w-auto sm:h-11" />
+            <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-8 w-auto sm:h-11" />
           </div>
           <div className="min-w-0 sm:border-l sm:border-outline-variant sm:pl-5">
             <h1 className="text-[28px] font-bold leading-tight text-on-surface">{ola.titulo}</h1>

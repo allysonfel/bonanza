@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/cn';
 import { RETORNO, type Retorno } from '@/lib/bonanza/textos-autoatendimento';
 import { LogoAIP, MarcaAIP } from '@/components/shopping/Logo';
+import { iniciaisDe, rotuloPerfil, type UsuarioSessao } from '@/lib/usuario-ui';
 import s from './CelularFiscal.module.css';
 
 export type ChamadoFiscal = {
@@ -29,7 +31,6 @@ const CHAVE_DEMO = 'bonanza-fiscal-app-v3';
 const CHAVE_TEMA = 'aip-theme';
 const ATRASO_CHAMADOS_MS = [2500, 9000, 16000];
 const RETORNO_CURTO: Record<Retorno, string> = { abordou: 'registrou', furto: 'recusou', falso: 'falso alarme' };
-const FISCAL_PERFIL = { iniciais: 'MR', nome: 'Marcos Rocha', cargo: 'Fiscal · Loja Caruaru' };
 
 function ler(): Record<string, Estado> {
   try {
@@ -60,7 +61,22 @@ function desde(ms: number, agora: number) {
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const curto = (t: string) => t.replace('Autoatendimento', 'Terminal');
 
-export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }: { chamados: ChamadoFiscal[]; resolvidosNaTela: ResolvidoNaTela[]; terminais: TerminalInfo[]; inicial?: string }) {
+export function CelularFiscal({
+  usuario,
+  saudacao,
+  chamados,
+  resolvidosNaTela,
+  terminais,
+  inicial,
+}: {
+  usuario: UsuarioSessao;
+  saudacao: string;
+  chamados: ChamadoFiscal[];
+  resolvidosNaTela: ResolvidoNaTela[];
+  terminais: TerminalInfo[];
+  inicial?: string;
+}) {
+  const router = useRouter();
   const [estado, setEstado] = useState<Record<string, Estado>>({});
   const [aba, setAba] = useState<'chamados' | 'terminais' | 'turno'>('chamados');
   const [aberto, setAberto] = useState<string | null>(null);
@@ -68,9 +84,24 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
   const [agora, setAgora] = useState(() => Date.now());
   const [escuro, setEscuro] = useState(true);
   const [perfilAberto, setPerfilAberto] = useState(false);
-  const [desconectado, setDesconectado] = useState(false);
+  const [saindo, setSaindo] = useState(false);
   const perfilRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
+  const iniciais = iniciaisDe(usuario.nome);
+  const cargoUsuario = `${rotuloPerfil(usuario.perfil)} · Loja Caruaru`;
+
+  const sair = useCallback(async () => {
+    if (saindo) return;
+    setSaindo(true);
+    setPerfilAberto(false);
+    setAviso(null);
+    try {
+      await fetch('/api/auth/sair', { method: 'POST' });
+    } finally {
+      router.replace('/entrar');
+      router.refresh();
+    }
+  }, [router, saindo]);
 
   useEffect(() => {
     setEscuro(document.documentElement.classList.contains('dark'));
@@ -199,7 +230,7 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
         <span className={s.divisorPalco} aria-hidden />
         <span className={s.seloBonanzaPalco}>
           {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
-          <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" />
+          <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" />
         </span>
         <span className={s.rotuloPalco}>
           App do
@@ -207,7 +238,7 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
           fiscal
         </span>
       </div>
-      <div className={cn(s.aparelho, aviso && !desconectado && s.tremer)}>
+      <div className={cn(s.aparelho, aviso && s.tremer)}>
         <div className={s.tela}>
           <div className={s.status}>
             <span>14:32</span>
@@ -215,7 +246,7 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
             <span>5G</span>
           </div>
 
-          {aviso && !desconectado && (
+          {aviso && (
             <button
               type="button"
               className={s.notif}
@@ -238,122 +269,87 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
             </button>
           )}
 
-          {desconectado ? (
-            <div className={s.sessaoEncerrada}>
-              <div className={s.marcaSaida}>
-                <LogoAIP className="h-6" />
+          <div className={s.topo}>
+            <div className={s.topoLinha}>
+              <div className={s.identidade}>
+                <span className={s.marcaIcone}>
+                  <MarcaAIP />
+                </span>
                 <span className={s.divisorTopo} aria-hidden />
                 <span className={s.logoBonanza}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
-                  <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" />
+                  <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" />
                 </span>
               </div>
-              <div className={s.saidaCard}>
-                <div className={s.saidaAvatar}>{FISCAL_PERFIL.iniciais}</div>
-                <h2>Sessão encerrada</h2>
-                <p>Você saiu da conta de {FISCAL_PERFIL.nome}. Entre novamente para receber os chamados da loja.</p>
+              <div className={s.acoesTopo}>
                 <button
                   type="button"
-                  className={s.botao}
-                  onClick={() => {
-                    setDesconectado(false);
-                    setPerfilAberto(false);
-                  }}
+                  className={s.btnIcone}
+                  onClick={alternarTema}
+                  aria-label={escuro ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+                  title={escuro ? 'Tema claro' : 'Tema escuro'}
                 >
-                  Entrar novamente
-                </button>
-                <button type="button" className={s.botaoTemaSaida} onClick={alternarTema}>
                   {escuro ? <IconeSol /> : <IconeLua />}
-                  {escuro ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
                 </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className={s.topo}>
-                <div className={s.topoLinha}>
-                  <div className={s.identidade}>
-                    <span className={s.marcaIcone}>
-                      <MarcaAIP />
-                    </span>
-                    <span className={s.divisorTopo} aria-hidden />
-                    <span className={s.logoBonanza}>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
-                      <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" />
-                    </span>
-                  </div>
-                  <div className={s.acoesTopo}>
-                    <button
-                      type="button"
-                      className={s.btnIcone}
-                      onClick={alternarTema}
-                      aria-label={escuro ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
-                      title={escuro ? 'Tema claro' : 'Tema escuro'}
-                    >
-                      {escuro ? <IconeSol /> : <IconeLua />}
-                    </button>
-                    <div className={s.perfilWrap} ref={perfilRef}>
+                <div className={s.perfilWrap} ref={perfilRef}>
+                  <button
+                    type="button"
+                    className={cn(s.avatar, perfilAberto && s.avatarAtivo)}
+                    onClick={() => setPerfilAberto((v) => !v)}
+                    aria-label="Abrir perfil"
+                    aria-haspopup="menu"
+                    aria-expanded={perfilAberto}
+                  >
+                    {iniciais}
+                  </button>
+                  {perfilAberto && (
+                    <div className={s.perfilMenu} role="menu" aria-label="Menu do perfil">
+                      <div className={s.perfilCabeca}>
+                        <span className={s.perfilIniciais}>{iniciais}</span>
+                        <div className={s.perfilInfo}>
+                          <strong>{usuario.nome}</strong>
+                          <small>{cargoUsuario}</small>
+                        </div>
+                      </div>
+                      <div className={s.perfilSep} />
+                      <button type="button" role="menuitem" className={s.perfilItem} onClick={alternarTema}>
+                        <span className={s.perfilItemEsq}>
+                          {escuro ? <IconeSol /> : <IconeLua />}
+                          <span>Tema</span>
+                        </span>
+                        <span className={s.perfilBadge}>{escuro ? 'Escuro' : 'Claro'}</span>
+                      </button>
                       <button
                         type="button"
-                        className={cn(s.avatar, perfilAberto && s.avatarAtivo)}
-                        onClick={() => setPerfilAberto((v) => !v)}
-                        aria-label="Abrir perfil"
-                        aria-haspopup="menu"
-                        aria-expanded={perfilAberto}
+                        role="menuitem"
+                        disabled={saindo}
+                        className={cn(s.perfilItem, s.perfilSair)}
+                        onClick={sair}
                       >
-                        {FISCAL_PERFIL.iniciais}
+                        <span className={s.perfilItemEsq}>
+                          <IconeSair />
+                          <span>{saindo ? 'Saindo...' : 'Sair'}</span>
+                        </span>
                       </button>
-                      {perfilAberto && (
-                        <div className={s.perfilMenu} role="menu" aria-label="Menu do perfil">
-                          <div className={s.perfilCabeca}>
-                            <span className={s.perfilIniciais}>{FISCAL_PERFIL.iniciais}</span>
-                            <div className={s.perfilInfo}>
-                              <strong>{FISCAL_PERFIL.nome}</strong>
-                              <small>{FISCAL_PERFIL.cargo}</small>
-                            </div>
-                          </div>
-                          <div className={s.perfilSep} />
-                          <button type="button" role="menuitem" className={s.perfilItem} onClick={alternarTema}>
-                            <span className={s.perfilItemEsq}>
-                              {escuro ? <IconeSol /> : <IconeLua />}
-                              <span>Tema</span>
-                            </span>
-                            <span className={s.perfilBadge}>{escuro ? 'Escuro' : 'Claro'}</span>
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            className={cn(s.perfilItem, s.perfilSair)}
-                            onClick={() => {
-                              setPerfilAberto(false);
-                              setAviso(null);
-                              setDesconectado(true);
-                            }}
-                          >
-                            <span className={s.perfilItemEsq}>
-                              <IconeSair />
-                              <span>Sair</span>
-                            </span>
-                          </button>
-                        </div>
-                      )}
                     </div>
-                  </div>
-                </div>
-                <div className={s.topoTitulo}>
-                  <div className={s.marca}>
-                    <span>
-                      <small>{atual ? 'Chamado em atendimento' : 'Loja Caruaru · Fiscal'}</small>
-                      <strong>{titulo}</strong>
-                    </span>
-                  </div>
-                  {atual && (
-                    <button type="button" className={s.voltar} onClick={() => setAberto(null)}>
-                      ‹ Voltar
-                    </button>
                   )}
                 </div>
               </div>
+            </div>
+            <div className={s.topoTitulo}>
+              <div className={s.marca}>
+                <span>
+                  <small>{atual ? 'Chamado em atendimento' : saudacao}</small>
+                  <strong>{titulo}</strong>
+                </span>
+              </div>
+              {atual && (
+                <button type="button" className={s.voltar} onClick={() => setAberto(null)}>
+                  ‹ Voltar
+                </button>
+              )}
+            </div>
+          </div>
 
           <div className={s.corpo} key={atual ? atual.chave : aba}>
             {atual ? (
@@ -513,8 +509,6 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
                   </button>
                 </nav>
               )}
-            </>
-          )}
           <div className={s.home} />
         </div>
       </div>

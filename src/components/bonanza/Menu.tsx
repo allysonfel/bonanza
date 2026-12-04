@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { LogoA, LogoAIP } from '@/components/shopping/Logo';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
 import { IconeVisaoGeral, IconeCamera, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeComparar, IconeCalendario } from '@/components/ui/icones';
+import { iniciaisDe, rotuloPerfil, type UsuarioSessao } from '@/lib/usuario-ui';
 
 const CHAVE_MENU = 'bonanza-menu-recolhido';
 
@@ -111,7 +112,7 @@ function Cabecalho({ recolhido = false }: { recolhido?: boolean }) {
         <span className="h-5 w-px shrink-0 bg-outline-variant" aria-hidden />
         <span className="inline-flex items-center rounded bg-white px-2 py-1 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
           {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
-          <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-5 w-auto object-contain" />
+          <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-5 w-auto object-contain" />
         </span>
       </div>
       <p className="mt-3 text-center text-[10.5px] font-semibold uppercase leading-snug tracking-wider text-on-surface-variant">
@@ -121,23 +122,96 @@ function Cabecalho({ recolhido = false }: { recolhido?: boolean }) {
   );
 }
 
+function IconeSair({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  );
+}
+
+function BlocoUsuario({ usuario, recolhido = false, aoSair, saindo }: { usuario: UsuarioSessao; recolhido?: boolean; aoSair: () => void; saindo: boolean }) {
+  const iniciais = iniciaisDe(usuario.nome);
+  const perfil = rotuloPerfil(usuario.perfil);
+
+  if (recolhido) {
+    return (
+      <div className="flex flex-col items-center gap-2 border-t border-outline-variant px-2 py-3">
+        <span
+          title={`${usuario.nome} · ${perfil}`}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/35 bg-primary-container text-xs font-bold text-on-primary-container"
+        >
+          {iniciais}
+        </span>
+        <button
+          type="button"
+          onClick={aoSair}
+          disabled={saindo}
+          aria-label="Sair"
+          title="Sair"
+          className="flex h-9 w-9 items-center justify-center rounded-sm border border-outline-variant text-on-surface-variant transition-colors hover:border-error/40 hover:bg-error-container hover:text-on-error-container disabled:opacity-45"
+        >
+          <IconeSair />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2.5 border-t border-outline-variant px-4 py-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/35 bg-primary-container text-xs font-bold text-on-primary-container">
+        {iniciais}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold leading-tight text-on-surface">{usuario.nome}</p>
+        <p className="truncate text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">{perfil}</p>
+      </div>
+      <button
+        type="button"
+        onClick={aoSair}
+        disabled={saindo}
+        aria-label="Sair"
+        title="Sair"
+        className="flex h-8 shrink-0 items-center gap-1.5 rounded-sm border border-outline-variant px-2.5 text-xs font-semibold text-on-surface-variant transition-colors hover:border-error/40 hover:bg-error-container hover:text-on-error-container disabled:opacity-45"
+      >
+        <IconeSair className="h-3.5 w-3.5" />
+        <span>Sair</span>
+      </button>
+    </div>
+  );
+}
+
 function Rodape({ recolhido = false }: { recolhido?: boolean }) {
   if (recolhido) {
     return (
-      <div className="flex items-center justify-center border-t border-outline-variant px-2 py-3">
+      <div className="flex items-center justify-center border-t border-outline-variant px-2 py-2.5">
         <ThemeToggle compacto />
       </div>
     );
   }
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-outline-variant px-5 py-3">
+    <div className="flex items-center justify-between gap-3 border-t border-outline-variant px-4 py-2.5">
       <span className="text-xs font-medium text-on-surface-variant">Loja Caruaru</span>
       <ThemeToggle />
     </div>
   );
 }
 
-export function MenuLateral({ recolhido = false, aoAlternar }: { recolhido?: boolean; aoAlternar?: () => void }) {
+export function MenuLateral({
+  usuario,
+  recolhido = false,
+  aoAlternar,
+  aoSair,
+  saindo,
+}: {
+  usuario: UsuarioSessao;
+  recolhido?: boolean;
+  aoAlternar?: () => void;
+  aoSair: () => void;
+  saindo: boolean;
+}) {
   return (
     <aside
       className={cn(
@@ -173,13 +247,16 @@ export function MenuLateral({ recolhido = false, aoAlternar }: { recolhido?: boo
       )}
       <Cabecalho recolhido={recolhido} />
       <Navegacao recolhido={recolhido} />
+      <BlocoUsuario usuario={usuario} recolhido={recolhido} aoSair={aoSair} saindo={saindo} />
       <Rodape recolhido={recolhido} />
     </aside>
   );
 }
 
-export function EstruturaPainel({ children }: { children: ReactNode }) {
+export function EstruturaPainel({ usuario, children }: { usuario: UsuarioSessao; children: ReactNode }) {
+  const router = useRouter();
   const [recolhido, setRecolhido] = useState(false);
+  const [saindo, setSaindo] = useState(false);
 
   useEffect(() => {
     try {
@@ -201,10 +278,21 @@ export function EstruturaPainel({ children }: { children: ReactNode }) {
     });
   };
 
+  const sair = async () => {
+    if (saindo) return;
+    setSaindo(true);
+    try {
+      await fetch('/api/auth/sair', { method: 'POST' });
+    } finally {
+      router.replace('/entrar');
+      router.refresh();
+    }
+  };
+
   return (
     <div className="tema-shopping min-h-screen overflow-x-clip bg-surface-dim">
-      <MenuLateral recolhido={recolhido} aoAlternar={alternar} />
-      <MenuMovel />
+      <MenuLateral usuario={usuario} recolhido={recolhido} aoAlternar={alternar} aoSair={sair} saindo={saindo} />
+      <MenuMovel usuario={usuario} aoSair={sair} saindo={saindo} />
       <main className={cn('pb-24 transition-[padding] duration-200 ease-out print:pl-0', recolhido ? 'lg:pl-[72px]' : 'lg:pl-64')}>
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 lg:py-8">{children}</div>
       </main>
@@ -212,7 +300,7 @@ export function EstruturaPainel({ children }: { children: ReactNode }) {
   );
 }
 
-export function MenuMovel() {
+export function MenuMovel({ usuario, aoSair, saindo }: { usuario: UsuarioSessao; aoSair: () => void; saindo: boolean }) {
   const [aberto, setAberto] = useState(false);
   return (
     <div className="lg:hidden print:hidden">
@@ -222,7 +310,7 @@ export function MenuMovel() {
           <span className="h-5 w-px bg-outline-variant" aria-hidden />
           <span className="inline-flex items-center rounded bg-white px-2 py-1 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
             {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
-            <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-4 w-auto object-contain" />
+            <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-4 w-auto object-contain" />
           </span>
         </div>
         <button onClick={() => setAberto(true)} className="-mr-2 flex h-11 w-11 items-center justify-center rounded-sm text-on-surface hover:bg-surface-container-low" aria-label="Abrir menu" aria-expanded={aberto}>
@@ -241,6 +329,7 @@ export function MenuMovel() {
             </button>
             <Cabecalho />
             <Navegacao aoNavegar={() => setAberto(false)} />
+            <BlocoUsuario usuario={usuario} aoSair={aoSair} saindo={saindo} />
             <Rodape />
           </div>
           <button className="flex-1 bg-black/60" aria-label="Fechar menu" onClick={() => setAberto(false)} />

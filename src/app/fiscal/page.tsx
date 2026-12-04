@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { CelularFiscal, type ChamadoFiscal, type ResolvidoNaTela, type TerminalInfo } from '@/components/bonanza/CelularFiscal';
 import { pasta, todasCompras, valorDivergencia } from '@/lib/bonanza/autoatendimento';
 import { DIV, brl } from '@/lib/bonanza/textos-autoatendimento';
+import { exigirSessao } from '@/lib/auth';
+import { saudacaoHorario } from '@/lib/usuario-ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +20,8 @@ const ORIENTACAO: Record<string, string> = {
 };
 
 export default async function Fiscal({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const usuario = await exigirSessao(['central', 'fiscal']);
+  const saudacao = saudacaoHorario(usuario.nome).titulo;
   const sp = await searchParams;
   const inicial = Array.isArray(sp.alerta) ? sp.alerta[0] : sp.alerta;
   const compras = await todasCompras();
@@ -51,6 +55,13 @@ export default async function Fiscal({ searchParams }: { searchParams: Promise<R
     .sort((a, b) => a.nome.localeCompare(b.nome));
 
   return (
-    <CelularFiscal chamados={chamados} resolvidosNaTela={resolvidosNaTela} terminais={terminais} inicial={inicial} />
+    <CelularFiscal
+      usuario={usuario}
+      saudacao={saudacao}
+      chamados={chamados}
+      resolvidosNaTela={resolvidosNaTela}
+      terminais={terminais}
+      inicial={inicial}
+    />
   );
 }
