@@ -26,8 +26,10 @@ type Etapa = 'novo' | 'a_caminho' | 'no_terminal' | 'resolvido';
 type Estado = { etapa: Etapa; chegou: number; aceito?: number; noTerminal?: number; resolvido?: number; retorno?: Retorno };
 
 const CHAVE_DEMO = 'bonanza-fiscal-app-v3';
+const CHAVE_TEMA = 'aip-theme';
 const ATRASO_CHAMADOS_MS = [2500, 9000, 16000];
 const RETORNO_CURTO: Record<Retorno, string> = { abordou: 'registrou', furto: 'recusou', falso: 'falso alarme' };
+const FISCAL_PERFIL = { iniciais: 'MR', nome: 'Marcos Rocha', cargo: 'Fiscal · Loja Caruaru' };
 
 function ler(): Record<string, Estado> {
   try {
@@ -64,7 +66,45 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
   const [aberto, setAberto] = useState<string | null>(null);
   const [aviso, setAviso] = useState<ChamadoFiscal | null>(null);
   const [agora, setAgora] = useState(() => Date.now());
+  const [escuro, setEscuro] = useState(true);
+  const [perfilAberto, setPerfilAberto] = useState(false);
+  const [menuOculto, setMenuOculto] = useState(false);
+  const [desconectado, setDesconectado] = useState(false);
+  const perfilRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
+
+  useEffect(() => {
+    setEscuro(document.documentElement.classList.contains('dark'));
+  }, []);
+
+  const alternarTema = useCallback(() => {
+    setEscuro((prev) => {
+      const proximo = !prev;
+      document.documentElement.classList.toggle('dark', proximo);
+      try {
+        localStorage.setItem(CHAVE_TEMA, proximo ? 'dark' : 'light');
+      } catch {
+        /* sem armazenamento */
+      }
+      return proximo;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!perfilAberto) return;
+    const aoClicarFora = (ev: MouseEvent) => {
+      if (perfilRef.current && !perfilRef.current.contains(ev.target as Node)) setPerfilAberto(false);
+    };
+    const aoTeclar = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setPerfilAberto(false);
+    };
+    document.addEventListener('mousedown', aoClicarFora);
+    window.addEventListener('keydown', aoTeclar);
+    return () => {
+      document.removeEventListener('mousedown', aoClicarFora);
+      window.removeEventListener('keydown', aoTeclar);
+    };
+  }, [perfilAberto]);
 
   const atualizar = useCallback((f: (e: Record<string, Estado>) => Record<string, Estado>) => {
     setEstado((e) => {
@@ -156,14 +196,19 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
   return (
     <div className={cn(s.app, s.palco)}>
       <div className={s.marcaPalco}>
-        <LogoAIP className="h-7" />
-        <span>
+        <LogoAIP className="h-6" />
+        <span className={s.divisorPalco} aria-hidden />
+        <span className={s.seloBonanzaPalco}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
+          <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" />
+        </span>
+        <span className={s.rotuloPalco}>
           App do
           <br />
           fiscal
         </span>
       </div>
-      <div className={cn(s.aparelho, aviso && s.tremer)}>
+      <div className={cn(s.aparelho, aviso && !desconectado && s.tremer)}>
         <div className={s.tela}>
           <div className={s.status}>
             <span>14:32</span>
@@ -171,7 +216,7 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
             <span>5G</span>
           </div>
 
-          {aviso && (
+          {aviso && !desconectado && (
             <button
               type="button"
               className={s.notif}
@@ -184,36 +229,132 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
               <span className={s.marcaIcone}>
                 <MarcaAIP />
               </span>
-              <span>
+              <span className={s.notifTexto}>
                 <small>AIP Fiscal · agora</small>
                 <strong>Chamado no {curto(aviso.terminal)}</strong>
-                <span>
+                <span className={s.notifDesc}>
                   {aviso.titulo}: {aviso.produto} · {aviso.valorTexto}
                 </span>
               </span>
             </button>
           )}
 
-          <div className={s.topo}>
-            <div className={s.marca}>
-              {!atual && (
-                <span className={s.marcaIcone}>
-                  <MarcaAIP />
+          {desconectado ? (
+            <div className={s.sessaoEncerrada}>
+              <div className={s.marcaSaida}>
+                <LogoAIP className="h-6" />
+                <span className={s.divisorTopo} aria-hidden />
+                <span className={s.logoBonanza}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
+                  <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" />
                 </span>
-              )}
-              <span>
-                <small>{atual ? 'Chamado' : 'Bonanza Caruaru · Fiscal'}</small>
-                <strong>{titulo}</strong>
-              </span>
+              </div>
+              <div className={s.saidaCard}>
+                <div className={s.saidaAvatar}>{FISCAL_PERFIL.iniciais}</div>
+                <h2>Sessão encerrada</h2>
+                <p>Você saiu da conta de {FISCAL_PERFIL.nome}. Entre novamente para receber os chamados da loja.</p>
+                <button
+                  type="button"
+                  className={s.botao}
+                  onClick={() => {
+                    setDesconectado(false);
+                    setPerfilAberto(false);
+                  }}
+                >
+                  Entrar novamente
+                </button>
+                <button type="button" className={s.botaoTemaSaida} onClick={alternarTema}>
+                  {escuro ? <IconeSol /> : <IconeLua />}
+                  {escuro ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+                </button>
+              </div>
             </div>
-            {atual ? (
-              <button type="button" className={s.voltar} onClick={() => setAberto(null)}>
-                ‹ Voltar
-              </button>
-            ) : (
-              <span className={s.avatar}>MR</span>
-            )}
-          </div>
+          ) : (
+            <>
+              <div className={s.topo}>
+                <div className={s.topoLinha}>
+                  <div className={s.identidade}>
+                    <span className={s.marcaIcone}>
+                      <MarcaAIP />
+                    </span>
+                    <span className={s.divisorTopo} aria-hidden />
+                    <span className={s.logoBonanza}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
+                      <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" />
+                    </span>
+                  </div>
+                  <div className={s.acoesTopo}>
+                    <button
+                      type="button"
+                      className={s.btnIcone}
+                      onClick={alternarTema}
+                      aria-label={escuro ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+                      title={escuro ? 'Tema claro' : 'Tema escuro'}
+                    >
+                      {escuro ? <IconeSol /> : <IconeLua />}
+                    </button>
+                    <div className={s.perfilWrap} ref={perfilRef}>
+                      <button
+                        type="button"
+                        className={cn(s.avatar, perfilAberto && s.avatarAtivo)}
+                        onClick={() => setPerfilAberto((v) => !v)}
+                        aria-label="Abrir perfil"
+                        aria-haspopup="menu"
+                        aria-expanded={perfilAberto}
+                      >
+                        {FISCAL_PERFIL.iniciais}
+                      </button>
+                      {perfilAberto && (
+                        <div className={s.perfilMenu} role="menu" aria-label="Menu do perfil">
+                          <div className={s.perfilCabeca}>
+                            <span className={s.perfilIniciais}>{FISCAL_PERFIL.iniciais}</span>
+                            <div className={s.perfilInfo}>
+                              <strong>{FISCAL_PERFIL.nome}</strong>
+                              <small>{FISCAL_PERFIL.cargo}</small>
+                            </div>
+                          </div>
+                          <div className={s.perfilSep} />
+                          <button type="button" role="menuitem" className={s.perfilItem} onClick={alternarTema}>
+                            <span className={s.perfilItemEsq}>
+                              {escuro ? <IconeSol /> : <IconeLua />}
+                              <span>Tema</span>
+                            </span>
+                            <span className={s.perfilBadge}>{escuro ? 'Escuro' : 'Claro'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className={cn(s.perfilItem, s.perfilSair)}
+                            onClick={() => {
+                              setPerfilAberto(false);
+                              setAviso(null);
+                              setDesconectado(true);
+                            }}
+                          >
+                            <span className={s.perfilItemEsq}>
+                              <IconeSair />
+                              <span>Sair</span>
+                            </span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className={s.topoTitulo}>
+                  <div className={s.marca}>
+                    <span>
+                      <small>{atual ? 'Chamado em atendimento' : 'Loja Caruaru · Fiscal'}</small>
+                      <strong>{titulo}</strong>
+                    </span>
+                  </div>
+                  {atual && (
+                    <button type="button" className={s.voltar} onClick={() => setAberto(null)}>
+                      ‹ Voltar
+                    </button>
+                  )}
+                </div>
+              </div>
 
           <div className={s.corpo} key={atual ? atual.chave : aba}>
             {atual ? (
@@ -356,22 +497,38 @@ export function CelularFiscal({ chamados, resolvidosNaTela, terminais, inicial }
             )}
           </div>
 
-          {!atual && (
-            <nav className={s.abas}>
-              <button type="button" className={cn(s.aba, aba === 'chamados' && s.on)} onClick={() => setAba('chamados')}>
-                <IconeSino />
-                Chamados
-                {abertos.length > 0 && <span className={s.contador}>{abertos.length}</span>}
-              </button>
-              <button type="button" className={cn(s.aba, aba === 'terminais' && s.on)} onClick={() => setAba('terminais')}>
-                <IconeTerminais />
-                Terminais
-              </button>
-              <button type="button" className={cn(s.aba, aba === 'turno' && s.on)} onClick={() => setAba('turno')}>
-                <IconeTurno />
-                Meu turno
-              </button>
-            </nav>
+              {!atual && (
+                <div className={cn(s.menuArea, menuOculto && s.menuOculto)}>
+                  <button
+                    type="button"
+                    className={s.alcaMenu}
+                    onClick={() => setMenuOculto((v) => !v)}
+                    aria-expanded={!menuOculto}
+                    aria-label={menuOculto ? 'Mostrar menu' : 'Esconder menu'}
+                  >
+                    <IconeChevron virado={menuOculto} />
+                    <span>{menuOculto ? 'Mostrar menu' : 'Esconder menu'}</span>
+                  </button>
+                  <div className={s.abasWrap}>
+                    <nav className={s.abas} aria-label="Menu do fiscal">
+                      <button type="button" className={cn(s.aba, aba === 'chamados' && s.on)} onClick={() => setAba('chamados')}>
+                        <IconeSino />
+                        Chamados
+                        {abertos.length > 0 && <span className={s.contador}>{abertos.length}</span>}
+                      </button>
+                      <button type="button" className={cn(s.aba, aba === 'terminais' && s.on)} onClick={() => setAba('terminais')}>
+                        <IconeTerminais />
+                        Terminais
+                      </button>
+                      <button type="button" className={cn(s.aba, aba === 'turno' && s.on)} onClick={() => setAba('turno')}>
+                        <IconeTurno />
+                        Meu turno
+                      </button>
+                    </nav>
+                  </div>
+                </div>
+              )}
+            </>
           )}
           <div className={s.home} />
         </div>
@@ -497,6 +654,48 @@ function IconeCheck() {
   return (
     <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+function IconeSol() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+function IconeLua() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  );
+}
+function IconeSair() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  );
+}
+function IconeChevron({ virado }: { virado: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn(s.chevron, virado && s.chevronVirado)}
+      aria-hidden
+    >
+      <polyline points="6 9 12 15 18 9" />
     </svg>
   );
 }
