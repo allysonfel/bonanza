@@ -41,9 +41,12 @@ export function limparChave(chave: string): void {
   contagens.delete(chave);
 }
 
-// IP do cliente: primeiro IP do x-forwarded-for (o Traefik do Coolify acrescenta
-// o IP real). É dica para o freio, nunca identidade.
+// IP do cliente: o Traefik do Coolify grava o IP real em x-real-ip e ACRESCENTA
+// no fim do x-forwarded-for. O primeiro item do x-forwarded-for vem do cliente
+// e pode ser inventado (driblaria o limite de login), então nunca usar.
+// É dica para o freio, nunca identidade.
 export function ipDe(headers: Headers): string {
-  const fwd = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return (fwd || headers.get('x-real-ip') || 'desconhecido').slice(0, 64);
+  const real = headers.get('x-real-ip')?.trim();
+  const fwd = headers.get('x-forwarded-for')?.split(',').pop()?.trim();
+  return (real || fwd || 'desconhecido').slice(0, 64);
 }
