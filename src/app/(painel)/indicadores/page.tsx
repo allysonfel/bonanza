@@ -1,5 +1,6 @@
 import { StatCard } from '@/components/ui/StatCard';
 import { TituloPagina, Secao, Tabela } from '@/components/bonanza/Comum';
+import { BotaoPdfIndicadores } from '@/components/bonanza/BotaoPdfIndicadores';
 import { todasCompras, todosCaixas, valorDivergencia, type TipoDiv } from '@/lib/bonanza/autoatendimento';
 import { DIV, brl } from '@/lib/bonanza/textos-autoatendimento';
 import { Projecao } from './Projecao';
@@ -27,9 +28,31 @@ export default async function Indicadores() {
     return { tp, n: ds.length, corrigidas: ds.filter(({ d }) => d.status === 'corrigida_pelo_cliente').length, valor: ds.reduce((s, { c, d }) => s + valorDivergencia(c, d), 0) };
   });
 
+  const hojeIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Recife' }).format(new Date());
+  const relatorioPdf = {
+    arquivo: `indicadores-bonanza-${hojeIso}.pdf`,
+    titulo: 'Relatório de indicadores',
+    subtitulo: `${compras.length} compras no autoatendimento · ${caixas.length} vendas nos caixas com operador`,
+    resumo: [
+      { rotulo: 'Perda evitada', valor: brl(recuperado + aoFiscal + valorOp), detalhe: 'autoatendimento e caixas' },
+      { rotulo: 'Corrigido na tela', valor: pct(corrigidas.length, divs.length), detalhe: `${corrigidas.length} de ${divs.length} divergências` },
+      { rotulo: 'Tempo até aviso', valor: seg(tempoAviso), detalhe: 'câmera até tela' },
+      { rotulo: 'Divergências', valor: String(divs.length + divsOp.length), detalhe: `${divsOp.length} em caixa com operador` },
+    ],
+    colunas: [
+      { titulo: 'Tipo de divergência', largura: 46 },
+      { titulo: 'Casos', largura: 14, alinhar: 'right' as const },
+      { titulo: 'Corrigidos na tela', largura: 20, alinhar: 'right' as const },
+      { titulo: 'Valor', largura: 20, alinhar: 'right' as const },
+    ],
+    linhas: porTipo.map((x) => [x.tp in DIV ? DIV[x.tp].curto : x.tp, String(x.n), x.n ? `${x.corrigidas} de ${x.n}` : '-', brl(x.valor)]),
+  };
+
   return (
     <div>
-      <TituloPagina titulo="Indicadores" />
+      <TituloPagina titulo="Indicadores">
+        <BotaoPdfIndicadores relatorio={relatorioPdf} />
+      </TituloPagina>
 
       <Secao titulo="Hoje" descricao={`${compras.length} compras no autoatendimento e ${caixas.length} vendas nos caixas com operador.`} className="mb-6">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

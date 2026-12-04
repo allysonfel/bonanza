@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import type { Desfecho, ItemHistorico, Modulo } from '@/lib/bonanza/historico';
+import { baixarRelatorioPdf } from '@/lib/bonanza/pdf';
 
 type Periodo = 'hoje' | 'ontem' | '7' | '30' | 'personalizado';
 type FiltroModulo = Modulo | 'todos';
@@ -158,12 +159,52 @@ export function Historico({ hoje, itens, moduloInicial }: { hoje: string; itens:
       ...filtrados.map((i) => [dataBR(i.data), i.hora, NOME_MODULO[i.modulo], i.onde, i.tipo, i.produto, i.valor ? i.valor.toFixed(2).replace('.', ',') : '', DESFECHO[i.desfecho].nome]),
     ];
     const csv = linhas.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
-    const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = `alertas-bonanza-${intervalo[0]}-a-${intervalo[1]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const exportarPdf = () => {
+    const periodoTexto = intervalo[0] === intervalo[1] ? dataBR(intervalo[0]) : `${dataBR(intervalo[0])} a ${dataBR(intervalo[1])}`;
+    const filtros = [
+      `Período: ${periodoTexto}`,
+      modulo !== 'todos' ? `Área: ${NOME_MODULO[modulo]}` : 'Todas as áreas',
+      resultado !== 'todos' ? `Resultado: ${DESFECHO[resultado].nome}` : null,
+      busca.trim() ? `Busca: "${busca.trim()}"` : null,
+    ].filter(Boolean);
+
+    baixarRelatorioPdf({
+      arquivo: `relatorio-alertas-bonanza-${intervalo[0]}-a-${intervalo[1]}.pdf`,
+      titulo: 'Relatório de alertas',
+      subtitulo: filtros.join(' · '),
+      resumo: [
+        { rotulo: 'Alertas', valor: String(filtrados.length), detalhe: periodoTexto },
+        { rotulo: 'Perda evitada', valor: brl(resumo.protegido), detalhe: 'entrou no cupom' },
+        { rotulo: 'Corrigidos na tela', valor: pct(resumo.naTela), detalhe: `${resumo.naTela} sem o fiscal` },
+        { rotulo: 'Falsos alarmes', valor: pct(resumo.falsos), detalhe: 'marcados pelo fiscal' },
+      ],
+      colunas: [
+        { titulo: 'Data', largura: 11 },
+        { titulo: 'Hora', largura: 8 },
+        { titulo: 'Área', largura: 16 },
+        { titulo: 'Local', largura: 17 },
+        { titulo: 'Evento / Produto', largura: 22 },
+        { titulo: 'Valor', largura: 10, alinhar: 'right' },
+        { titulo: 'Resultado', largura: 16 },
+      ],
+      linhas: filtrados.map((i) => [
+        dataBR(i.data),
+        i.hora.slice(0, 5),
+        NOME_MODULO[i.modulo],
+        i.onde,
+        i.produto ? `${i.tipo} (${i.produto})` : i.tipo,
+        i.valor ? brl(i.valor) : '-',
+        DESFECHO[i.desfecho].nome,
+      ]),
+    });
   };
 
   return (
@@ -199,9 +240,14 @@ export function Historico({ hoje, itens, moduloInicial }: { hoje: string; itens:
             <label htmlFor="hist-busca" className={ROTULO}>Buscar</label>
             <input id="hist-busca" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Produto, terminal, caixa ou câmera" className={cn(INPUT, 'w-full')} />
           </div>
-          <button type="button" onClick={exportar} disabled={!filtrados.length} className="ml-auto rounded-sm border border-outline-variant px-4 py-2 text-xs font-semibold uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-40">
-            Exportar planilha
-          </button>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <button type="button" onClick={exportar} disabled={!filtrados.length} className="rounded-sm border border-outline-variant px-4 py-2 text-xs font-semibold uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-40">
+              Exportar planilha
+            </button>
+            <button type="button" onClick={exportarPdf} disabled={!filtrados.length} className="rounded-sm bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-wider text-on-primary transition-colors hover:opacity-90 disabled:opacity-40">
+              Exportar PDF
+            </button>
+          </div>
         </div>
       </Card>
 

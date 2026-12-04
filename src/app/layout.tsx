@@ -6,8 +6,8 @@ import './tema.css';
 
 // Prevenção de perdas do Bonanza Supermercados. Fora do índice.
 export const metadata: Metadata = {
-  title: 'AIP | Prevenção de Perdas · Bonanza',
-  description: 'Prevenção de perdas: autoatendimento, caixa com operador e EPI.',
+  title: 'AIP | Bonanza · Painel de monitoramento inteligente',
+  description: 'Painel de monitoramento inteligente: autoatendimento, caixa com operador e EPI.',
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
   icons: { icon: '/bonanza/aip-a.png' },
 };

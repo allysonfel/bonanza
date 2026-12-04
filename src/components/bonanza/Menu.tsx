@@ -82,14 +82,18 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
 
 function Cabecalho() {
   return (
-    <div className="flex items-center gap-3 px-6 pb-3 pt-6">
-      <LogoAIP className="h-7 text-on-surface" />
-      <span className="h-6 w-px bg-outline-variant" />
-      <span className="text-[11px] font-semibold uppercase leading-tight tracking-wider text-on-surface-variant">
-        Prevenção
-        <br />
-        de perdas
-      </span>
+    <div className="px-5 pb-3 pt-5">
+      <div className="flex items-center gap-2.5">
+        <LogoAIP className="h-6 shrink-0 text-on-surface" />
+        <span className="h-5 w-px shrink-0 bg-outline-variant" aria-hidden />
+        <span className="inline-flex items-center rounded bg-white px-2 py-1 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
+          <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-5 w-auto object-contain" />
+        </span>
+      </div>
+      <p className="mt-2 text-[10.5px] font-semibold uppercase leading-snug tracking-wider text-on-surface-variant">
+        Painel de monitoramento inteligente
+      </p>
     </div>
   );
 }
@@ -126,7 +130,14 @@ export function MenuMovel() {
   return (
     <div className="lg:hidden print:hidden">
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-outline-variant bg-surface/80 px-4 py-3 backdrop-blur-md">
-        <LogoAIP className="h-7 text-on-surface" />
+        <div className="flex items-center gap-2.5">
+          <LogoAIP className="h-6 text-on-surface" />
+          <span className="h-5 w-px bg-outline-variant" aria-hidden />
+          <span className="inline-flex items-center rounded bg-white px-2 py-1 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
+            <img src="/bonanza/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-4 w-auto object-contain" />
+          </span>
+        </div>
         <button onClick={() => setAberto(true)} className="-mr-2 flex h-11 w-11 items-center justify-center rounded-sm text-on-surface hover:bg-surface-container-low" aria-label="Abrir menu" aria-expanded={aberto}>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
             <path d="M4 7h16M4 12h16M4 17h16" />
