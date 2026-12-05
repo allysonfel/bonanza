@@ -36,3 +36,15 @@ export function LogoA({ className }: { className?: string }) {
 export function MarcaAIP({ className }: { className?: string }) {
   return <Mascara src="/aip-a.png" proporcao={1090 / 586} className={className} />;
 }
+
+/** Logo do Bonanza adaptativa ao tema: transparente no claro, contorno branco no escuro. */
+export function LogoBonanza({ className }: { className?: string }) {
+  return (
+    <span className="inline-flex shrink-0 items-center">
+      {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
+      <img src="/clientes/bonanza-transparente.png" alt="Bonanza Supermercados" className={cn('logo-bonanza-claro w-auto object-contain', className)} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
+      <img src="/clientes/bonanza-contorno.png" alt="Bonanza Supermercados" className={cn('logo-bonanza-escuro w-auto object-contain', className)} />
+    </span>
+  );
+}

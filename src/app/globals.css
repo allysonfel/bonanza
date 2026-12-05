@@ -179,6 +179,20 @@ body {
   box-sizing: border-box;
 }
 
+/* Logo do Bonanza adaptativa ao tema (sem piscar e sem erro de hidratacao) */
+.logo-bonanza-escuro {
+  display: none;
+}
+.logo-bonanza-claro {
+  display: block;
+}
+html.dark .logo-bonanza-escuro {
+  display: block;
+}
+html.dark .logo-bonanza-claro {
+  display: none;
+}
+
 /* Leaflet precisa da própria altura explícita no container — ver MapaBase.tsx */
 .leaflet-container {
   width: 100%;

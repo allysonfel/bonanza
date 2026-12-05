@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/cn';
-import { LogoAIP, MarcaAIP } from '@/components/shopping/Logo';
+import { LogoAIP, LogoBonanza, MarcaAIP } from '@/components/shopping/Logo';
 import s from '@/components/bonanza/CelularFiscal.module.css';
 
 const CHAVE_TEMA = 'aip-theme';
@@ -64,10 +64,7 @@ export function FormEntrarFiscal() {
       <div className={s.marcaPalco}>
         <LogoAIP className="h-6" />
         <span className={s.divisorPalco} aria-hidden />
-        <span className={s.seloBonanzaPalco}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
-          <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" />
-        </span>
+        <LogoBonanza className={s.logoBonanzaPalco} />
         <span className={s.rotuloPalco}>
           App do
           <br />
@@ -90,10 +87,7 @@ export function FormEntrarFiscal() {
                   <MarcaAIP />
                 </span>
                 <span className={s.divisorTopo} aria-hidden />
-                <span className={s.logoBonanza}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
-                  <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" />
-                </span>
+                <LogoBonanza className={s.logoBonanzaTopo} />
               </div>
               <div className={s.acoesTopo}>
                 <button

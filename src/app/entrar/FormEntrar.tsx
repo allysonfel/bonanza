@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogoAIP } from '@/components/shopping/Logo';
+import { LogoAIP, LogoBonanza } from '@/components/shopping/Logo';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
 
 export function FormEntrar() {
@@ -56,10 +56,7 @@ export function FormEntrar() {
           <div className="flex items-center justify-center gap-3">
             <LogoAIP className="h-7 text-on-surface" />
             <span className="h-6 w-px bg-outline-variant" aria-hidden />
-            <span className="inline-flex items-center rounded bg-white px-2.5 py-1 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
-              <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-6 w-auto object-contain" />
-            </span>
+            <LogoBonanza className="h-7" />
           </div>
           <p className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
             Monitoramento inteligente
