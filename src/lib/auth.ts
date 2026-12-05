@@ -6,8 +6,8 @@ import { redirect } from 'next/navigation';
 import type { NextRequest, NextResponse } from 'next/server';
 import {
   assinarTokenSessao,
-  COOKIE_SESSAO,
   DURACAO_SESSAO_SEG,
+  nomeCookiePerfil,
   verificarTokenSessao,
   type Perfil,
   type UsuarioSessao,
@@ -64,44 +64,43 @@ function conferirHash(senha: string, hashArmazenado: string): boolean {
   }
 }
 
-/** Verifica login e senha em tempo constante. Retorna apenas dados seguros (sem hash). */
-export function verificarCredenciais(loginBruto: string, senha: string): UsuarioSessao | null {
+/** Verifica login, senha e perfil esperado em tempo constante. Retorna apenas dados seguros (sem hash). */
+export function verificarCredenciais(loginBruto: string, senha: string, perfilEsperado: Perfil): UsuarioSessao | null {
   const login = loginBruto.trim().toLowerCase();
   if (!login || !senha || login.length > 80 || senha.length > 200) {
     conferirHash(senha || 'x', HASH_DUMMY);
     return null;
   }
   const usuarios = lerUsuarios();
-  const encontrado = usuarios.find((u) => u.login === login);
+  const encontrado = usuarios.find((u) => u.login === login && u.perfil === perfilEsperado);
   const ok = conferirHash(senha, encontrado ? encontrado.hash : HASH_DUMMY);
   if (!encontrado || !ok) return null;
   return { login: encontrado.login, nome: encontrado.nome, perfil: encontrado.perfil };
 }
 
-/** Le e valida o cookie de sessao no servidor, confirmando que o usuario segue ativo na env. */
-export async function obterSessao(): Promise<UsuarioSessao | null> {
+/** Le e valida o cookie de sessao do perfil informado, confirmando assinatura, perfil e usuario ativo na env. */
+export async function obterSessao(perfil: Perfil): Promise<UsuarioSessao | null> {
   const jar = await cookies();
-  const token = jar.get(COOKIE_SESSAO)?.value;
+  const token = jar.get(nomeCookiePerfil(perfil))?.value;
   const payload = await verificarTokenSessao(token);
-  if (!payload) return null;
-  const ativo = lerUsuarios().find((u) => u.login === payload.login && u.perfil === payload.perfil);
+  if (!payload || payload.perfil !== perfil) return null;
+  const ativo = lerUsuarios().find((u) => u.login === payload.login && u.perfil === perfil);
   if (!ativo) return null;
   return { login: ativo.login, nome: ativo.nome, perfil: ativo.perfil };
 }
 
-/** Exige usuario autenticado (e opcionalmente perfil especifico) em Server Components e layouts. */
-export async function exigirSessao(perfis?: Perfil[]): Promise<UsuarioSessao> {
-  const sessao = await obterSessao();
-  if (!sessao) redirect('/entrar');
-  if (perfis && !perfis.includes(sessao.perfil)) {
-    redirect(sessao.perfil === 'fiscal' ? '/fiscal' : '/');
+/** Exige usuario autenticado no perfil especificado em Server Components e layouts. */
+export async function exigirSessao(perfil: Perfil): Promise<UsuarioSessao> {
+  const sessao = await obterSessao(perfil);
+  if (!sessao) {
+    redirect(perfil === 'fiscal' ? '/fiscal/entrar' : '/entrar');
   }
   return sessao;
 }
 
 export async function gravarCookieSessao(res: NextResponse, usuario: UsuarioSessao): Promise<void> {
   const token = await assinarTokenSessao(usuario);
-  res.cookies.set(COOKIE_SESSAO, token, {
+  res.cookies.set(nomeCookiePerfil(usuario.perfil), token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
@@ -110,8 +109,8 @@ export async function gravarCookieSessao(res: NextResponse, usuario: UsuarioSess
   });
 }
 
-export function apagarCookieSessao(res: NextResponse): void {
-  res.cookies.set(COOKIE_SESSAO, '', {
+export function apagarCookieSessao(res: NextResponse, perfil: Perfil): void {
+  res.cookies.set(nomeCookiePerfil(perfil), '', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',

@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default async function PaginaEntrar() {
-  const sessao = await obterSessao();
+  const sessao = await obterSessao('central');
   if (sessao) {
-    redirect(sessao.perfil === 'fiscal' ? '/fiscal' : '/');
+    redirect('/');
   }
   return <FormEntrar />;
 }

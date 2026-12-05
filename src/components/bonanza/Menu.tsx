@@ -282,7 +282,11 @@ export function EstruturaPainel({ usuario, children }: { usuario: UsuarioSessao;
     if (saindo) return;
     setSaindo(true);
     try {
-      await fetch('/api/auth/sair', { method: 'POST' });
+      await fetch('/api/auth/sair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ perfil: 'central' }),
+      });
     } finally {
       router.replace('/entrar');
       router.refresh();

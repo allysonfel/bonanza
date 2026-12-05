@@ -22,16 +22,15 @@ export function FormEntrar() {
       const resp = await fetch('/api/auth/entrar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ login: login.trim(), senha }),
+        body: JSON.stringify({ login: login.trim(), senha, perfil: 'central' }),
       });
-      const dados = (await resp.json().catch(() => ({}))) as { ok?: boolean; destino?: string; erro?: string };
+      const dados = (await resp.json().catch(() => ({}))) as { ok?: boolean; erro?: string };
       if (!resp.ok || !dados.ok) {
         setErro(dados.erro || 'Não foi possível entrar. Tente novamente.');
         setCarregando(false);
         return;
       }
-      const destino = dados.destino === '/fiscal' ? '/fiscal' : '/';
-      router.replace(destino);
+      router.replace('/');
       router.refresh();
     } catch {
       setErro('Falha de conexão. Verifique sua internet e tente novamente.');
@@ -70,7 +69,7 @@ export function FormEntrar() {
         <div className="rounded border border-outline-variant bg-surface p-6 sm:p-7">
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-on-surface">Entrar</h1>
-            <p className="mt-1 text-sm text-on-surface-variant">Acesse o painel da loja ou o app do fiscal.</p>
+            <p className="mt-1 text-sm text-on-surface-variant">Acesse o painel de monitoramento da loja.</p>
           </div>
 
           <form onSubmit={aoEnviar} className="space-y-4" noValidate>

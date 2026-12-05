@@ -13,7 +13,7 @@ type Tom = 'success' | 'warning' | 'error';
 type Alerta = { hora: string; titulo: string; onde: string; foto: string; status: string; tom: Tom; href: string };
 
 export default async function VisaoGeral() {
-  const usuario = await exigirSessao(['central']);
+  const usuario = await exigirSessao('central');
   const ola = saudacaoHorario(usuario.nome);
   const [compras, caixas, epi] = await Promise.all([todasCompras(), todosCaixas(), todasCamerasEpi()]);
 

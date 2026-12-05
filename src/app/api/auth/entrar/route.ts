@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { gravarCookieSessao, origemValida, verificarCredenciais } from '@/lib/auth';
+import type { Perfil } from '@/lib/auth-token';
 import { ipDe, limparChave, registrarFalha, verificarBloqueio } from '@/lib/limiteRequisicoes';
 
 const JANELA_MS = 15 * 60 * 1000; // 15 minutos
@@ -21,13 +22,18 @@ export async function POST(request: NextRequest) {
   const dados = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
   const login = typeof dados.login === 'string' ? dados.login.trim().toLowerCase() : '';
   const senha = typeof dados.senha === 'string' ? dados.senha : '';
+  const perfil: Perfil | null = dados.perfil === 'central' || dados.perfil === 'fiscal' ? dados.perfil : null;
+
+  if (!perfil) {
+    return NextResponse.json({ erro: 'Dados invalidos.' }, { status: 400 });
+  }
 
   if (!login || !senha) {
-    return NextResponse.json({ erro: 'Informe usuario e senha.' }, { status: 400 });
+    return NextResponse.json({ erro: 'Informe usuário e senha.' }, { status: 400 });
   }
 
   const ip = ipDe(request.headers);
-  const chaveIpLogin = `login:${ip}:${login}`;
+  const chaveIpLogin = `login:${perfil}:${ip}:${login}`;
   const chaveIp = `login-ip:${ip}`;
 
   const bloqLogin = verificarBloqueio(chaveIpLogin, MAX_TENTATIVAS_LOGIN, JANELA_MS);
@@ -40,7 +46,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const usuario = verificarCredenciais(login, senha);
+  const usuario = verificarCredenciais(login, senha, perfil);
   if (!usuario) {
     registrarFalha(chaveIpLogin, JANELA_MS);
     registrarFalha(chaveIp, JANELA_MS);
@@ -48,7 +54,7 @@ export async function POST(request: NextRequest) {
   }
 
   limparChave(chaveIpLogin);
-  const destino = usuario.perfil === 'fiscal' ? '/fiscal' : '/';
+  const destino = perfil === 'fiscal' ? '/fiscal' : '/';
   const res = NextResponse.json({ ok: true, destino });
   await gravarCookieSessao(res, usuario);
   return res;

@@ -12,8 +12,13 @@ export type PayloadSessao = UsuarioSessao & {
   exp: number; // timestamp em ms
 };
 
-export const COOKIE_SESSAO = 'bonanza_sessao';
+export const COOKIE_CENTRAL = 'bonanza_central';
+export const COOKIE_FISCAL = 'bonanza_fiscal';
 export const DURACAO_SESSAO_SEG = 12 * 60 * 60; // 12 horas
+
+export function nomeCookiePerfil(perfil: Perfil): string {
+  return perfil === 'fiscal' ? COOKIE_FISCAL : COOKIE_CENTRAL;
+}
 
 function lerSegredo(): string {
   const segredo = process.env.SESSAO_SEGREDO ?? '';

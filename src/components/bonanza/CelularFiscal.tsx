@@ -96,9 +96,13 @@ export function CelularFiscal({
     setPerfilAberto(false);
     setAviso(null);
     try {
-      await fetch('/api/auth/sair', { method: 'POST' });
+      await fetch('/api/auth/sair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ perfil: 'fiscal' }),
+      });
     } finally {
-      router.replace('/entrar');
+      router.replace('/fiscal/entrar');
       router.refresh();
     }
   }, [router, saindo]);

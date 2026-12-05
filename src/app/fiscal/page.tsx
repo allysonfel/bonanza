@@ -20,7 +20,7 @@ const ORIENTACAO: Record<string, string> = {
 };
 
 export default async function Fiscal({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const usuario = await exigirSessao(['central', 'fiscal']);
+  const usuario = await exigirSessao('fiscal');
   const saudacao = saudacaoHorario(usuario.nome);
   const sp = await searchParams;
   const inicial = Array.isArray(sp.alerta) ? sp.alerta[0] : sp.alerta;
