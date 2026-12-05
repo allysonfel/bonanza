@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import type { Desfecho, ItemHistorico, Modulo } from '@/lib/bonanza/historico';
 import { baixarRelatorioPdf } from '@/lib/bonanza/pdf';
+import { usePresenca } from '@/lib/usePresenca';
 
 type Periodo = 'hoje' | 'ontem' | '7' | '30' | 'personalizado';
 type FiltroModulo = Modulo | 'todos';
@@ -323,27 +324,52 @@ export function Historico({ hoje, itens, moduloInicial }: { hoje: string; itens:
         </div>
       )}
 
-      {aberto && <Detalhe item={aberto} hoje={hoje} aoFechar={() => setAberto(null)} />}
+      <Detalhe item={aberto} hoje={hoje} aoFechar={() => setAberto(null)} />
     </div>
   );
 }
 
-function Detalhe({ item, hoje, aoFechar }: { item: ItemHistorico; hoje: string; aoFechar: () => void }) {
+function Detalhe({ item, hoje, aoFechar }: { item: ItemHistorico | null; hoje: string; aoFechar: () => void }) {
+  const [ultimo, setUltimo] = useState<ItemHistorico | null>(item);
+  const { montado, visivel } = usePresenca(Boolean(item), 220);
+
   useEffect(() => {
+    if (item) setUltimo(item);
+  }, [item]);
+
+  useEffect(() => {
+    if (!item) return;
     const tecla = (e: KeyboardEvent) => e.key === 'Escape' && aoFechar();
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
-  }, [aoFechar]);
+  }, [item, aoFechar]);
+
+  if (!montado || !ultimo) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-6" onClick={aoFechar}>
-      <div role="dialog" aria-modal="true" aria-label={item.tipo} className="hud max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t border border-outline-variant bg-surface sm:rounded" onClick={(e) => e.stopPropagation()}>
+    <div
+      className={cn(
+        'fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-[2px] transition-opacity duration-200 ease-out motion-reduce:transition-none sm:items-center sm:p-6',
+        visivel ? 'opacity-100' : 'pointer-events-none opacity-0',
+      )}
+      onClick={aoFechar}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={ultimo.tipo}
+        className={cn(
+          'hud max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t border border-outline-variant bg-surface transition-all duration-200 ease-out motion-reduce:transition-none sm:rounded',
+          visivel ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-4 opacity-0 sm:translate-y-2 sm:scale-[0.97]',
+        )}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-start justify-between gap-3 border-b border-outline-variant p-4">
           <div className="min-w-0">
             <p className="text-xs text-on-surface-variant">
-              {nomeDia(item.data, hoje)} · <span className="font-mono tabular-nums">{item.hora}</span>
+              {nomeDia(ultimo.data, hoje)} · <span className="font-mono tabular-nums">{ultimo.hora}</span>
             </p>
-            <h2 className="mt-0.5 text-lg font-bold text-on-surface">{item.tipo}</h2>
+            <h2 className="mt-0.5 text-lg font-bold text-on-surface">{ultimo.tipo}</h2>
           </div>
           <button type="button" onClick={aoFechar} className="-mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface" aria-label="Fechar">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
@@ -351,38 +377,38 @@ function Detalhe({ item, hoje, aoFechar }: { item: ItemHistorico; hoje: string; 
             </svg>
           </button>
         </div>
-        <video key={item.id} src={item.video} poster={item.foto} controls autoPlay muted playsInline className="aspect-video w-full bg-black" />
+        <video key={ultimo.id} src={ultimo.video} poster={ultimo.foto} controls autoPlay muted playsInline className="aspect-video w-full bg-black" />
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm">
           <div>
             <dt className="text-xs text-on-surface-variant">Área</dt>
-            <dd className="text-on-surface">{NOME_MODULO[item.modulo]}</dd>
+            <dd className="text-on-surface">{NOME_MODULO[ultimo.modulo]}</dd>
           </div>
           <div>
             <dt className="text-xs text-on-surface-variant">Local</dt>
-            <dd className="text-on-surface">{item.onde}</dd>
+            <dd className="text-on-surface">{ultimo.onde}</dd>
           </div>
-          {item.produto && (
+          {ultimo.produto && (
             <div>
               <dt className="text-xs text-on-surface-variant">Produto</dt>
-              <dd className="text-on-surface">{item.produto}</dd>
+              <dd className="text-on-surface">{ultimo.produto}</dd>
             </div>
           )}
-          {item.valor > 0 && (
+          {ultimo.valor > 0 && (
             <div>
               <dt className="text-xs text-on-surface-variant">Valor</dt>
-              <dd className="tabular-nums text-on-surface">{brl(item.valor)}</dd>
+              <dd className="tabular-nums text-on-surface">{brl(ultimo.valor)}</dd>
             </div>
           )}
           <div className="col-span-2">
             <dt className="mb-1 text-xs text-on-surface-variant">Resultado</dt>
             <dd>
-              <Badge variant={DESFECHO[item.desfecho].variante}>{DESFECHO[item.desfecho].nome}</Badge>
+              <Badge variant={DESFECHO[ultimo.desfecho].variante}>{DESFECHO[ultimo.desfecho].nome}</Badge>
             </dd>
           </div>
         </dl>
-        {item.href && (
+        {ultimo.href && (
           <div className="border-t border-outline-variant p-4">
-            <Link href={item.href} className="text-xs font-semibold uppercase tracking-wider text-primary hover:underline">
+            <Link href={ultimo.href} className="text-xs font-semibold uppercase tracking-wider text-primary hover:underline">
               Abrir o alerta completo →
             </Link>
           </div>

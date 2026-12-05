@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { LogoA, LogoAIP } from '@/components/shopping/Logo';
+import { LogoA, LogoAIP, LogoBonanza } from '@/components/shopping/Logo';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
 import { IconeVisaoGeral, IconeCamera, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeComparar, IconeCalendario } from '@/components/ui/icones';
 import { iniciaisDe, rotuloPerfil, type UsuarioSessao } from '@/lib/usuario-ui';
+import { usePresenca } from '@/lib/usePresenca';
 
 const CHAVE_MENU = 'bonanza-menu-recolhido';
 
@@ -110,10 +111,7 @@ function Cabecalho({ recolhido = false }: { recolhido?: boolean }) {
       <div className="flex items-center justify-center gap-2.5">
         <LogoAIP className="h-6 shrink-0 text-on-surface" />
         <span className="h-5 w-px shrink-0 bg-outline-variant" aria-hidden />
-        <span className="inline-flex items-center rounded bg-white px-2 py-1 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
-          <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-5 w-auto object-contain" />
-        </span>
+        <LogoBonanza className="h-6" />
       </div>
       <p className="mt-3 text-center text-[10.5px] font-semibold uppercase leading-snug tracking-wider text-on-surface-variant">
         Monitoramento inteligente
@@ -255,6 +253,7 @@ export function MenuLateral({
 
 export function EstruturaPainel({ usuario, children }: { usuario: UsuarioSessao; children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [recolhido, setRecolhido] = useState(false);
   const [saindo, setSaindo] = useState(false);
 
@@ -298,7 +297,7 @@ export function EstruturaPainel({ usuario, children }: { usuario: UsuarioSessao;
       <MenuLateral usuario={usuario} recolhido={recolhido} aoAlternar={alternar} aoSair={sair} saindo={saindo} />
       <MenuMovel usuario={usuario} aoSair={sair} saindo={saindo} />
       <main className={cn('pb-24 transition-[padding] duration-200 ease-out print:pl-0', recolhido ? 'lg:pl-[72px]' : 'lg:pl-64')}>
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 lg:py-8">{children}</div>
+        <div key={pathname} className="aip-pagina-entra mx-auto max-w-7xl px-4 py-6 sm:px-8 lg:py-8">{children}</div>
       </main>
     </div>
   );
@@ -306,27 +305,50 @@ export function EstruturaPainel({ usuario, children }: { usuario: UsuarioSessao;
 
 export function MenuMovel({ usuario, aoSair, saindo }: { usuario: UsuarioSessao; aoSair: () => void; saindo: boolean }) {
   const [aberto, setAberto] = useState(false);
+  const { montado, visivel } = usePresenca(aberto, 240);
+
+  useEffect(() => {
+    if (!aberto) return;
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false);
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, [aberto]);
+
   return (
     <div className="lg:hidden print:hidden">
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-outline-variant bg-surface/80 px-4 py-3 backdrop-blur-md">
         <div className="flex items-center gap-2.5">
           <LogoAIP className="h-6 text-on-surface" />
           <span className="h-5 w-px bg-outline-variant" aria-hidden />
-          <span className="inline-flex items-center rounded bg-white px-2 py-1 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
-            {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente (PNG pronto) */}
-            <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" className="h-4 w-auto object-contain" />
-          </span>
+          <LogoBonanza className="h-5" />
         </div>
-        <button onClick={() => setAberto(true)} className="-mr-2 flex h-11 w-11 items-center justify-center rounded-sm text-on-surface hover:bg-surface-container-low" aria-label="Abrir menu" aria-expanded={aberto}>
+        <button onClick={() => setAberto(true)} className="-mr-2 flex h-11 w-11 items-center justify-center rounded-sm text-on-surface transition-transform duration-150 hover:bg-surface-container-low active:translate-y-px active:scale-[0.985]" aria-label="Abrir menu" aria-expanded={aberto}>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
       </div>
-      {aberto && (
+      {montado && (
         <div className="fixed inset-0 z-50 flex">
-          <div className="relative flex w-72 max-w-[85vw] flex-col bg-surface">
-            <button onClick={() => setAberto(false)} className="absolute right-2 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface" aria-label="Fechar menu">
+          <button
+            type="button"
+            aria-label="Fechar menu"
+            onClick={() => setAberto(false)}
+            className={cn(
+              'fixed inset-0 bg-black/60 backdrop-blur-[2px] transition-opacity duration-200 ease-out motion-reduce:transition-none',
+              visivel ? 'opacity-100' : 'opacity-0',
+            )}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu principal"
+            className={cn(
+              'relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-outline-variant bg-surface shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none',
+              visivel ? 'translate-x-0' : '-translate-x-full',
+            )}
+          >
+            <button onClick={() => setAberto(false)} className="absolute right-2 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-sm text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface active:translate-y-px active:scale-[0.985]" aria-label="Fechar menu">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
@@ -336,7 +358,6 @@ export function MenuMovel({ usuario, aoSair, saindo }: { usuario: UsuarioSessao;
             <BlocoUsuario usuario={usuario} aoSair={aoSair} saindo={saindo} />
             <Rodape />
           </div>
-          <button className="flex-1 bg-black/60" aria-label="Fechar menu" onClick={() => setAberto(false)} />
         </div>
       )}
     </div>

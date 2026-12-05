@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/cn';
 import { RETORNO, type Retorno } from '@/lib/bonanza/textos-autoatendimento';
-import { LogoAIP, MarcaAIP } from '@/components/shopping/Logo';
+import { LogoAIP, LogoBonanza, MarcaAIP } from '@/components/shopping/Logo';
 import { iniciaisDe, rotuloPerfil, type UsuarioSessao } from '@/lib/usuario-ui';
+import { usePresenca } from '@/lib/usePresenca';
 import s from './CelularFiscal.module.css';
 
 export type ChamadoFiscal = {
@@ -81,11 +82,18 @@ export function CelularFiscal({
   const [aba, setAba] = useState<'chamados' | 'terminais' | 'turno'>('chamados');
   const [aberto, setAberto] = useState<string | null>(null);
   const [aviso, setAviso] = useState<ChamadoFiscal | null>(null);
+  const [ultimoAviso, setUltimoAviso] = useState<ChamadoFiscal | null>(null);
   const [agora, setAgora] = useState(() => Date.now());
   const [escuro, setEscuro] = useState(true);
   const [perfilAberto, setPerfilAberto] = useState(false);
   const [saindo, setSaindo] = useState(false);
+  const perfilPresenca = usePresenca(perfilAberto, 180);
+  const avisoPresenca = usePresenca(Boolean(aviso), 240);
   const perfilRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (aviso) setUltimoAviso(aviso);
+  }, [aviso]);
   const timers = useRef<number[]>([]);
   const iniciais = iniciaisDe(usuario.nome);
   const cargoUsuario = `${rotuloPerfil(usuario.perfil)} · Loja Caruaru`;
@@ -232,10 +240,7 @@ export function CelularFiscal({
       <div className={s.marcaPalco}>
         <LogoAIP className="h-6" />
         <span className={s.divisorPalco} aria-hidden />
-        <span className={s.seloBonanzaPalco}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
-          <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" />
-        </span>
+        <LogoBonanza className={s.logoBonanzaPalco} />
         <span className={s.rotuloPalco}>
           App do
           <br />
@@ -250,12 +255,12 @@ export function CelularFiscal({
             <span>5G</span>
           </div>
 
-          {aviso && (
+          {avisoPresenca.montado && ultimoAviso && (
             <button
               type="button"
-              className={s.notif}
+              className={cn(s.notif, avisoPresenca.visivel && s.notifVisivel)}
               onClick={() => {
-                setAberto(aviso.chave);
+                setAberto(ultimoAviso.chave);
                 setAba('chamados');
                 setAviso(null);
               }}
@@ -265,9 +270,9 @@ export function CelularFiscal({
               </span>
               <span className={s.notifTexto}>
                 <small>AIP Fiscal · agora</small>
-                <strong>Chamado no {curto(aviso.terminal)}</strong>
+                <strong>Chamado no {curto(ultimoAviso.terminal)}</strong>
                 <span className={s.notifDesc}>
-                  {aviso.titulo}: {aviso.produto} · {aviso.valorTexto}
+                  {ultimoAviso.titulo}: {ultimoAviso.produto} · {ultimoAviso.valorTexto}
                 </span>
               </span>
             </button>
@@ -280,10 +285,7 @@ export function CelularFiscal({
                   <MarcaAIP />
                 </span>
                 <span className={s.divisorTopo} aria-hidden />
-                <span className={s.logoBonanza}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}
-                  <img src="/clientes/bonanza.png" alt="Bonanza Supermercados" />
-                </span>
+                <LogoBonanza className={s.logoBonanzaTopo} />
               </div>
               <div className={s.acoesTopo}>
                 <button
@@ -306,8 +308,8 @@ export function CelularFiscal({
                   >
                     {iniciais}
                   </button>
-                  {perfilAberto && (
-                    <div className={s.perfilMenu} role="menu" aria-label="Menu do perfil">
+                  {perfilPresenca.montado && (
+                    <div className={cn(s.perfilMenu, perfilPresenca.visivel && s.perfilMenuAberto)} role="menu" aria-label="Menu do perfil">
                       <div className={s.perfilCabeca}>
                         <span className={s.perfilIniciais}>{iniciais}</span>
                         <div className={s.perfilInfo}>
