@@ -70,7 +70,7 @@ export function CelularFiscal({
   inicial,
 }: {
   usuario: UsuarioSessao;
-  saudacao: string;
+  saudacao: { titulo: string; dia: string };
   chamados: ChamadoFiscal[];
   resolvidosNaTela: ResolvidoNaTela[];
   terminais: TerminalInfo[];
@@ -336,19 +336,27 @@ export function CelularFiscal({
                 </div>
               </div>
             </div>
-            <div className={s.topoTitulo}>
-              <div className={s.marca}>
-                <span>
-                  <small>{atual ? 'Chamado em atendimento' : saudacao}</small>
-                  <strong>{titulo}</strong>
+            <div className={s.saudacaoBloco}>
+              <h1 className={s.saudacaoTitulo}>{saudacao.titulo}</h1>
+              <p className={s.saudacaoDia}>{saudacao.dia}</p>
+            </div>
+            {atual ? (
+              <div className={s.contextoChamado}>
+                <span className={s.contextoChamadoInfo}>
+                  {etapaAberta(estado[atual.chave]) && <span className={s.pulso} />}
+                  <span>
+                    Chamado em atendimento · <b>{curto(atual.terminal)}</b>
+                  </span>
                 </span>
-              </div>
-              {atual && (
                 <button type="button" className={s.voltar} onClick={() => setAberto(null)}>
                   ‹ Voltar
                 </button>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className={s.contextoAba}>
+                <span>{titulo}</span>
+              </div>
+            )}
           </div>
 
           <div className={s.corpo} key={atual ? atual.chave : aba}>
