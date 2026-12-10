@@ -13,7 +13,7 @@ type Aba = { id: string; nome: string };
 function Cabecalho({ abas, atual, base, param }: { abas: Aba[]; atual: string; base: string; param: string }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-lg font-bold text-on-surface">Alertas em vídeo</h2>
+      <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-on-surface">Alertas em vídeo</h2>
       {abas.length > 1 && (
         <div className="flex max-w-full gap-1 overflow-x-auto rounded border border-outline-variant bg-surface p-1 [scrollbar-width:none]">
           {abas.map((a) => (
@@ -21,7 +21,7 @@ function Cabecalho({ abas, atual, base, param }: { abas: Aba[]; atual: string; b
               key={a.id}
               href={`${base}?${param}=${a.id}#video`}
               scroll={false}
-              className={cn('rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', a.id === atual ? 'bg-on-surface text-surface' : 'text-on-surface-variant hover:bg-surface-container-low')}
+              className={cn('rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', a.id === atual ? 'bg-primary-container text-primary shadow-[inset_0_0_0_1px_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low')}
             >
               {a.nome}
             </Link>

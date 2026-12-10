@@ -20,7 +20,7 @@ export default async function AoVivo({ searchParams }: { searchParams: Promise<R
       <TituloPagina titulo="Terminal ao vivo">
         <div className="flex max-w-full gap-1 overflow-x-auto rounded border border-outline-variant bg-surface p-1 [scrollbar-width:none]">
           {[...todas].sort((x, y) => x.compra.terminal.localeCompare(y.compra.terminal, 'pt-BR', { numeric: true }) || x.compra.nome.localeCompare(y.compra.nome)).map((c) => (
-            <Link key={c.compra.id} href={`/ao-vivo?compra=${c.compra.id}`} className={cn('rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', c.compra.id === id ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container-low')}>
+            <Link key={c.compra.id} href={`/ao-vivo?compra=${c.compra.id}`} className={cn('rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', c.compra.id === id ? 'bg-primary-container text-primary shadow-[inset_0_0_0_1px_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low')}>
               {c.compra.terminal}
               {todas.filter((x) => x.compra.terminal === c.compra.terminal).length > 1 && ` · ${c.compra.nome.match(/\d{1,2}:\d{2}\s*$/)?.[0] ?? ''}`}
             </Link>

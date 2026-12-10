@@ -138,7 +138,7 @@ export function EpiAoVivo({ c, inicio = 0 }: { c: CameraEpi; inicio?: number }) 
       <div className="min-w-0 space-y-4">
         <Card>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold text-on-surface">Alertas de EPI</h2>
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-on-surface">Alertas de EPI</h2>
             <span className="text-xs tabular-nums text-on-surface-variant">{horario(inicioEpi(c.camera.id), t)}</span>
           </div>
           {vistos.length === 0 ? (
@@ -165,7 +165,7 @@ export function EpiAoVivo({ c, inicio = 0 }: { c: CameraEpi; inicio?: number }) 
           )}
         </Card>
         <Card>
-          <h2 className="mb-2 text-base font-bold text-on-surface">Agora na imagem</h2>
+          <h2 className="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-on-surface">Agora na imagem</h2>
           {!q || q.p.length === 0 ? (
             <p className="text-sm text-on-surface-variant">Ninguém na área.</p>
           ) : (

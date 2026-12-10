@@ -41,11 +41,6 @@ export function FormEntrar() {
   return (
     <div
       className="tema-shopping relative flex min-h-dvh flex-col items-center justify-center overflow-x-clip bg-surface-dim px-4 py-10"
-      style={{
-        backgroundImage:
-          'radial-gradient(60% 45% at 50% 25%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 70%), linear-gradient(color-mix(in srgb, var(--color-on-surface) 4%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-on-surface) 4%, transparent) 1px, transparent 1px)',
-        backgroundSize: '100% 100%, 40px 40px, 40px 40px',
-      }}
     >
       <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
         <ThemeToggle compacto />
@@ -137,7 +132,7 @@ export function FormEntrar() {
             <button
               type="submit"
               disabled={carregando || !login.trim() || !senha}
-              className="mt-2 flex h-11 w-full items-center justify-center rounded-sm bg-primary px-4 text-xs font-bold uppercase tracking-wider text-on-primary transition-opacity hover:opacity-90 disabled:opacity-45"
+              className="mt-2 flex h-9 w-full items-center justify-center rounded-sm border border-primary bg-primary-container px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary transition-colors hover:bg-primary/15 disabled:opacity-45"
             >
               {carregando ? 'Entrando...' : 'Entrar'}
             </button>

@@ -1,51 +1,39 @@
 /*
- * Tema do módulo Shopping: refinamento visual (referência: DESIGN.md do
- * projeto Genesis) mantendo a identidade AIP — mesmas cores, mesma
- * estrutura de telas. Tudo fica dentro de .tema-shopping (layout do
- * /shopping), então o painel de ponto e o site não mudam.
- *
- * O que muda: bordas mais leves, cantos um pouco mais redondos (6px em
- * controles, 12px em cartões), títulos com fonte geométrica e letras mais
- * juntas, elevação só em hover de elementos clicáveis, anel de foco suave.
+ * Tema do painel do Bonanza com a identidade visual da central FUNDAC
+ * (aipbrasil.com/fundac): fonte do sistema, 13 px, títulos em peso 600,
+ * cantos de 2 px, linhas finas, sem elevação, sombra ou animação de página.
+ * Tudo fica dentro de .tema-shopping (layout do painel).
  */
 
 .tema-shopping {
-  --radius-sm: 4px; /* botões, campos, itens de menu (cantos quase retos, como no site) */
-  --raio-cartao: 12px;
-  --sombra-hover: 0 10px 34px rgb(0 0 0 / 0.55);
-  --anel-foco: 0 0 0 3px color-mix(in srgb, var(--color-primary) 28%, transparent);
+  --radius-sm: 2px;
+  --raio-cartao: 2px;
+  --anel-foco: 0 0 0 1px var(--color-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
-/* ---------- tipografia (igual ao site aipbrasil.com) ---------- */
+/* ---------- tipografia (igual à central FUNDAC: fonte do sistema, pesos 600) ---------- */
 
 .tema-shopping :is(h1, h2, h3) {
-  font-family: var(--font-titulo), var(--font-sans);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 600;
   letter-spacing: 0;
-  line-height: 1.05;
+  line-height: 1.25;
 }
 
-.tema-shopping main h1 {
-  font-size: clamp(2.25rem, 3.4vw, 3rem);
-  text-wrap: balance;
-}
-
-.tema-shopping main h2 {
-  font-size: 1.375rem;
-}
-
-/* Números de destaque na fonte condensada dos títulos */
+/* Números de destaque: mesma fonte, algarismos alinhados */
 .tema-shopping :is(.text-2xl, .text-3xl, .text-4xl, .text-5xl).tabular-nums {
-  font-family: var(--font-titulo), var(--font-sans);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 600;
   letter-spacing: 0;
 }
 
-/* Rótulos em caixa alta com letras espaçadas */
+/* Rótulos em caixa alta com letras espaçadas (10–11 px, como .fx-rotulo) */
 .tema-shopping .uppercase {
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
 }
 
 /* ---------- superfícies ---------- */
@@ -55,9 +43,9 @@
 }
 
 
-/* ---------- cartões (Genesis: moldura de galeria) ----------
- * Borda fina, 12px, sem sombra parada; ao passar o mouse sobe 2px e ganha
- * sombra. A "visão da IA" fica nas cantoneiras da imagem (.moldura-ia). */
+/* ---------- cartões (padrão FUNDAC) ----------
+ * Borda fina, canto de 2 px, sem sombra; no hover só a borda clareia.
+ * A "visão da IA" fica nas cantoneiras da imagem (.moldura-ia). */
 
 @layer components {
   .tema-shopping .hud {
@@ -67,27 +55,18 @@
 
 .tema-shopping .hud {
   position: relative;
-  transition:
-    border-color 200ms ease,
-    box-shadow 200ms ease,
-    transform 200ms ease;
+  transition: border-color 150ms ease;
 }
 
 .tema-shopping :is(a, button).hud:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgb(0 0 0 / 0.08);
-}
-
-html.dark .tema-shopping :is(a, button).hud:hover {
-  border-color: color-mix(in srgb, var(--color-on-surface) 18%, transparent);
-  box-shadow: 0 10px 32px rgb(0 0 0 / 0.6);
+  border-color: var(--color-outline);
 }
 
 /* Imagem da câmera com cantoneiras discretas, como as caixas de detecção */
 .tema-shopping .moldura-ia {
   position: relative;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 2px;
   isolation: isolate;
 }
 
@@ -147,32 +126,9 @@ html.dark .tema-shopping :is(a, button).hud:hover {
     color 150ms ease;
 }
 
-.tema-shopping main :is(button, a).rounded-sm:not(:disabled):hover {
-  transform: translateY(-1px);
-}
-
-.tema-shopping main :is(button, a).rounded-sm:not(:disabled):active {
-  transform: translateY(1px) scale(0.985);
-}
-
-/* Troca de paginas no painel com fade curto (padrao Logos) */
-@keyframes aip-pagina-entra {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
+/* Troca de páginas sem animação (a central FUNDAC não anima) */
 .tema-shopping .aip-pagina-entra {
-  animation: aip-pagina-entra 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.tema-shopping main :is(button, a).bg-primary:not(:disabled):hover {
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  animation: none;
 }
 
 .tema-shopping main :is(button, a).rounded-sm:focus-visible {
@@ -201,30 +157,12 @@ html.dark .tema-shopping :is(a, button).hud:hover {
 /* ---------- elementos clicáveis com cara de cartão ---------- */
 
 .tema-shopping .cartao-clicavel {
-  transition:
-    transform 200ms ease,
-    box-shadow 200ms ease;
+  transition: border-color 150ms ease;
 }
 
 .tema-shopping .cartao-clicavel:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--sombra-hover);
+  border-color: var(--color-outline);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .tema-shopping main :is(button, a).rounded-sm:hover,
-  .tema-shopping main :is(button, a).rounded-sm:active,
-  .tema-shopping .cartao-clicavel:hover {
-    transform: none;
-  }
-  .tema-shopping .aip-pagina-entra {
-    animation: none;
-  }
-  .tema-shopping * {
-    transition-duration: 0.01ms !important;
-  }
-}
-
 
 /* Abas de filtro (barra com rolagem lateral no celular) */
 .tema-shopping main a.rounded-sm.px-3 {
@@ -248,4 +186,100 @@ html.dark .tema-shopping :is(a, button).hud:hover {
     align-items: center;
     min-height: 36px;
   }
+}
+
+/* ---------- peças no padrão FUNDAC ---------- */
+
+/* Pílulas viram cantos retos (a central não usa pílula) */
+.tema-shopping .rounded-full {
+  border-radius: 2px;
+}
+
+/* Sem sombras fortes nem desfoque */
+.tema-shopping :is(.shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl) {
+  box-shadow: none;
+}
+
+/* Tabelas: cabeçalho em faixa, como .fx-tabela */
+.tema-shopping main table thead tr {
+  background: var(--color-surface-container-low);
+}
+.tema-shopping main table th {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--color-on-surface-variant);
+}
+.tema-shopping main table td.font-mono,
+.tema-shopping main .font-mono {
+  font-family: var(--fonte-mono);
+}
+
+/* Campo de faixa (range) com o ciano */
+.tema-shopping input[type='range'] {
+  accent-color: var(--color-primary);
+}
+
+/* ---------- barra lateral (cópia do .fx-lateral da FUNDAC: sempre escura) ---------- */
+.bz-lateral {
+  background: #08090a;
+  border-right: 1px solid #1f2327;
+  color: #e7e9eb;
+}
+.bz-marca { padding: 18px 18px 14px; border-bottom: 1px solid #1f2327; }
+.bz-marca-logos { display: flex; align-items: center; gap: 12px; height: 34px; color: #fff; }
+.bz-marca-logos .sep { width: 1px; align-self: stretch; background: #2c3136; }
+.bz-marca-sub { margin-top: 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; color: #8b939a; text-transform: uppercase; }
+.bz-marca-cliente { margin-top: 2px; font-size: 11px; color: #c4c9ce; }
+
+.bz-nav { flex: 1; overflow-y: auto; padding: 10px 0 12px; }
+.bz-nav-sec { padding: 14px 18px 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; color: #6e767e; text-transform: uppercase; }
+.bz-nav-sep { height: 1px; margin: 10px 14px; background: #1f2327; }
+.bz-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 18px;
+  color: #a3aab1;
+  font-size: 13px;
+}
+.bz-nav.recolhido a { justify-content: center; padding: 9px 0; }
+.bz-nav a:hover { color: #e7e9eb; background: #111315; }
+.bz-nav a.ativo { color: #fff; background: #14181b; }
+.bz-nav a.ativo::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; background: #5fd3ff; }
+.bz-nav a.ativo svg { color: #5fd3ff; }
+.bz-nav a svg { width: 16px; height: 16px; flex-shrink: 0; }
+.bz-nav .externo { margin-left: auto; font-size: 9px; letter-spacing: 0.1em; color: #6e767e; text-transform: uppercase; }
+
+.bz-recolher-linha { display: flex; justify-content: flex-end; padding: 6px 14px; }
+.bz-lateral.recolhido .bz-recolher-linha { justify-content: center; padding: 6px 0; }
+.bz-recolher { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: none; border: 0; color: #6e767e; cursor: pointer; }
+.bz-recolher:hover { color: #e7e9eb; }
+
+.bz-rodape { border-top: 1px solid #1f2327; padding: 12px 18px 14px; font-size: 12px; }
+.bz-lateral.recolhido .bz-rodape { padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.bz-usuario { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bz-usuario .nome { color: #e7e9eb; font-weight: 600; }
+.bz-usuario .perfil { color: #8b939a; font-size: 11px; }
+.bz-loja { font-size: 10px; letter-spacing: 0.12em; color: #6e767e; text-transform: uppercase; margin-bottom: 8px; }
+.bz-sair { display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid #2c3136; border-radius: 2px; padding: 4px 8px; color: #a3aab1; cursor: pointer; font-size: 12px; }
+.bz-sair:hover { color: #fff; border-color: #4a5158; }
+.bz-sair:disabled { opacity: 0.45; }
+.bz-tema { display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; border: 1px solid #2c3136; border-radius: 2px; }
+.bz-lateral.recolhido .bz-tema { grid-template-columns: 1fr; width: 40px; margin-top: 0; }
+.bz-tema button { display: flex; align-items: center; justify-content: center; background: none; border: 0; padding: 6px 0; color: #8b939a; cursor: pointer; }
+.bz-tema button + button { border-left: 1px solid #2c3136; }
+.bz-lateral.recolhido .bz-tema button + button { border-left: 0; border-top: 1px solid #2c3136; }
+.bz-tema button.ativo { background: #1c2024; color: #fff; }
+
+/* ---------- cabeçalho da página (como .fx-cabeca) ---------- */
+.bz-cabeca { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--color-outline-variant); background: var(--color-surface); }
+.bz-cabeca h1 { margin: 0; font-size: 17px; font-weight: 600; color: var(--color-on-surface); }
+.bz-cabeca .sub { margin: 2px 0 0; color: var(--color-on-surface-variant); font-size: 12px; max-width: 72ch; }
+.bz-relogio { text-align: right; flex-shrink: 0; }
+.bz-relogio .hora { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-on-surface); }
+.bz-relogio .data { font-size: 11px; color: var(--color-on-surface-variant); text-transform: uppercase; letter-spacing: 0.06em; }
+@media (max-width: 640px) {
+  .bz-cabeca { padding: 12px 16px; flex-wrap: wrap; }
+  .bz-relogio { display: none; }
 }

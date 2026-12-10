@@ -7,15 +7,15 @@ type Variant = 'primary' | 'outline' | 'ghost' | 'danger';
 type Size = 'sm' | 'md';
 
 const VARIANT_CLASSES: Record<Variant, string> = {
-  primary: 'bg-primary text-on-primary hover:bg-[var(--color-primary-hover)]',
-  outline: 'border border-white/40 text-on-surface bg-transparent hover:border-white hover:bg-white hover:text-black',
-  ghost: 'text-on-surface hover:bg-surface-container-low',
-  danger: 'bg-error text-on-error hover:opacity-90',
+  primary: 'border border-primary bg-primary-container text-primary hover:bg-primary/15',
+  outline: 'border border-outline bg-surface-container-low text-on-surface hover:border-on-surface-variant',
+  ghost: 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
+  danger: 'border border-error bg-error-container text-error hover:bg-error/15',
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: 'h-8 px-3 text-[11px] rounded-sm',
-  md: 'h-11 px-5 text-xs rounded-sm',
+  sm: 'h-7 px-2.5 text-[11px] rounded-sm',
+  md: 'h-9 px-4 text-[11px] rounded-sm',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

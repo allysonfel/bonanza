@@ -29,7 +29,7 @@ export default async function Cameras({ searchParams }: { searchParams: Promise<
   const ver = (a: Area) => area === 'todas' || area === a;
   const titulo = (nome: string, n: number) =>
     area === 'todas' && (
-      <h2 className="mb-3 flex items-baseline gap-2 text-lg font-bold text-on-surface">
+      <h2 className="mb-3 flex items-baseline gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-on-surface">
         {nome} <span className="text-sm font-normal text-on-surface-variant">{n}</span>
       </h2>
     );
@@ -42,7 +42,7 @@ export default async function Cameras({ searchParams }: { searchParams: Promise<
             <Link
               key={a.id}
               href={a.id === 'todas' ? '/cameras' : `/cameras?area=${a.id}`}
-              className={cn('rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', a.id === area ? 'bg-on-surface text-surface' : 'text-on-surface-variant hover:bg-surface-container-low')}
+              className={cn('rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', a.id === area ? 'bg-primary-container text-primary shadow-[inset_0_0_0_1px_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low')}
             >
               {a.nome} <span className="tabular-nums opacity-60">{qtd[a.id]}</span>
             </Link>

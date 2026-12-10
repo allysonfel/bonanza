@@ -37,8 +37,13 @@ export function MarcaAIP({ className }: { className?: string }) {
   return <Mascara src="/aip-a.png" proporcao={1090 / 586} className={className} />;
 }
 
-/** Logo do Bonanza adaptativa ao tema: transparente no claro, contorno branco no escuro. */
-export function LogoBonanza({ className }: { className?: string }) {
+/** Logo do Bonanza adaptativa ao tema: transparente no claro, contorno branco no escuro.
+ *  Com `escuro`, usa sempre a versão de contorno (barra lateral, que é sempre escura). */
+export function LogoBonanza({ className, escuro = false }: { className?: string; escuro?: boolean }) {
+  if (escuro) {
+    // eslint-disable-next-line @next/next/no-img-element -- logo do cliente
+    return <img src="/clientes/bonanza-contorno.png" alt="Bonanza Supermercados" className={cn('w-auto shrink-0 object-contain', className)} />;
+  }
   return (
     <span className="inline-flex shrink-0 items-center">
       {/* eslint-disable-next-line @next/next/no-img-element -- logo do cliente */}

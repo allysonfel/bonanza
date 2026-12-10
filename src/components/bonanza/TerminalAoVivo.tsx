@@ -185,7 +185,7 @@ export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra:
         </div>
         <Card>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold text-on-surface">O que a câmera viu e o PDV não</h2>
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-on-surface">O que a câmera viu e o PDV não</h2>
             <span className="text-xs tabular-nums text-on-surface-variant">{horario(c.compra.nome, t)}</span>
           </div>
           {vistas.length === 0 ? (

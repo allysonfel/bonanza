@@ -7,7 +7,7 @@ const CHAVE_STORAGE = 'aip-theme';
 
 // Alternador claro/escuro: escuro é o padrão (ver script em layout.tsx, que só
 // tira a classe "dark" se o localStorage disser "light"). Escolha salva no navegador.
-export function ThemeToggle({ compacto = false }: { compacto?: boolean }) {
+export function ThemeToggle({ compacto = false, segmento = false }: { compacto?: boolean; segmento?: boolean }) {
   const [escuro, setEscuro] = useState(false);
 
   useEffect(() => {
@@ -23,6 +23,20 @@ export function ThemeToggle({ compacto = false }: { compacto?: boolean }) {
       // entre sessoes, sem quebrar o alternador nessa aba.
     }
     setEscuro(dark);
+  }
+
+  // Segmento escuro/claro da barra lateral (como .fx-tema da FUNDAC)
+  if (segmento) {
+    return (
+      <div className="bz-tema" role="group" aria-label="Tema">
+        <button type="button" onClick={() => aplicarTema(true)} aria-label="Modo escuro" aria-pressed={escuro} title="Modo escuro" className={escuro ? 'ativo' : undefined}>
+          <IconeLua width={14} height={14} />
+        </button>
+        <button type="button" onClick={() => aplicarTema(false)} aria-label="Modo claro" aria-pressed={!escuro} title="Modo claro" className={!escuro ? 'ativo' : undefined}>
+          <IconeSol width={14} height={14} />
+        </button>
+      </div>
+    );
   }
 
   if (compacto) {

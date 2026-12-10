@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
+import { TituloPagina } from '@/components/shopping/Comum';
 import { pasta, todasCompras, todosCaixas, valorDivergencia } from '@/lib/bonanza/autoatendimento';
 import { inicioEpi, pastaEpi, todasCamerasEpi } from '@/lib/bonanza/epi';
 import { DIV, brl, horario } from '@/lib/bonanza/textos-autoatendimento';
@@ -90,17 +91,13 @@ export default async function VisaoGeral() {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-[28px] font-bold leading-tight text-on-surface">{ola.titulo}</h1>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-on-surface-variant">Sua central de segurança está acompanhando a loja em tempo real. {ola.dia}.</p>
-        </div>
-        <Badge variant="success">● Monitorando · {cameras} câmeras</Badge>
-      </div>
+      <TituloPagina titulo={ola.titulo} descricao={`Sua central de segurança está acompanhando a loja em tempo real. ${ola.dia}.`}>
+        <Badge variant="success">Monitorando · {cameras} câmeras</Badge>
+      </TituloPagina>
 
       <Card className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Perda evitada hoje</p>
-        <p className="mt-1 text-5xl font-bold tabular-nums text-on-surface">{brl(evitado)}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-on-surface-variant">Perda evitada hoje</p>
+        <p className="mt-1 text-4xl font-semibold tabular-nums text-on-surface">{brl(evitado)}</p>
         <p className="mt-2 text-sm text-on-surface">
           {produtos} produtos iam sair sem pagar e foram registrados. {semTouca} alertas de touca nos setores de manipulação.
         </p>
@@ -136,7 +133,7 @@ export default async function VisaoGeral() {
       </div>
 
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-on-surface">Últimos alertas</h2>
+        <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-on-surface">Últimos alertas</h2>
         <Link href="/alertas" className="text-xs font-semibold text-primary hover:underline">Ver todos →</Link>
       </div>
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">

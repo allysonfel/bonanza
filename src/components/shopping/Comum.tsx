@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/cn';
+import { Relogio } from './Relogio';
 
+/** Cabeçalho da página no padrão da central FUNDAC: faixa no topo com título, subtítulo, ações e relógio. */
 export function TituloPagina({ titulo, descricao, children }: { titulo: string; descricao?: string; children?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+    <div className="bz-cabeca -mx-4 mb-5 sm:-mx-6">
       <div className="min-w-0">
-        <div className="mb-1 flex flex-wrap items-center gap-3">
-          <h1 className="text-[28px] font-bold leading-tight text-on-surface">{titulo}</h1>
-        </div>
-        {descricao && <p className="mt-1 max-w-3xl text-sm leading-relaxed text-on-surface-variant">{descricao}</p>}
+        <h1>{titulo}</h1>
+        {descricao && <p className="sub">{descricao}</p>}
       </div>
-      {children}
+      <div className="flex flex-wrap items-center justify-end gap-4">
+        {children}
+        <Relogio />
+      </div>
     </div>
   );
 }
@@ -21,7 +24,7 @@ export function Secao({ titulo, descricao, acao, children, className }: { titulo
     <Card className={cn('min-w-0', className)}>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-on-surface">{titulo}</h2>
+          <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-on-surface">{titulo}</h2>
           {descricao && <p className="mt-0.5 text-xs text-on-surface-variant">{descricao}</p>}
         </div>
         {acao}
@@ -76,8 +79,8 @@ export function Tabela({ cabecalho, linhas, alinharDireita = [], aoClicarLinha }
 export function Numero({ rotulo, valor, detalhe }: { rotulo: string; valor: ReactNode; detalhe?: ReactNode }) {
   return (
     <div>
-      <p className="text-xs text-on-surface-variant">{rotulo}</p>
-      <p className="text-2xl font-semibold tabular-nums text-on-surface">{valor}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-on-surface-variant">{rotulo}</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums text-on-surface">{valor}</p>
       {detalhe && <p className="text-[11px] text-on-surface-variant">{detalhe}</p>}
     </div>
   );

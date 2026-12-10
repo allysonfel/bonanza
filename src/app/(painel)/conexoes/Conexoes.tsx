@@ -196,7 +196,7 @@ function CartaoConexao({
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-on-surface">{titulo}</h2>
+              <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-on-surface">{titulo}</h2>
               <SeloStatus status={status} />
             </div>
             <p className="mt-1 text-xs leading-relaxed text-on-surface-variant">{traz}</p>

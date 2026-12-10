@@ -74,7 +74,7 @@ function Abas<T extends string>({ opcoes, valor, aoMudar, rotulo }: { opcoes: { 
             type="button"
             aria-pressed={o.id === valor}
             onClick={() => aoMudar(o.id)}
-            className={cn('shrink-0 whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', o.id === valor ? 'bg-on-surface text-surface' : 'text-on-surface-variant hover:bg-surface-container-low')}
+            className={cn('shrink-0 whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', o.id === valor ? 'bg-primary-container text-primary shadow-[inset_0_0_0_1px_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low')}
           >
             {o.nome}
           </button>
@@ -245,7 +245,7 @@ export function Historico({ hoje, itens, moduloInicial }: { hoje: string; itens:
             <button type="button" onClick={exportar} disabled={!filtrados.length} className="rounded-sm border border-outline-variant px-4 py-2 text-xs font-semibold uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-40">
               Exportar planilha
             </button>
-            <button type="button" onClick={exportarPdf} disabled={!filtrados.length} className="rounded-sm bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-wider text-on-primary transition-colors hover:opacity-90 disabled:opacity-40">
+            <button type="button" onClick={exportarPdf} disabled={!filtrados.length} className="rounded-sm border border-primary bg-primary-container px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-primary transition-colors hover:bg-primary/15 disabled:opacity-40">
               Exportar PDF
             </button>
           </div>
@@ -286,7 +286,7 @@ export function Historico({ hoje, itens, moduloInicial }: { hoje: string; itens:
           {grupos.map((g) => (
             <section key={g.data}>
               <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
-                <h2 className="text-sm font-bold text-on-surface">{nomeDia(g.data, hoje)}</h2>
+                <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-on-surface">{nomeDia(g.data, hoje)}</h2>
                 <span className="text-xs tabular-nums text-on-surface-variant">
                   {g.total} {g.total === 1 ? 'alerta' : 'alertas'}
                 </span>
@@ -369,7 +369,7 @@ function Detalhe({ item, hoje, aoFechar }: { item: ItemHistorico | null; hoje: s
             <p className="text-xs text-on-surface-variant">
               {nomeDia(ultimo.data, hoje)} · <span className="font-mono tabular-nums">{ultimo.hora}</span>
             </p>
-            <h2 className="mt-0.5 text-lg font-bold text-on-surface">{ultimo.tipo}</h2>
+            <h2 className="mt-0.5 text-[17px] font-semibold text-on-surface">{ultimo.tipo}</h2>
           </div>
           <button type="button" onClick={aoFechar} className="-mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface" aria-label="Fechar">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
