@@ -43,10 +43,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
 
   return (
     <div>
-      <Link href={operador ? '/alertas-operador' : '/alertas'} className="mb-3 inline-block text-xs font-semibold text-primary hover:underline">
-        ← {operador ? 'Alertas do operador' : 'Divergências'}
-      </Link>
-      <TituloPagina titulo={DIV[d.tipo].curto} descricao={`${c.compra.nome} · ${operador ? (c.cameras.find((x) => x.papel === d.camera)?.nome ?? 'Câmera do caixa') : PAPEL_CAMERA[d.camera]} · às ${horario(c.compra.nome, d.t)} · ${operador ? 'caixa com operador' : 'autoatendimento'}`}>
+      <TituloPagina titulo={DIV[d.tipo].curto} voltar={{ href: operador ? '/alertas-operador' : '/alertas', rotulo: operador ? 'Alertas do operador' : 'Divergências' }} descricao={`${c.compra.nome} · ${operador ? (c.cameras.find((x) => x.papel === d.camera)?.nome ?? 'Câmera do caixa') : PAPEL_CAMERA[d.camera]} · às ${horario(c.compra.nome, d.t)} · ${operador ? 'caixa com operador' : 'autoatendimento'}`}>
         <Badge variant={STATUS[d.status].variante}>{STATUS[d.status].nome}</Badge>
       </TituloPagina>
 

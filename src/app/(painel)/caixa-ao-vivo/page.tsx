@@ -16,8 +16,7 @@ export default async function CaixaAoVivo({ searchParams }: { searchParams: Prom
 
   return (
     <div>
-      <Link href="/cameras?area=operador" className="mb-2 inline-block text-xs font-semibold text-on-surface-variant hover:text-primary">← Câmeras</Link>
-      <TituloPagina titulo="Caixa ao vivo">
+      <TituloPagina titulo="Caixa ao vivo" voltar={{ href: '/cameras?area=operador', rotulo: 'Câmeras' }}>
         {todos.length > 1 && (
           <div className="flex max-w-full gap-1 overflow-x-auto rounded border border-outline-variant bg-surface p-1 [scrollbar-width:none]">
             {todos.map((c) => (

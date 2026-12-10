@@ -151,7 +151,7 @@ export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra:
           return grande ? (
             <Card key={cam.papel} className="overflow-hidden p-0">
               <div className="relative mx-auto bg-black" style={{ aspectRatio: cam.largura / cam.altura, maxHeight: '62vh', width: cam.largura < cam.altura ? `min(100%, calc(62vh * ${cam.largura / cam.altura}))` : '100%' }}>
-                <video ref={(el) => { refs.current[cam.papel] = el; }} src={cam.video} controls muted playsInline preload="auto" className="absolute inset-0 h-full w-full" />
+                <video ref={(el) => { refs.current[cam.papel] = el; }} src={cam.video} controls autoPlay muted playsInline preload="auto" className="absolute inset-0 h-full w-full" />
                 <Quadro cam={cam} t={t} divs={c.divergencias} grande />
               </div>
             </Card>

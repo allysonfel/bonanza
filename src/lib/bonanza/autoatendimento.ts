@@ -1,7 +1,13 @@
 // Autoatendimento e caixa com operador (câmera x PDV). Os dados vêm do motor de
-// visão (visao-ia/processar_autoatendimento.py): public/bonanza/autoatendimento/<compra>/.
+// visão (visao-ia/processar_autoatendimento.py): public/autoatendimento/<compra>/.
 
 import { readFile } from 'node:fs/promises';
+
+// Os dados.json do motor guardam caminhos de quando o painel ficava em aipbrasil.com/bonanza
+// ("/bonanza/autoatendimento/..."). Aqui o app roda na raiz do domínio: tira o prefixo.
+function semPrefixoAntigo(_chave: string, valor: unknown) {
+  return typeof valor === 'string' && valor.startsWith('/bonanza/') ? valor.slice('/bonanza'.length) : valor;
+}
 import path from 'node:path';
 
 export type TipoDiv = 'ITEM_SEM_BIP' | 'ITENS_JUNTOS' | 'ITEM_FORA_DO_FLUXO' | 'ITEM_NO_CESTO' | 'PRODUTO_DIFERENTE';
@@ -48,7 +54,7 @@ export const pasta = (compra: string) => `/autoatendimento/${compra}`;
 export async function lerCompra(id: string): Promise<Compra | null> {
   if (!COMPRAS.includes(id) && !CAIXAS.includes(id)) return null;
   try {
-    return JSON.parse(await readFile(path.join(process.cwd(), 'public', 'autoatendimento', id, 'dados.json'), 'utf8')) as Compra;
+    return JSON.parse(await readFile(path.join(process.cwd(), 'public', 'autoatendimento', id, 'dados.json'), 'utf8'), semPrefixoAntigo) as Compra;
   } catch {
     return null;
   }

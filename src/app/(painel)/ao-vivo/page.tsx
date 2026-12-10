@@ -16,8 +16,7 @@ export default async function AoVivo({ searchParams }: { searchParams: Promise<R
 
   return (
     <div>
-      <Link href="/cameras?area=autoatendimento" className="mb-2 inline-block text-xs font-semibold text-on-surface-variant hover:text-primary">← Câmeras</Link>
-      <TituloPagina titulo="Terminal ao vivo">
+      <TituloPagina titulo="Terminal ao vivo" voltar={{ href: '/cameras?area=autoatendimento', rotulo: 'Câmeras' }}>
         <div className="flex max-w-full gap-1 overflow-x-auto rounded border border-outline-variant bg-surface p-1 [scrollbar-width:none]">
           {[...todas].sort((x, y) => x.compra.terminal.localeCompare(y.compra.terminal, 'pt-BR', { numeric: true }) || x.compra.nome.localeCompare(y.compra.nome)).map((c) => (
             <Link key={c.compra.id} href={`/ao-vivo?compra=${c.compra.id}`} className={cn('rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', c.compra.id === id ? 'bg-primary-container text-primary shadow-[inset_0_0_0_1px_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low')}>

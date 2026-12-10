@@ -1,18 +1,25 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/cn';
 import { Relogio } from './Relogio';
 
-/** Cabeçalho da página no padrão da central FUNDAC: faixa no topo com título, subtítulo, ações e relógio. */
-export function TituloPagina({ titulo, descricao, children }: { titulo: string; descricao?: string; children?: ReactNode }) {
+/** Cabeçalho da página no padrão da central FUNDAC: faixa no topo com título, subtítulo, ações e relógio.
+ *  `voltar` mostra um link pequeno acima do título (ex.: "← Câmeras"). */
+export function TituloPagina({ titulo, descricao, voltar, children }: { titulo: string; descricao?: string; voltar?: { href: string; rotulo: string }; children?: ReactNode }) {
   return (
     <div className="bz-cabeca -mx-4 mb-5 sm:-mx-6">
-      <div className="min-w-0">
-        <h1>{titulo}</h1>
+      <div className="min-w-0 shrink-0">
+        {voltar && (
+          <Link href={voltar.href} className="mb-0.5 inline-block text-[11px] text-on-surface-variant hover:text-primary">
+            ← {voltar.rotulo}
+          </Link>
+        )}
+        <h1 className="whitespace-nowrap">{titulo}</h1>
         {descricao && <p className="sub">{descricao}</p>}
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-4">
-        {children}
+      <div className="flex min-w-0 items-center justify-end gap-4">
+        {children && <div className="min-w-0 max-w-full">{children}</div>}
         <Relogio />
       </div>
     </div>

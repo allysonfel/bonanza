@@ -123,7 +123,7 @@ export function EpiAoVivo({ c, inicio = 0 }: { c: CameraEpi; inicio?: number }) 
       <div className="min-w-0 space-y-3">
         <Card className="overflow-hidden p-0">
           <div className="relative mx-auto bg-black" style={{ aspectRatio: c.camera.largura / c.camera.altura, maxHeight: '64vh', width: largo ? '100%' : `min(100%, calc(64vh * ${c.camera.largura / c.camera.altura}))` }}>
-            <video ref={ref} src={c.camera.video} controls muted playsInline preload="auto" className="absolute inset-0 h-full w-full" />
+            <video ref={ref} src={c.camera.video} controls autoPlay muted playsInline preload="auto" className="absolute inset-0 h-full w-full" />
             <MarcasEpi c={c} t={t} grande />
           </div>
         </Card>
