@@ -7,9 +7,30 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { inicioEpi, STATUS_EPI, pastaEpi, quadroNoInstante, type CameraEpi } from '@/lib/bonanza/epi-tipos';
 import { horario } from '@/lib/bonanza/textos-autoatendimento';
+import { CamadaDemarcacao } from '@/components/bonanza/Demarcacao';
+import { carregarDemarcacao } from '@/lib/bonanza/demarcacao';
 
-/** Caixas por cima do vídeo: verde com touca, vermelho sem, cinza quando a cabeça não aparece. */
-export function MarcasEpi({ c, t, grande }: { c: CameraEpi; t: number; grande: boolean }) {
+/**
+ * Demarcação por cima do vídeo: pessoa, cabeça (touca), mãos (luvas) e tronco
+ * (avental), cada um com seu estado. Usa a demarcação do motor
+ * (demarcacao.json, interpolada a cada quadro da tela); sem ela, o desenho antigo.
+ */
+export function MarcasEpi({ c, t, grande, video }: { c: CameraEpi; t: number; grande: boolean; video?: React.RefObject<HTMLVideoElement | null> }) {
+  const src = `${pastaEpi(c.camera.id)}/demarcacao.json`;
+  const [tem, setTem] = useState<boolean | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    void carregarDemarcacao(src).then((d) => vivo && setTem(!!d));
+    return () => {
+      vivo = false;
+    };
+  }, [src]);
+  if (video && tem) return <CamadaDemarcacao src={src} video={video} compacto={!grande} />;
+  if (video && tem === null) return null;
+  return <MarcasAntigas c={c} t={t} grande={grande} />;
+}
+
+function MarcasAntigas({ c, t, grande }: { c: CameraEpi; t: number; grande: boolean }) {
   const q = quadroNoInstante(c, t);
   if (!q) return null;
   return (
@@ -71,7 +92,7 @@ export function CartaoCameraEpi({ c }: { c: CameraEpi }) {
       <div className="moldura-ia relative w-full bg-black" style={{ aspectRatio: 16 / 9 }}>
         <video ref={ref} src={c.camera.video} autoPlay muted loop playsInline preload="metadata" className="absolute inset-0 h-full w-full object-contain" />
         <div className="pointer-events-none absolute left-1/2 top-0 h-full max-w-full -translate-x-1/2" style={{ aspectRatio: c.camera.largura / c.camera.altura }}>
-          <MarcasEpi c={c} t={t} grande={false} />
+          <MarcasEpi c={c} t={t} grande={false} video={ref} />
         </div>
         <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-[3] rounded-full bg-black/60 px-2 py-0.5 font-mono text-[10px] tabular-nums text-white backdrop-blur-sm"><span className="mr-1 text-[#ff5a5a]">●</span><span suppressHydrationWarning>{new Date().toLocaleTimeString('pt-BR')}</span></span>
       </div>
@@ -124,13 +145,14 @@ export function EpiAoVivo({ c, inicio = 0 }: { c: CameraEpi; inicio?: number }) 
         <Card className="overflow-hidden p-0">
           <div className="relative mx-auto bg-black" style={{ aspectRatio: c.camera.largura / c.camera.altura, maxHeight: '64vh', width: largo ? '100%' : `min(100%, calc(64vh * ${c.camera.largura / c.camera.altura}))` }}>
             <video ref={ref} src={c.camera.video} controls autoPlay muted playsInline preload="auto" className="absolute inset-0 h-full w-full" />
-            <MarcasEpi c={c} t={t} grande />
+            <MarcasEpi c={c} t={t} grande video={ref} />
           </div>
         </Card>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-on-surface-variant">
-          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: STATUS_EPI.com.cor }} /> com touca</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: STATUS_EPI.sem.cor }} /> sem touca</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: STATUS_EPI['?'].cor }} /> cabeça não visível</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: '#e5e7eb' }} /> pessoa</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: STATUS_EPI.com.cor }} /> item presente (✓)</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: STATUS_EPI.sem.cor }} /> item ausente (✗)</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: STATUS_EPI['?'].cor }} /> em análise</span>
           <span>Regra: {c.camera.regra}.</span>
         </div>
       </div>
@@ -178,7 +200,7 @@ export function EpiAoVivo({ c, inicio = 0 }: { c: CameraEpi; inicio?: number }) 
               ))}
             </ul>
           )}
-          <p className="mt-3 text-[11px] text-on-surface-variant">A decisão junta vários quadros da mesma pessoa: um quadro ruim não gera alerta.</p>
+          <p className="mt-3 text-[11px] text-on-surface-variant">A decisão junta cerca de 1 segundo de imagens da mesma pessoa: um quadro ruim não gera alerta. Luvas e avental aparecem como informação; o alerta é da touca.</p>
         </Card>
       </div>
     </div>

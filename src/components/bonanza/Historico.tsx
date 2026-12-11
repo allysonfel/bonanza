@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import type { Desfecho, ItemHistorico, Modulo } from '@/lib/bonanza/historico';
 import { baixarRelatorioPdf } from '@/lib/bonanza/pdf';
+import { ReplayDemarcado } from '@/components/bonanza/Demarcacao';
 import { usePresenca } from '@/lib/usePresenca';
 
 type Periodo = 'hoje' | 'ontem' | '7' | '30' | 'personalizado';
@@ -377,7 +378,13 @@ function Detalhe({ item, hoje, aoFechar }: { item: ItemHistorico | null; hoje: s
             </svg>
           </button>
         </div>
-        <video key={ultimo.id} src={ultimo.video} poster={ultimo.foto} controls autoPlay muted playsInline className="aspect-video w-full bg-black" />
+        {ultimo.demarcacao ? (
+          <div key={ultimo.id} className="flex aspect-video w-full items-center justify-center bg-black" style={{ containerType: 'size' }}>
+            <ReplayDemarcado clipe={ultimo.video} poster={ultimo.foto} demarcacao={ultimo.demarcacao.src} deslocamento={ultimo.demarcacao.ini} destaque={ultimo.demarcacao.id} largura={ultimo.demarcacao.largura} altura={ultimo.demarcacao.altura} alturaMax="100cqh" />
+          </div>
+        ) : (
+          <video key={ultimo.id} src={ultimo.video} poster={ultimo.foto} controls autoPlay muted playsInline className="aspect-video w-full bg-black" />
+        )}
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm">
           <div>
             <dt className="text-xs text-on-surface-variant">Área</dt>

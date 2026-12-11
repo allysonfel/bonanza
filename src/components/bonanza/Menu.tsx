@@ -230,7 +230,7 @@ export function EstruturaPainel({ usuario, children }: { usuario: UsuarioSessao;
   };
 
   return (
-    <div className="tema-shopping min-h-screen overflow-x-clip bg-surface-dim">
+    <div className="tema-shopping min-h-screen overflow-x-clip bg-surface-dim" data-usuario={usuario.login}>
       <MenuLateral usuario={usuario} recolhido={recolhido} aoAlternar={alternar} aoSair={sair} saindo={saindo} />
       <MenuMovel usuario={usuario} aoSair={sair} saindo={saindo} />
       <main className={cn('pb-16 print:pl-0', recolhido ? 'lg:pl-[64px]' : 'lg:pl-[236px]')}>

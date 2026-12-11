@@ -7,6 +7,8 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import type { Camera, Compra, Divergencia } from '@/lib/bonanza/autoatendimento';
 import { DIV, PAPEL_CAMERA, brl, horario } from '@/lib/bonanza/textos-autoatendimento';
+import { CamadaDemarcacao } from '@/components/bonanza/Demarcacao';
+import { carregarDemarcacao, urlDemarcacaoCamera } from '@/lib/bonanza/demarcacao';
 
 const COR_ZONA: Record<string, string> = { leitor: '#5FD3FF', sacola: '#a3e635', cesto: '#a3e635', balcao: '#a3e635', fora_do_fluxo: '#f59e0b' };
 const NOME_ZONA: Record<string, string> = { leitor: 'Leitor', sacola: 'Sacolas', cesto: 'Cesto', balcao: 'Balcão', fora_do_fluxo: 'Balcão ao lado' };
@@ -24,7 +26,27 @@ function naTela(d: Divergencia, t: number) {
   return t >= d.t_tela && t < fim;
 }
 
-export function Quadro({ cam, t, divs, grande }: { cam: Camera; t: number; divs: Divergencia[]; grande: boolean }) {
+/**
+ * Demarcação da IA por cima do vídeo da câmera. Com a demarcação gerada pelo
+ * motor (demarcacao-<papel>.json) desenha pessoas, mãos, itens e zonas que
+ * acompanham a câmera; sem ela, cai no desenho antigo (zonas fixas + caixa do alerta).
+ */
+export function Quadro({ cam, t, divs, grande, video, controles }: { cam: Camera; t: number; divs: Divergencia[]; grande: boolean; video?: React.RefObject<HTMLVideoElement | null>; controles?: boolean }) {
+  const src = urlDemarcacaoCamera(cam.video);
+  const [tem, setTem] = useState<boolean | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    void carregarDemarcacao(src).then((d) => vivo && setTem(!!d));
+    return () => {
+      vivo = false;
+    };
+  }, [src]);
+  if (video && tem) return <CamadaDemarcacao src={src} video={video} compacto={!grande} controles={controles} />;
+  if (video && tem === null) return null;
+  return <QuadroAntigo cam={cam} t={t} divs={divs} grande={grande} />;
+}
+
+function QuadroAntigo({ cam, t, divs, grande }: { cam: Camera; t: number; divs: Divergencia[]; grande: boolean }) {
   const ativas = divs.filter((d) => d.camera === cam.papel && d.caixa && marcada(d, t));
   return (
     <>
@@ -97,6 +119,14 @@ export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra:
   const ordem = useMemo(() => ['sacola', 'leitor', 'cesto'].map((p) => c.cameras.find((x) => x.papel === p)).filter((x): x is Camera => !!x), [c]);
   const [principal, setPrincipal] = useState(ordem[0].papel);
   const refs = useRef<Record<string, HTMLVideoElement | null>>({});
+  // um RefObject estável por câmera, lido pela camada de demarcação a cada quadro
+  const objetos = useRef<Record<string, React.RefObject<HTMLVideoElement | null>>>({});
+  const refVideo = (papel: string) =>
+    (objetos.current[papel] ??= {
+      get current() {
+        return refs.current[papel] ?? null;
+      },
+    } as React.RefObject<HTMLVideoElement | null>);
 
   useEffect(() => {
     let id = 0;
@@ -152,7 +182,7 @@ export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra:
             <Card key={cam.papel} className="overflow-hidden p-0">
               <div className="relative mx-auto bg-black" style={{ aspectRatio: cam.largura / cam.altura, maxHeight: '62vh', width: cam.largura < cam.altura ? `min(100%, calc(62vh * ${cam.largura / cam.altura}))` : '100%' }}>
                 <video ref={(el) => { refs.current[cam.papel] = el; }} src={cam.video} controls autoPlay muted playsInline preload="auto" className="absolute inset-0 h-full w-full" />
-                <Quadro cam={cam} t={t} divs={c.divergencias} grande />
+                <Quadro cam={cam} t={t} divs={c.divergencias} grande video={refVideo(cam.papel)} />
               </div>
             </Card>
           ) : null;
@@ -164,7 +194,7 @@ export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra:
                 <div className="relative bg-black" style={{ aspectRatio: 16 / 9 }}>
                   <video ref={(el) => { refs.current[cam.papel] = el; }} src={cam.video} muted playsInline preload="auto" className="absolute inset-0 h-full w-full object-contain" />
                   <div className="absolute left-1/2 top-0 h-full max-w-full -translate-x-1/2" style={{ aspectRatio: cam.largura / cam.altura }}>
-                    <Quadro cam={cam} t={t} divs={c.divergencias} grande={false} />
+                    <Quadro cam={cam} t={t} divs={c.divergencias} grande={false} video={refVideo(cam.papel)} />
                   </div>
                 </div>
               ) : (

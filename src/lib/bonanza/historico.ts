@@ -6,6 +6,7 @@
 import { pasta, todasCompras, todosCaixas, valorDivergencia } from './autoatendimento';
 import { inicioEpi, pastaEpi, todasCamerasEpi } from './epi';
 import { DIV, horario } from './textos-autoatendimento';
+import { replayInfo, type ReplayInfo } from './demarcacao';
 
 export type Modulo = 'autoatendimento' | 'operador' | 'epi';
 export type Desfecho = 'corrigido_tela' | 'registrou' | 'recusou' | 'falso' | 'touca' | 'com_fiscal';
@@ -22,6 +23,7 @@ export type ItemHistorico = {
   desfecho: Desfecho;
   foto: string;
   video: string;
+  demarcacao?: ReplayInfo | null;
   href?: string; // alerta de hoje: abre a tela do alerta
   retornoChave?: string; // alerta de hoje com o fiscal: lê o retorno dado no app
 };
@@ -86,6 +88,7 @@ export async function historicoAlertas(): Promise<{ hoje: string; itens: ItemHis
           valor: valorDivergencia(c, d),
           foto: `${pasta(c.compra.id)}/evidencias/${d.quadro}`,
           video: `${pasta(c.compra.id)}/clipes/${d.clipe}`,
+          demarcacao: replayInfo(c, d),
         };
         modelos[modulo].push(base);
         const chave = `${c.compra.id}-${d.id}`;

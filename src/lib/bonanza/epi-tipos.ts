@@ -3,7 +3,7 @@
 export type StatusEpi = 'com' | 'sem' | '?';
 export type PessoaNoQuadro = { id: number; b: [number, number, number, number]; c: [number, number, number, number]; p?: number; s: StatusEpi };
 export type PessoaEpi = { id: number; ini: number; fim: number; status: StatusEpi; prob: number; amostras: number };
-export type AlertaEpi = { id: string; t: number; pessoa: number; caixa: [number, number, number, number]; quadro: string; recorte: string; prob: number };
+export type AlertaEpi = { id: string; t: number; pessoa: number; caixa: [number, number, number, number]; quadro: string; recorte: string; prob: number; trilha?: string };
 export type CameraEpi = {
   camera: { id: string; nome: string; setor: string; credito: string; video: string; capa: string; largura: number; altura: number; duracao: number; regra: string };
   quadros: { t: number; p: PessoaNoQuadro[] }[];
@@ -26,7 +26,7 @@ export function quadroNoInstante(c: CameraEpi, t: number) {
 export const STATUS_EPI: Record<StatusEpi, { nome: string; cor: string; variante: 'success' | 'error' | 'neutral' }> = {
   com: { nome: 'Com touca', cor: '#22c55e', variante: 'success' },
   sem: { nome: 'Sem touca', cor: '#ff4136', variante: 'error' },
-  '?': { nome: 'Cabeça não visível', cor: '#a3a3a3', variante: 'neutral' },
+  '?': { nome: 'Touca em análise', cor: '#a3a3a3', variante: 'neutral' },
 };
 
 /** Hora de início das imagens de cada câmera de EPI. */

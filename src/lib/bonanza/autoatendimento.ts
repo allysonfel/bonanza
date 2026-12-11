@@ -30,6 +30,8 @@ export type Divergencia = {
   bip_resolucao: string | null;
   detalhes: Record<string, unknown>;
   clipe: string;
+  /** segundo do vídeo da câmera em que o clipe começa (para alinhar a demarcação no replay) */
+  clipe_ini?: number;
   quadro: string;
 };
 

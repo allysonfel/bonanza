@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { TituloPagina, Secao } from '@/components/bonanza/Comum';
 import { RetornoFiscal } from '@/components/bonanza/RetornoFiscal';
+import { ReplayDemarcado } from '@/components/bonanza/Demarcacao';
+import { urlDemarcacaoCamera } from '@/lib/bonanza/demarcacao';
 import { lerCompra, pasta, valorDivergencia } from '@/lib/bonanza/autoatendimento';
 import { DIV, PAPEL_CAMERA, STATUS, brl, horario, mmss, segundos } from '@/lib/bonanza/textos-autoatendimento';
 
@@ -23,6 +25,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
   const parecidoRegistrado = typeof d.detalhes.parecido_registrado === 'number' ? Math.round(d.detalhes.parecido_registrado * 100) : null;
   const parecidoVisto = typeof d.detalhes.parecido_visto === 'number' ? Math.round(d.detalhes.parecido_visto * 100) : null;
 
+  const cam = c.cameras.find((x) => x.papel === d.camera);
   const operador = c.compra.tipo === 'operador';
   const passos: { t: number; titulo: string; texto: string; tom: 'neutro' | 'alerta' | 'ok' | 'erro' }[] = operador
     ? [
@@ -50,7 +53,11 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
       <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr] [&>*]:min-w-0">
         <div className="min-w-0 space-y-6">
           <Card className="overflow-hidden p-0">
-            <video src={`${dir}/clipes/${d.clipe}`} controls autoPlay muted loop playsInline className="mx-auto max-h-[70vh] w-full bg-black object-contain" />
+            {cam && typeof d.clipe_ini === 'number' ? (
+              <ReplayDemarcado clipe={`${dir}/clipes/${d.clipe}`} demarcacao={urlDemarcacaoCamera(cam.video)} deslocamento={d.clipe_ini} destaque={d.id} largura={cam.largura} altura={cam.altura} />
+            ) : (
+              <video src={`${dir}/clipes/${d.clipe}`} controls autoPlay muted loop playsInline className="mx-auto max-h-[70vh] w-full bg-black object-contain" />
+            )}
           </Card>
 
           <Secao titulo="Visto x registrado">

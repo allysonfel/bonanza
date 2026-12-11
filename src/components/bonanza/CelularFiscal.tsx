@@ -8,6 +8,8 @@ import { LogoAIP, LogoBonanza, MarcaAIP } from '@/components/shopping/Logo';
 import { iniciaisDe, rotuloPerfil, type UsuarioSessao } from '@/lib/usuario-ui';
 import { usePresenca } from '@/lib/usePresenca';
 import s from './CelularFiscal.module.css';
+import { ReplayDemarcado } from '@/components/bonanza/Demarcacao';
+import type { ReplayInfo } from '@/lib/bonanza/demarcacao';
 
 export type ChamadoFiscal = {
   chave: string; // compra-id + divergência (a mesma do retorno no painel)
@@ -17,6 +19,7 @@ export type ChamadoFiscal = {
   valor: number;
   valorTexto: string;
   clipe: string;
+  demarcacao?: ReplayInfo | null;
   quadro: string;
   orientacao: string;
   telaCliente: string;
@@ -558,7 +561,11 @@ function Detalhe({ c, e, agora, passo }: { c: ChamadoFiscal; e: Estado | undefin
         ))}
       </div>
       <div className={s.molduraVideo}>
-        <video src={c.clipe} autoPlay muted loop playsInline controls className={s.video} />
+        {c.demarcacao ? (
+          <ReplayDemarcado clipe={c.clipe} demarcacao={c.demarcacao.src} deslocamento={c.demarcacao.ini} destaque={c.demarcacao.id} largura={c.demarcacao.largura} altura={c.demarcacao.altura} alturaMax="230px" />
+        ) : (
+          <video src={c.clipe} autoPlay muted loop playsInline controls className={s.video} />
+        )}
       </div>
 
       {etapa !== 'resolvido' && (

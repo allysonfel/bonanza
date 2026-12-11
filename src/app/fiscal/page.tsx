@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { CelularFiscal, type ChamadoFiscal, type ResolvidoNaTela, type TerminalInfo } from '@/components/bonanza/CelularFiscal';
 import { pasta, todasCompras, valorDivergencia } from '@/lib/bonanza/autoatendimento';
 import { DIV, brl } from '@/lib/bonanza/textos-autoatendimento';
+import { replayInfo } from '@/lib/bonanza/demarcacao';
 import { exigirSessao } from '@/lib/auth';
 import { saudacaoHorario } from '@/lib/usuario-ui';
 
@@ -39,6 +40,7 @@ export default async function Fiscal({ searchParams }: { searchParams: Promise<R
           valor,
           valorTexto: brl(valor),
           clipe: `${pasta(c.compra.id)}/clipes/${d.clipe}`,
+          demarcacao: replayInfo(c, d),
           quadro: `${pasta(c.compra.id)}/evidencias/${d.quadro}`,
           orientacao: ORIENTACAO[d.tipo],
           telaCliente: DIV[d.tipo].tela,

@@ -103,7 +103,7 @@ export function CartaoTerminal({
           className="pointer-events-none absolute left-1/2 top-0 h-full max-w-full -translate-x-1/2"
           style={{ aspectRatio: cam.largura / cam.altura }}
         >
-          <Quadro cam={cam} t={t} divs={c.divergencias} grande={false} />
+          <Quadro cam={cam} t={t} divs={c.divergencias} grande={false} video={videoRef} />
         </div>
         <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-[3] rounded-full bg-black/60 px-2 py-0.5 font-mono text-[10px] tabular-nums text-white backdrop-blur-sm">
           <span className="mr-1 text-[#ff5a5a]">●</span><span suppressHydrationWarning>{new Date().toLocaleTimeString('pt-BR')}</span>
