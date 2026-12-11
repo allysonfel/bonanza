@@ -47,6 +47,7 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
   return (
     <div>
       <TituloPagina titulo={DIV[d.tipo].curto} voltar={{ href: operador ? '/alertas-operador' : '/alertas', rotulo: operador ? 'Alertas do operador' : 'Divergências' }} descricao={`${c.compra.nome} · ${operador ? (c.cameras.find((x) => x.papel === d.camera)?.nome ?? 'Câmera do caixa') : PAPEL_CAMERA[d.camera]} · às ${horario(c.compra.nome, d.t)} · ${operador ? 'caixa com operador' : 'autoatendimento'}`}>
+        {d.irregularidade && <span className="rounded-sm bg-[#ff4136] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{d.irregularidade.texto}</span>}
         <Badge variant={STATUS[d.status].variante}>{STATUS[d.status].nome}</Badge>
       </TituloPagina>
 
@@ -126,8 +127,17 @@ export default async function DivergenciaPage({ params }: { params: Promise<{ co
           )}
 
           <Secao titulo="Quadro da câmera">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${dir}/evidencias/${d.quadro}`} alt="Câmera no momento da divergência" className="mx-auto max-h-[70vh] w-auto rounded" />
+            <div className="flex flex-wrap items-start gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${dir}/evidencias/${d.quadro}`} alt="Câmera no momento em que ficou vermelho" className="max-h-[70vh] min-w-0 max-w-full flex-1 rounded object-contain" />
+              {d.recorte_produto && (
+                <figure className="shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`${dir}/evidencias/${d.recorte_produto}`} alt="Produto destacado" className="h-40 w-auto rounded border-2 border-[#ff4136]" />
+                  <figcaption className="mt-1 text-xs text-on-surface-variant">Produto destacado</figcaption>
+                </figure>
+              )}
+            </div>
           </Secao>
         </div>
 

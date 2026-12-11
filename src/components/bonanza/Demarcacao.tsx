@@ -8,6 +8,7 @@ import {
   aoMudarPreferencias,
   caixaNoInstante,
   carregarDemarcacao,
+  contarNoInstante,
   lerPreferencias,
   movimentoNoInstante,
   moverPonto,
@@ -103,7 +104,9 @@ export function CamadaDemarcacao({ src, video, deslocamento = 0, destaque, compa
       if (!v || !largura) return;
       const t = v.currentTime + deslocamento;
       const p = prefsRef.current;
-      const ativos = (dados.eventos ?? []).filter((e) => t >= (e.ini ?? e.t - 1.5) && t <= (e.fim ?? e.t + 2.5));
+      const ativos = (dados.eventos ?? []).filter((e) => t >= (e.ini ?? e.t - 1.5) && t <= (e.fim ?? e.t + 2.5) && (!e.codigo || p.grupos.irregularidades));
+      const zonasVermelhas = new Set(ativos.map((e) => e.zona).filter(Boolean) as string[]);
+      const pessoasVermelhas = new Map(ativos.filter((e) => e.pessoa).map((e) => [e.pessoa as string, e]));
       const pulsa = ativos.length > 0 && p.ligado;
       const assinatura = `${t.toFixed(3)}|${largura}x${altura}|${p.ligado}|${Object.values(p.grupos).join('')}`;
       if (assinatura === ultimo && !pulsa) return;
@@ -121,7 +124,8 @@ export function CamadaDemarcacao({ src, video, deslocamento = 0, destaque, compa
       if (p.grupos.zonas) {
         const M = movimentoNoInstante(dados.mov, t);
         for (const z of dados.zonas) {
-          const cor = COR_ZONA[z.id] ?? '#ffffff';
+          // zona envolvida numa irregularidade fica vermelha enquanto ela dura
+          const cor = zonasVermelhas.has(z.id) ? VERMELHO : (COR_ZONA[z.id] ?? '#ffffff');
           ctx.beginPath();
           z.poli.forEach(([x, y], i) => {
             const [mx, my] = moverPonto(M, x, y);
@@ -160,9 +164,12 @@ export function CamadaDemarcacao({ src, video, deslocamento = 0, destaque, compa
           const y = c.y1 * H;
           const w = (c.x2 - c.x1) * W;
           const h = (c.y2 - c.y1) * H;
+          // pessoa envolvida numa irregularidade: contorno vermelho enquanto ela dura
+          const envolvida = !tr.pai && r.g === 'pessoas' && pessoasVermelhas.has(tr.id);
+          const cor = envolvida ? VERMELHO : r.c;
           ctx.globalAlpha = c.alfa;
-          ctx.lineWidth = compacto ? 1.25 : tr.pai ? 1.75 : 2;
-          ctx.strokeStyle = r.c;
+          ctx.lineWidth = compacto ? 1.25 : tr.pai ? 1.75 : envolvida ? 2.5 : 2;
+          ctx.strokeStyle = cor;
           if (r.a) {
             ctx.fillStyle = 'rgba(255,65,54,0.12)';
             ctx.fillRect(x, y, w, h);
@@ -171,10 +178,11 @@ export function CamadaDemarcacao({ src, video, deslocamento = 0, destaque, compa
           if (!compacto || r.a) {
             const pessoa = !tr.pai && r.g === 'pessoas';
             const texto = pessoa ? `${r.t} ${numero(tr.id)}` : r.t;
-            const tinta = TEXTO_ESCURO.has(r.c) ? '#0b0c0d' : '#ffffff';
+            const tinta = TEXTO_ESCURO.has(cor) ? '#0b0c0d' : '#ffffff';
             // a pessoa leva o rótulo embaixo (por dentro): em cima ficam os da cabeça (touca)
-            if (pessoa && !compacto) etiqueta(ctx, texto, x, Math.min(y + h, H) , r.c, tinta, fonte, true);
-            else etiqueta(ctx, texto, x, y, r.c, tinta, fonte, true);
+            if (pessoa && !compacto) etiqueta(ctx, texto, x, Math.min(y + h, H), cor, tinta, fonte, true);
+            else if (pessoa && envolvida) etiqueta(ctx, texto, x, Math.min(y + h, H), cor, tinta, fonte, true);
+            else etiqueta(ctx, texto, x, y, cor, tinta, fonte, true);
           }
           ctx.globalAlpha = 1;
           desenhadas.push({ id: tr.id, x1: x, y1: y, x2: x + w, y2: y + h });
@@ -202,7 +210,18 @@ export function CamadaDemarcacao({ src, video, deslocamento = 0, destaque, compa
         ctx.globalAlpha = foco ? 0.65 + fase * 0.35 : 0.6;
         ctx.strokeRect(alvo.x1 - m, alvo.y1 - m, alvo.x2 - alvo.x1 + 2 * m, alvo.y2 - alvo.y1 + 2 * m);
         ctx.restore();
-        if (!compacto || foco) etiqueta(ctx, `⚠ ${e.texto}`, alvo.x1 - m, alvo.y2 + m + fonte + 6, VERMELHO, '#ffffff', fonte, true);
+        // o produto já leva o rótulo do problema; o aviso extra só quando o alvo não é um produto rastreado
+        const temRotulo = !!e.codigo && !!e.trilha && desenhadas.some((d) => d.id === e.trilha);
+        if (!temRotulo && (!compacto || foco)) etiqueta(ctx, `⚠ ${e.texto}`, alvo.x1 - m, alvo.y2 + m + fonte + 6, VERMELHO, '#ffffff', fonte, true);
+      }
+
+      // contador da transação: itens que a câmera viu passar pela leitura x bips do PDV
+      if (dados.contagem && p.grupos.produtos) {
+        const k = contarNoInstante(dados.contagem, t);
+        const texto = compacto ? `${k.detectados} / ${k.registrados}` : `Itens detectados ${k.detectados} / registrados ${k.registrados}`;
+        const f = compacto ? 9 : fonte;
+        ctx.font = `700 ${f}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
+        etiqueta(ctx, texto, 6, compacto ? 4 : 8, k.divergente ? VERMELHO : 'rgba(0,0,0,0.72)', '#ffffff', f, false);
       }
     };
     id = requestAnimationFrame(quadro);

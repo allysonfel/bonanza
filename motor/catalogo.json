@@ -1,0 +1,121 @@
+{
+ "_sobre": "Catálogo da simulação: descrição em inglês para o reconhecimento visual (CLIP), peso médio da embalagem em kg (null = vendido por peso). Trocar pelo cadastro real do PDV na integração.",
+ "produtos": {
+  "Arroz 1 kg": {
+   "visual": "a 1 kg bag of rice",
+   "peso_kg": 1.0
+  },
+  "Azeite extra virgem 500 ml": {
+   "visual": "a glass bottle of olive oil",
+   "peso_kg": 0.92
+  },
+  "Banana prata (kg)": {
+   "visual": "a bunch of bananas",
+   "peso_kg": null
+  },
+  "Biscoito": {
+   "visual": "a package of cookies",
+   "peso_kg": 0.2
+  },
+  "Café 300 ml": {
+   "visual": "a cup of coffee",
+   "peso_kg": 0.35
+  },
+  "Chiclete": {
+   "visual": "a pack of chewing gum",
+   "peso_kg": 0.03
+  },
+  "Chocolate ao leite 87 g": {
+   "visual": "a yellow chocolate bar package",
+   "peso_kg": 0.09
+  },
+  "Creme dental": {
+   "visual": "a box of toothpaste",
+   "peso_kg": 0.1
+  },
+  "Desodorante": {
+   "visual": "a deodorant spray can",
+   "peso_kg": 0.2
+  },
+  "Esponja de limpeza": {
+   "visual": "a kitchen cleaning sponge",
+   "peso_kg": 0.02
+  },
+  "Feijão em conserva": {
+   "visual": "a can of beans",
+   "peso_kg": 0.45
+  },
+  "Leite 1 L": {
+   "visual": "a carton of milk",
+   "peso_kg": 1.05
+  },
+  "Lâmina de barbear": {
+   "visual": "a pack of razor blades",
+   "peso_kg": 0.05
+  },
+  "Maçã gala (kg)": {
+   "visual": "red gala apples",
+   "peso_kg": null
+  },
+  "Maçã red (kg)": {
+   "visual": "red delicious apples",
+   "peso_kg": null
+  },
+  "Milho em conserva": {
+   "visual": "a can of sweet corn",
+   "peso_kg": 0.3
+  },
+  "Molho de tomate": {
+   "visual": "a box of tomato sauce",
+   "peso_kg": 0.35
+  },
+  "Pilha AA": {
+   "visual": "a pack of AA batteries",
+   "peso_kg": 0.05
+  },
+  "Pão da padaria (pacote)": {
+   "visual": "a paper bag of bakery bread",
+   "peso_kg": 0.5
+  },
+  "Pão de forma": {
+   "visual": "a loaf of sliced bread in plastic bag",
+   "peso_kg": 0.5
+  },
+  "Queijo fatiado (pacote)": {
+   "visual": "a package of sliced cheese",
+   "peso_kg": 0.15
+  },
+  "Raspadinha": {
+   "visual": "a lottery scratch card",
+   "peso_kg": 0.01
+  },
+  "Refrigerante 2 L": {
+   "visual": "a 2 liter plastic soda bottle",
+   "peso_kg": 2.1
+  },
+  "Refrigerante lata": {
+   "visual": "a soda can",
+   "peso_kg": 0.37
+  },
+  "Sabão em pó": {
+   "visual": "a box of laundry detergent powder",
+   "peso_kg": 1.0
+  },
+  "Salgadinho 96 g": {
+   "visual": "a bag of potato chips",
+   "peso_kg": 0.1
+  },
+  "Tomate (kg)": {
+   "visual": "tomatoes",
+   "peso_kg": null
+  },
+  "Vodca 1 L": {
+   "visual": "a bottle of vodka",
+   "peso_kg": 1.4
+  },
+  "Água sanitária 1 L": {
+   "visual": "a plastic bottle of bleach",
+   "peso_kg": 1.05
+  }
+ }
+}

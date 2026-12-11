@@ -32,6 +32,10 @@ export type Divergencia = {
   clipe: string;
   /** segundo do vídeo da câmera em que o clipe começa (para alinhar a demarcação no replay) */
   clipe_ini?: number;
+  /** irregularidade que o motor de produtos ligou a este alerta (rótulo vermelho no vídeo) */
+  irregularidade?: { codigo: string; texto: string; t: number; produto: string | null };
+  /** recorte do produto/pessoa destacado */
+  recorte_produto?: string;
   quadro: string;
 };
 

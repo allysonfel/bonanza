@@ -229,6 +229,7 @@ export function TerminalAoVivo({ compra: c, pasta, operador = false }: { compra:
                   <li key={d.id} className={cn('rounded border p-3', fechada ? 'border-[var(--color-success)]/50' : noFiscal ? 'border-error bg-error/5' : 'border-[var(--color-warning)]/60')}>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-semibold text-on-surface">{d.nome}</span>
+                      {d.irregularidade && <span className="rounded-sm bg-[#ff4136] px-1.5 text-[10px] font-bold uppercase leading-4 tracking-wider text-white">{d.irregularidade.texto.split(' · ')[0]}</span>}
                       {fechada ? <Badge variant="success">{operador ? 'Fiscal corrigiu na tela' : 'Cliente corrigiu'}</Badge> : noFiscal ? <Badge variant="error">{operador ? 'Fiscal avisado na hora' : 'Fiscal chamado'}</Badge> : <Badge variant="warning">Aviso na tela</Badge>}
                     </div>
                     <p className="mt-1 text-xs text-on-surface-variant">

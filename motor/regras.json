@@ -1,0 +1,21 @@
+{
+ "_sobre": "Regras de irregularidade. Tempos em segundos. 'cameras' sobrescreve o padrão por câmera (<compra>-<papel>).",
+ "padrao": {
+  "tolerancia_bip_s": 2.0,
+  "leitura_min_s": 0.25,
+  "janela_decisao_s": 0.6,
+  "ocl_max_s": 0.8,
+  "fora_do_fluxo_min_s": 15.0,
+  "carrinho_no_pagamento_min_s": 1.0,
+  "escondido_min_s": 0.8,
+  "cancelamentos_seguidos": 3,
+  "cancelamentos_janela_s": 60,
+  "descontos_seguidos": 3,
+  "descontos_janela_s": 60,
+  "gaveta_sem_venda_s": 60,
+  "peso_tolerancia": 0.10,
+  "item_diferente_margem": 0.30,
+  "saida_sem_pagamento_s": 5.0
+ },
+ "cameras": {}
+}

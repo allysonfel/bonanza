@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -35,6 +36,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 import torch
+
+# rodando como script: produtos.py importa "demarcar" e precisa ver este mesmo módulo
+# (uma tabela de rótulos só)
+if __name__ == "__main__":
+    sys.modules.setdefault("demarcar", sys.modules[__name__])
 
 RAIZ = Path(__file__).resolve().parent.parent
 PUB = RAIZ / "public"
@@ -156,7 +162,8 @@ def mundo():
     return _mundo
 
 
-ITENS_CLASSES = ["product package", "bottle", "can", "box", "fruit", "snack bag", "jar", "bread", "carton", "chocolate bar", "lottery ticket", "cigarette pack"]
+ITENS_CLASSES = ["product package", "bottle", "can", "box", "fruit", "snack bag", "jar", "bread", "carton", "chocolate bar", "lottery ticket", "cigarette pack",
+                 "banana", "apple", "toothpaste", "sponge", "deodorant", "detergent bottle", "battery pack", "grocery item"]
 
 PROMPTS = {
     "touca": (
@@ -411,8 +418,8 @@ def analisar(video: Path, tipo: str, montagem: dict | None, passo: int, zona_epi
         if usar_itens:
             ri = mundo().track(img, persist=True, tracker="bytetrack.yaml", device=DISP, conf=0.12, iou=0.5, imgsz=960, verbose=False)[0]
             if ri.boxes is not None and ri.boxes.id is not None:
-                for b, i, c in zip(ri.boxes.xyxy.cpu().numpy(), ri.boxes.id.cpu().numpy().astype(int), ri.boxes.conf.cpu().numpy()):
-                    itens[int(i)].append((t, [float(b[0]), float(b[1]), float(b[2]), float(b[3])], float(c)))
+                for b, i, c, k in zip(ri.boxes.xyxy.cpu().numpy(), ri.boxes.id.cpu().numpy().astype(int), ri.boxes.conf.cpu().numpy(), ri.boxes.cls.cpu().numpy().astype(int)):
+                    itens[int(i)].append((t, [float(b[0]), float(b[1]), float(b[2]), float(b[3])], float(c), ITENS_CLASSES[int(k)]))
         if alin is not None:
             M, _ = alin(img, caixas_pessoas)
             # pixels da referência -> pixels do quadro; guardado em 0-1
@@ -428,6 +435,23 @@ def analisar(video: Path, tipo: str, montagem: dict | None, passo: int, zona_epi
             print(f"   {video.parent.name}/{video.name} {t:.1f}s / {n / fps:.1f}s · {len(pessoas)} pessoas · {len(itens)} itens", flush=True)
     cap.release()
     return {"W": W, "H": H, "fps": fps, "dur": n / fps, "pessoas": pessoas, "itens": itens, "mov": movimento, "zonas": zonas, "imagens": imagens}
+
+
+CACHE = Path(__file__).resolve().parent / "cache"
+
+
+def analisar_com_cache(video: Path, tipo: str, montagem, passo: int, chave: str, usar_cache: bool):
+    """Detecções brutas guardadas em motor/cache (fora do Git) para ajustar regras sem reprocessar o vídeo."""
+    import pickle
+    arq = CACHE / f"{chave}.pkl"
+    if usar_cache and arq.exists():
+        A = pickle.loads(arq.read_bytes())
+        A["zonas"] = montagem["zonas"] if montagem else []
+        return A
+    A = analisar(video, tipo, montagem, passo)
+    CACHE.mkdir(exist_ok=True)
+    arq.write_bytes(pickle.dumps({k: (dict(v) if isinstance(v, defaultdict) else v) for k, v in A.items() if k != "imagens"}))
+    return A
 
 
 def zonas_no_tempo(A):
@@ -516,7 +540,7 @@ def montar_pdv(A, tipo: str, operador_zona: str | None):
         if len(obs) < 4:
             continue
         chaves = []
-        for t, b, c in obs:
+        for t, b, c, *_ in obs:
             bn = [b[0] / W, b[1] / H, b[2] / W, b[3] / H]
             area = (bn[2] - bn[0]) * (bn[3] - bn[1])
             if area > 0.12 or area < 0.0006:
@@ -800,6 +824,23 @@ def processar_epi(nome: str):
     print(f"   alertas: {[(a['id'], a['t']) for a in alertas_saida]}", flush=True)
 
 
+USAR_CACHE = os.environ.get("BZ_CACHE") == "1"
+
+
+def montagem_de(cid: str, papel: str):
+    if cid in CAIXAS:
+        return CAIXAS[cid]
+    return MONTAGEM[{"sacola": "leitor" if cid == "compra-6" else "sacola"}.get(papel, papel)]
+
+
+def so_analisar(cid: str):
+    pasta = PUB / "autoatendimento" / cid
+    dados = json.loads((pasta / "dados.json").read_text())
+    for cam in dados["cameras"]:
+        print(f"[{cid}/{cam['papel']}] análise", flush=True)
+        analisar_com_cache(pasta / f"camera-{cam['papel']}.mp4", "pdv" if cid in CAIXAS else "auto", montagem_de(cid, cam["papel"]), 2, f"{cid}-{cam['papel']}", False)
+
+
 def processar_compra(cid: str):
     pasta = PUB / "autoatendimento" / cid
     dados = json.loads((pasta / "dados.json").read_text())
@@ -807,30 +848,52 @@ def processar_compra(cid: str):
     print(f"[{cid}] {'caixa com operador' if operador else 'autoatendimento'}", flush=True)
     for cam in dados["cameras"]:
         video = pasta / f"camera-{cam['papel']}.mp4"
-        mont = CAIXAS[cid] if operador else MONTAGEM[{"sacola": "leitor" if cid == "compra-6" else "sacola"}.get(cam["papel"], cam["papel"])]
-        A = analisar(video, "pdv" if operador else "auto", mont, passo=2)
-        trilhas = montar_pdv(A, "pdv" if operador else "auto", mont.get("operador"))
-        eventos = []
-        for d in dados["divergencias"]:
-            if d["camera"] != cam["papel"]:
-                continue
+        mont = montagem_de(cid, cam["papel"])
+        A = analisar_com_cache(video, "pdv" if operador else "auto", mont, 2, f"{cid}-{cam['papel']}", USAR_CACHE)
+        trilhas = [tr for tr in montar_pdv(A, "pdv" if operador else "auto", mont.get("operador")) if not tr["id"].startswith("i")]
+        import produtos as P
+        res = P.processar(A, dados, cid, cam["papel"], operador, video, pasta)
+        trilhas += res["trilhas"]
+        eventos = res["eventos"]
+        # cada divergência do painel é ligada à irregularidade que o motor detectou
+        divs = [d for d in dados["divergencias"] if d["camera"] == cam["papel"]]
+        for d in divs:
             tc = float(d["detalhes"].get("t_camera", d["t"]))
-            alvo = None
-            if d.get("caixa"):
-                melhor = 0.0
-                for tr in trilhas:
-                    if not tr["id"].startswith("i") and "m" not in tr["id"]:
-                        continue
-                    k = chave_em(tr["k"], tc, 1.5)
-                    if k:
-                        v = iou(k[1:5], d["caixa"])
-                        if v > melhor:
-                            melhor, alvo = v, tr["id"]
-            eventos.append({"id": d["id"], "t": round(tc, 2), "ini": round(tc - 1.5, 2), "fim": round(float(d["detalhes"].get("saiu_t", tc + 2.5)) if d["tipo"] == "ITEM_FORA_DO_FLUXO" else tc + 2.5, 2), "trilha": alvo, "caixa": d.get("caixa"), "texto": d["nome"]})
+            compat = P.DE_DIVERGENCIA.get(d["tipo"], ())
+            cand = [e for e in eventos if not e.get("div") and e["codigo"] in compat and tc - 3.0 <= e["t"] <= tc + 6.0]
+            if not cand and d["tipo"] == "ITEM_FORA_DO_FLUXO":
+                cand = [e for e in eventos if not e.get("div") and e["codigo"] in compat and tc - 3.0 <= e["t"] <= float(d["detalhes"].get("saiu_t", tc + 60))]
+            if cand:
+                e = min(cand, key=lambda e: abs(e["t"] - tc))
+                e["div"] = d["id"]
+            else:
+                print(f"   AVISO {d['id']} {d['tipo']} @ {tc:.1f}s sem irregularidade do motor: caixa fixa", flush=True)
+                cod = compat[0] if compat else "NAO_REGISTRADO"
+                e = {"id": d["id"], "codigo": cod, "t": round(tc, 2), "ini": round(tc, 2), "fim": round(tc + 3.0, 2), "trilha": None, "pessoa": None, "zona": P.IRREG[cod][1], "caixa": d.get("caixa"), "texto": P.IRREG[cod][0], "div": d["id"]}
+                eventos.append(e)
+            e["id"] = d["id"]
+            d["irregularidade"] = {"codigo": e["codigo"], "texto": e["texto"], "t": e["t"], "produto": e["trilha"]}
+        # a mesma divergência vista também por esta câmera (tempo da compra = tempo desta câmera)
+        for d in dados["divergencias"]:
+            if d["camera"] == cam["papel"]:
+                continue
+            compat = P.DE_DIVERGENCIA.get(d["tipo"], ())
+            cand = [e for e in eventos if not e.get("div") and e["codigo"] in compat and float(d["t"]) - 3.0 <= e["t"] <= float(d["t"]) + 6.0]
+            if cand:
+                e = min(cand, key=lambda e: abs(e["t"] - float(d["t"])))
+                e["div"] = e["id"] = d["id"]
+        for e in eventos:
+            if not e.get("div"):
+                print(f"   NOVA {e['codigo']} @ {e['t']}s ({e['texto']}) produto={e['trilha']}", flush=True)
+        eventos.sort(key=lambda e: e["t"])
+        res["eventos_divs"] = {e["div"]: e for e in eventos if e.get("div") and any(d["id"] == e["div"] for d in divs)}
         # replay: clipe limpo de 10 s (sem retângulo gravado na imagem) e foto do
         # momento com a demarcação completa; o painel desenha as marcas por cima do clipe
-        for d, ev in zip([d for d in dados["divergencias"] if d["camera"] == cam["papel"]], eventos):
-            ini = max(0.0, round(ev["t"] - 6.0, 2))
+        for d in divs:
+            ev = res["eventos_divs"][d["id"]]
+            tc = float(d["detalhes"].get("t_camera", d["t"]))
+            # o clipe mostra o momento em que o produto fica vermelho (e o que veio antes)
+            ini = max(0.0, round(ev["t"] - 6.0 if ev["t"] - tc > 3.5 else min(tc - 6.0, ev["t"] - 3.0), 2))
             d["clipe_ini"] = ini
             if d.get("clipe"):
                 clipe_limpo(video, pasta / "clipes" / d["clipe"], ini, 10.0)
@@ -842,9 +905,19 @@ def processar_compra(cid: str):
                         x1, y1, x2, y2 = d["caixa"]
                         cv2.rectangle(out, (int(x1 * A["W"]), int(y1 * A["H"])), (int(x2 * A["W"]), int(y2 * A["H"])), (54, 65, 255), 3)
                     gravar_jpg(pasta / "evidencias" / d["quadro"], out)
+                    # recorte do produto/pessoa destacado
+                    cx = ev.get("caixa")
+                    if cx:
+                        H0, W0 = img.shape[:2]
+                        w, h = cx[2] - cx[0], cx[3] - cx[1]
+                        rc = recorte(img, [max(0, cx[0] - w * 0.4), max(0, cx[1] - h * 0.4), min(1, cx[2] + w * 0.4), min(1, cx[3] + h * 0.4)], W0, H0, 8)
+                        if rc is not None:
+                            nome = d["quadro"].replace(".jpg", "-produto.jpg")
+                            gravar_jpg(pasta / "evidencias" / nome, cv2.resize(rc, (max(1, int(rc.shape[1] * 240 / rc.shape[0])), 240)))
+                            d["recorte_produto"] = nome
         # zonas no formato do painel (com contorno preciso) também no dados.json
         cam["zonas"] = [{"id": z["id"], "poli": z["poli"]} for z in mont["zonas"]]
-        salvar_demarcacao(pasta / f"demarcacao-{cam['papel']}.json", A, trilhas, {"eventos": eventos})
+        salvar_demarcacao(pasta / f"demarcacao-{cam['papel']}.json", A, trilhas, {"eventos": eventos, "contagem": res["contagem"]})
     (pasta / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
@@ -866,6 +939,10 @@ def main():
             for p in sorted((PUB / "autoatendimento").iterdir()):
                 if (p / "dados.json").exists():
                     processar_compra(p.name)
+        elif a == "cache":
+            for p in sorted((PUB / "autoatendimento").iterdir()):
+                if (p / "dados.json").exists():
+                    so_analisar(p.name)
         elif a in EPI:
             processar_epi(a)
         else:

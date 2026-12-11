@@ -2,13 +2,39 @@
 // (motor/demarcar.py) e desenhada por cima dos vídeos, ao vivo e no replay.
 // Roda no navegador: carrega o JSON uma vez, interpola entre os quadros analisados.
 
-export type Grupo = 'zonas' | 'pessoas' | 'epi' | 'pdv';
+export type Grupo = 'zonas' | 'pessoas' | 'epi' | 'pdv' | 'produtos' | 'irregularidades';
 export type Rotulo = { t: string; c: string; g: Grupo; a?: 1 };
 /** [t, x1, y1, x2, y2, índice do rótulo], coordenadas 0-1 */
 export type Chave = [number, number, number, number, number, number];
 export type Trilha = { id: string; pai?: string; k: Chave[] };
 export type Zona = { id: string; nome: string; poli: [number, number][] };
-export type Evento = { id: string; t: number; ini?: number; fim?: number; trilha: string | null; caixa?: [number, number, number, number] | null; texto: string };
+export type Evento = {
+  id: string;
+  t: number;
+  ini?: number;
+  fim?: number;
+  /** trilha do produto (ou da parte da pessoa) que fica vermelha */
+  trilha: string | null;
+  caixa?: [number, number, number, number] | null;
+  texto: string;
+  /** código da irregularidade (NAO_REGISTRADO, QTD_DIVERGENTE...) */
+  codigo?: string;
+  /** pessoa envolvida (fica com contorno vermelho durante o evento) */
+  pessoa?: string | null;
+  /** zona envolvida (fica vermelha durante o evento) */
+  zona?: string | null;
+  /** divergência do painel ligada a este evento */
+  div?: string | null;
+};
+/** Produtos que passaram pela leitura (câmera) e bips do PDV, para o contador. */
+export type Contagem = {
+  detectados: number[];
+  registrados: number[];
+  /** instantes em que o motor decidiu uma falta de registro */
+  divergencias?: number[];
+  tolerancia_s?: number;
+  fonte_pdv?: string;
+};
 export type Demarcacao = {
   v: 1;
   largura: number;
@@ -20,14 +46,31 @@ export type Demarcacao = {
   mov: number[][];
   trilhas: Trilha[];
   eventos?: Evento[];
+  contagem?: Contagem | null;
 };
 
 export const GRUPOS: { id: Grupo; nome: string }[] = [
   { id: 'zonas', nome: 'Zonas' },
   { id: 'pessoas', nome: 'Pessoas' },
   { id: 'epi', nome: 'EPI' },
-  { id: 'pdv', nome: 'PDV (mãos e itens)' },
+  { id: 'pdv', nome: 'Mãos' },
+  { id: 'produtos', nome: 'Produtos' },
+  { id: 'irregularidades', nome: 'Irregularidades' },
 ];
+
+/** Itens detectados x registrados até o instante t (a divergência só conta depois da tolerância do bip). */
+export function contarNoInstante(c: Contagem, t: number) {
+  const ate = (l: number[], x: number) => l.filter((v) => v <= x).length;
+  const detectados = ate(c.detectados, t);
+  const registrados = ate(c.registrados, t);
+  const tol = c.tolerancia_s ?? 2;
+  // vermelho só depois que o motor decidiu a irregularidade (janela de decisão);
+  // produto que chega ao leitor antes do bipe não pisca o contador
+  const divergente = c.divergencias
+    ? ate(c.divergencias, t) > 0 && detectados > registrados
+    : ate(c.detectados, t - tol) > registrados;
+  return { detectados, registrados, divergente };
+}
 
 const cache = new Map<string, Promise<Demarcacao | null>>();
 
@@ -97,7 +140,7 @@ export function moverPonto(M: number[] | null, x: number, y: number): [number, n
 // ---------------------------------------------------------------- preferências
 
 export type Preferencias = { ligado: boolean; grupos: Record<Grupo, boolean> };
-export const PADRAO: Preferencias = { ligado: true, grupos: { zonas: true, pessoas: true, epi: true, pdv: true } };
+export const PADRAO: Preferencias = { ligado: true, grupos: { zonas: true, pessoas: true, epi: true, pdv: true, produtos: true, irregularidades: true } };
 
 const EVENTO = 'bz-demarcacoes';
 
