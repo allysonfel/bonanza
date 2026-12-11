@@ -161,7 +161,7 @@ ITENS_CLASSES = ["product package", "bottle", "can", "box", "fruit", "snack bag"
 PROMPTS = {
     "touca": (
         ["a photo of a person wearing a hairnet", "a photo of a person wearing a white disposable cap", "a photo of a person wearing a white chef hat", "a photo of hair covered by a hair net"],
-        ["a photo of a person with bare head and visible hair", "a photo of a person wearing a baseball cap", "a photo of a person wearing a blue cap with a visor", "a photo of a worker wearing a colored uniform cap", "a photo of a person wearing a hood", "a photo of a bald head", "a photo of the back of a head with short dark hair", "a photo of the back of a man's head with black hair"],
+        ["a photo of a person with bare head and visible hair", "a photo of a person wearing a baseball cap", "a photo of a person wearing a blue cap with a visor", "a photo of a worker wearing a colored uniform cap", "a photo of a person wearing a hood", "a photo of a bald head"],
     ),
     "luva": (
         ["a photo of a hand wearing a disposable glove", "a photo of a hand in a blue nitrile glove", "a photo of a hand in a white latex glove", "a photo of a hand wearing a black rubber glove", "a photo of a hand wearing a green glove"],
@@ -656,6 +656,14 @@ def montar_epi(A, zona):
 ALERTA_APOS_S = 1.5  # "sem touca" mantido por pelo menos isto vira alerta
 
 
+def sobre_menor(a, b):
+    """Interseção sobre a área da caixa menor (uma trilha curta dentro da outra)."""
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    menor = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+    return ix * iy / menor if menor > 0 else 0.0
+
+
 def alertas_epi(resumo):
     alertas = []
     for r in resumo:
@@ -672,7 +680,7 @@ def alertas_epi(resumo):
     # mesma pessoa partida em duas trilhas: alerta no mesmo lugar em até 3 s é o mesmo
     unicos = []
     for a in sorted(alertas):
-        if not any(abs(a[0] - u[0]) <= 3 and iou(a[2], u[2]) > 0.3 for u in unicos):
+        if not any(abs(a[0] - u[0]) <= 3 and (iou(a[2], u[2]) > 0.3 or sobre_menor(a[2], u[2]) > 0.5) for u in unicos):
             unicos.append(a)
     return unicos
 
@@ -787,7 +795,7 @@ def processar_epi(nome: str):
         alertas_saida.append({"id": aid, "t": round(t, 2), "pessoa": pid, "caixa": [round(b[0] / W, 4), round(b[1] / H, 4), round(b[2] / W, 4), round(b[3] / H, 4)], "quadro": f"{aid}.jpg", "recorte": f"{aid}-pessoa.jpg", "prob": next(p["prob"] for p in pessoas_saida if p["id"] == pid), "trilha": f"p{pid}c"})
     dados["alertas"] = alertas_saida
     dados["motor"] = {"detector": "yolo11m-pose + BoT-SORT", "classificador": "openai/clip-vit-base-patch16", "fps_analise": round(analise_fps(A), 2), "janela_s": 1.0, "alerta_apos_s": ALERTA_APOS_S, "prob_sem": 0.40, "prob_com": 0.60}
-    (pasta / "dados.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    (pasta / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     salvar_demarcacao(pasta / "demarcacao.json", A, trilhas, {"eventos": [{"id": a["id"], "t": a["t"], "trilha": a["trilha"], "texto": "Sem touca"} for a in alertas_saida]})
     print(f"   alertas: {[(a['id'], a['t']) for a in alertas_saida]}", flush=True)
 
@@ -837,7 +845,7 @@ def processar_compra(cid: str):
         # zonas no formato do painel (com contorno preciso) também no dados.json
         cam["zonas"] = [{"id": z["id"], "poli": z["poli"]} for z in mont["zonas"]]
         salvar_demarcacao(pasta / f"demarcacao-{cam['papel']}.json", A, trilhas, {"eventos": eventos})
-    (pasta / "dados.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    (pasta / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def clipe_limpo(video: Path, destino: Path, ini: float, dur: float):
