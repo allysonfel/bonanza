@@ -1,0 +1,151 @@
+/*
+ * Peças do tema AIP: as mesmas da central FUNDAC (.fx-*), com prefixo .aip-.
+ * Só usam os tokens de tema/tokens.css, então servem para qualquer cliente.
+ *
+ *   .aip-marca       logos AIP | cliente
+ *   .aip-btn         botão (.primario, .perigo, .grande no celular)
+ *   .aip-filtros     botões de filtro; .aip-segmento para escolha única
+ *   .aip-status      situação: quadradinho de cor + texto em caixa alta
+ *   .aip-caixa       caixa com cabeçalho (.aip-caixa-cab / .aip-caixa-corpo)
+ *   .aip-kpi         indicador
+ *   .aip-tabela      tabela
+ *   .aip-alerta      item da fila de alertas (faixa de cor à esquerda, --g)
+ *   .aip-modal       janela sobre fundo escurecido
+ *   .aip-entrar      tela de login
+ *   .aip-campo       rótulo + campo
+ */
+
+@layer components {
+/* ---------- marca ---------- */
+.aip-marca { display: flex; align-items: center; gap: 12px; }
+.aip-marca .aip { height: 22px; width: auto; flex-shrink: 0; }
+.aip-marca .sep { width: 1px; align-self: stretch; min-height: 22px; background: currentColor; opacity: 0.22; }
+.aip-marca .cliente { display: flex; align-items: center; }
+.aip-marca .cliente img { max-height: 30px; max-width: 92px; width: auto; object-fit: contain; }
+.aip-logo-claro { display: block; }
+.aip-logo-escuro { display: none; }
+html.dark .aip-logo-claro { display: none; }
+html.dark .aip-logo-escuro { display: block; }
+
+/* ---------- rótulo ---------- */
+.aip-rotulo { font-size: var(--aip-texto-rotulo); font-weight: var(--aip-peso-forte); letter-spacing: var(--aip-espaco-rotulo); text-transform: uppercase; color: var(--aip-texto-3); }
+
+/* ---------- botões (.fx-btn) ---------- */
+.aip-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: var(--aip-altura-controle); padding: 0 10px;
+  background: var(--aip-painel-2); border: 1px solid var(--aip-linha-forte); border-radius: var(--aip-raio);
+  color: var(--aip-texto); font: inherit; font-size: var(--aip-texto-pequeno); font-weight: var(--aip-peso-medio);
+  white-space: nowrap; cursor: pointer; text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.aip-btn:hover { border-color: var(--aip-texto-3); }
+.aip-btn:focus-visible { outline: 1px solid var(--aip-ciano); outline-offset: 1px; }
+.aip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.aip-btn.primario { background: var(--aip-ciano-fundo); border-color: var(--aip-ciano-texto); color: var(--aip-ciano-texto); }
+.aip-btn.primario:hover { background: color-mix(in srgb, var(--aip-ciano) 16%, transparent); }
+.aip-btn.perigo { background: var(--aip-critico-fundo); border-color: var(--aip-critico); color: var(--aip-critico-texto); }
+.aip-btn.ok { background: var(--aip-ok-fundo); border-color: var(--aip-ok); color: var(--aip-ok); }
+.aip-btn.fantasma { background: none; border-color: transparent; color: var(--aip-texto-2); }
+.aip-btn.fantasma:hover { color: var(--aip-texto); background: var(--aip-painel-2); }
+/* Ação principal em caixa alta (login, confirmar), como o botão Entrar da FUNDAC */
+.aip-btn.forte { font-size: var(--aip-texto-mini); font-weight: var(--aip-peso-forte); letter-spacing: var(--aip-espaco-rotulo); text-transform: uppercase; }
+/* Celular: alvo de toque grande e texto legível */
+.aip-btn.grande { height: auto; min-height: var(--aip-altura-toque); padding: 0 16px; font-size: 14px; width: 100%; }
+.aip-btn.grande.forte { font-size: 13px; }
+
+/* ---------- filtros e segmentos (.fx-filtros / .fx-segmento) ---------- */
+.aip-filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.aip-filtros > :is(button, a) { display: inline-flex; align-items: center; height: var(--aip-altura-controle); padding: 0 12px; background: var(--aip-painel); border: 1px solid var(--aip-linha-forte); border-radius: var(--aip-raio); color: var(--aip-texto-2); font-size: var(--aip-texto-pequeno); cursor: pointer; }
+.aip-filtros > .ativo { border-color: var(--aip-ciano-texto); color: var(--aip-ciano-texto); background: var(--aip-ciano-fundo); }
+.aip-segmento { display: inline-flex; border: 1px solid var(--aip-linha-forte); border-radius: var(--aip-raio); }
+.aip-segmento > :is(button, a) { height: var(--aip-altura-controle); padding: 0 12px; background: var(--aip-painel); border: 0; color: var(--aip-texto-2); font-size: var(--aip-texto-pequeno); cursor: pointer; }
+.aip-segmento > * + * { border-left: 1px solid var(--aip-linha-forte); }
+.aip-segmento > .ativo { background: var(--aip-ciano-fundo); color: var(--aip-ciano-texto); box-shadow: inset 0 -2px 0 var(--aip-ciano); }
+
+/* ---------- situação (.fx-status) ---------- */
+.aip-status { display: inline-flex; align-items: center; gap: 6px; font-size: var(--aip-texto-rotulo); font-weight: var(--aip-peso-forte); letter-spacing: 0.1em; text-transform: uppercase; color: var(--aip-texto-2); white-space: nowrap; }
+.aip-status::before { content: ''; width: 6px; height: 6px; flex-shrink: 0; background: var(--aip-off); }
+.aip-status.critico { color: var(--aip-critico-texto); } .aip-status.critico::before { background: var(--aip-critico); }
+.aip-status.alto { color: var(--aip-alto); } .aip-status.alto::before { background: var(--aip-alto); }
+.aip-status.atencao { color: var(--aip-atencao); } .aip-status.atencao::before { background: var(--aip-atencao); }
+.aip-status.ok::before { background: var(--aip-ok); }
+.aip-status.ciano { color: var(--aip-ciano-texto); } .aip-status.ciano::before { background: var(--aip-ciano); }
+
+/* ---------- caixas, cartões e indicadores ---------- */
+.aip-caixa { background: var(--aip-painel); border: 1px solid var(--aip-linha); border-radius: var(--aip-raio); }
+.aip-caixa-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--aip-linha); }
+.aip-caixa-cab h2 { margin: 0; font-size: var(--aip-texto-pequeno); font-weight: var(--aip-peso-forte); letter-spacing: 0.08em; text-transform: uppercase; color: var(--aip-texto); }
+.aip-caixa-corpo { padding: 14px; }
+.aip-kpi { padding: 12px 14px; background: var(--aip-painel); border: 1px solid var(--aip-linha); border-radius: var(--aip-raio); }
+.aip-kpi .valor { margin-top: 4px; font-size: var(--aip-texto-numero); font-weight: var(--aip-peso-forte); font-variant-numeric: tabular-nums; }
+.aip-kpi .det { margin-top: 2px; font-size: var(--aip-texto-mini); color: var(--aip-texto-2); }
+
+/* ---------- tabela (.fx-tabela) ---------- */
+.aip-tabela { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.aip-tabela th { text-align: left; font-size: var(--aip-texto-rotulo); font-weight: var(--aip-peso-forte); letter-spacing: 0.1em; text-transform: uppercase; color: var(--aip-texto-3); padding: 8px 12px; border-bottom: 1px solid var(--aip-linha); background: var(--aip-painel-2); white-space: nowrap; }
+.aip-tabela td { padding: 9px 12px; border-bottom: 1px solid var(--aip-linha); vertical-align: middle; }
+.aip-tabela tr:hover td { background: var(--aip-painel-2); }
+
+/* ---------- fila de alertas (.fx-alerta) ---------- */
+.aip-alerta { position: relative; padding: 10px 14px 10px 17px; border-bottom: 1px solid var(--aip-linha); }
+.aip-alerta::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--aip-marca-ativo); background: var(--g, var(--aip-off)); }
+.aip-alerta.critico { --g: var(--aip-critico); }
+.aip-alerta.alto { --g: var(--aip-alto); }
+.aip-alerta.ok { --g: var(--aip-ok); }
+.aip-alerta .tipo { font-weight: var(--aip-peso-forte); font-size: var(--aip-texto-base); }
+.aip-alerta .hora { color: var(--aip-texto-2); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+
+/* ---------- modal ---------- */
+.aip-modal-fundo { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.6); transition: opacity 150ms ease; }
+@media (min-width: 640px) { .aip-modal-fundo { align-items: center; padding: 24px; } }
+.aip-modal { width: 100%; max-height: 92vh; overflow-y: auto; background: var(--aip-painel); border: 1px solid var(--aip-linha-forte); border-radius: var(--aip-raio); box-shadow: var(--aip-sombra-janela); }
+.aip-modal-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--aip-linha); }
+.aip-modal-cab h2 { margin: 2px 0 0; font-size: var(--aip-texto-medio); font-weight: var(--aip-peso-forte); color: var(--aip-texto); }
+.aip-modal-fechar { display: flex; width: 36px; height: 36px; flex-shrink: 0; align-items: center; justify-content: center; background: none; border: 1px solid transparent; border-radius: var(--aip-raio); color: var(--aip-texto-2); cursor: pointer; }
+.aip-modal-fechar:hover { color: var(--aip-texto); border-color: var(--aip-linha-forte); background: var(--aip-painel-2); }
+
+/* ---------- campos ---------- */
+.aip-campo { display: flex; flex-direction: column; gap: 5px; }
+.aip-campo label { font-size: var(--aip-texto-rotulo); letter-spacing: var(--aip-espaco-rotulo); text-transform: uppercase; color: var(--aip-texto-3); }
+.aip-campo input { width: 100%; background: var(--aip-painel-2); border: 1px solid var(--aip-linha-forte); border-radius: var(--aip-raio); color: var(--aip-texto); padding: 8px 10px; font: inherit; font-size: var(--aip-texto-base); }
+.aip-campo input:focus { outline: none; border-color: var(--aip-ciano); }
+.aip-campo .com-olho { position: relative; }
+.aip-campo .com-olho input { padding-right: 40px; }
+.aip-campo .olho { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--aip-texto-3); cursor: pointer; }
+.aip-campo .olho:hover { color: var(--aip-texto); }
+.aip-campo .ajuda { font-size: var(--aip-texto-mini); color: var(--aip-texto-3); }
+
+/* ---------- tela de login (.fx-entrar) ---------- */
+.aip-entrar { position: relative; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--aip-fundo); color: var(--aip-texto); font-family: var(--aip-fonte); font-size: var(--aip-texto-base); line-height: var(--aip-entrelinha); -webkit-font-smoothing: antialiased; }
+.aip-entrar-tema { position: absolute; top: 16px; right: 16px; }
+.aip-entrar-caixa { width: 100%; max-width: 340px; background: var(--aip-painel); border: 1px solid var(--aip-linha); border-radius: var(--aip-raio); padding: 28px 28px 22px; }
+.aip-entrar .aip-marca { margin-bottom: 22px; gap: 14px; color: var(--aip-texto); }
+.aip-entrar .aip-marca .sep { min-height: 28px; background: var(--aip-linha-forte); opacity: 1; }
+.aip-entrar .aip-marca .cliente img { max-height: 34px; max-width: 120px; }
+.aip-entrar h1 { margin: 0; font-size: var(--aip-texto-medio); font-weight: var(--aip-peso-forte); }
+.aip-entrar .sub { margin: 2px 0 20px; color: var(--aip-texto-2); font-size: var(--aip-texto-pequeno); }
+.aip-entrar-form { display: flex; flex-direction: column; gap: 14px; }
+.aip-entrar-form .erro { margin: -2px 0 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--aip-critico) 45%, transparent); background: var(--aip-critico-fundo); border-radius: var(--aip-raio); color: var(--aip-critico-texto); font-size: var(--aip-texto-pequeno); }
+.aip-entrar-form .aviso { padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--aip-ciano-texto) 40%, transparent); background: var(--aip-ciano-fundo); border-radius: var(--aip-raio); color: var(--aip-texto); font-size: var(--aip-texto-pequeno); }
+.aip-entrar-form .aip-btn { height: 36px; margin-top: 4px; }
+.aip-entrar .nota { margin: 18px 0 0; color: var(--aip-texto-3); font-size: var(--aip-texto-mini); text-align: center; }
+/* Celular (app do fiscal): caixa ocupa a largura, campos e botão maiores */
+.aip-entrar.movel { padding: max(20px, env(safe-area-inset-top)) 16px 20px; }
+.aip-entrar.movel .aip-entrar-caixa { max-width: 420px; padding: 24px 20px 20px; }
+.aip-entrar.movel h1 { font-size: 20px; }
+.aip-entrar.movel .sub { font-size: var(--aip-texto-base); }
+.aip-entrar.movel .aip-campo label { font-size: var(--aip-texto-mini); }
+.aip-entrar.movel .aip-campo input { height: var(--aip-altura-toque); font-size: 16px; padding: 0 12px; }
+.aip-entrar.movel .aip-campo .com-olho input { padding-right: 48px; }
+.aip-entrar.movel .aip-campo .olho { width: 44px; height: 44px; }
+.aip-entrar.movel .aip-entrar-form .aip-btn { height: auto; min-height: var(--aip-altura-toque); font-size: 13px; }
+
+/* Botão de tema (sol/lua) com a cara do .fx-sino-btn */
+.aip-btn-icone { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; border: 1px solid var(--aip-linha); border-radius: var(--aip-raio); color: var(--aip-texto-2); cursor: pointer; }
+.aip-btn-icone:hover { color: var(--aip-texto); border-color: var(--aip-linha-forte); background: var(--aip-painel-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .aip-btn, .aip-modal-fundo { transition: none; }
+}
+}

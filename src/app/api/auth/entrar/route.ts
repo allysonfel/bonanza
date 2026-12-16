@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { gravarCookieSessao, origemValida, verificarCredenciais } from '@/lib/auth';
+import { gravarCookieSessao, origemValida, verificarLogin } from '@/lib/auth';
+import { gravarSenha, problemaNaSenha } from '@/lib/senhas';
 import type { Perfil } from '@/lib/auth-token';
 import { ipDe, limparChave, registrarFalha, verificarBloqueio } from '@/lib/limiteRequisicoes';
 
@@ -22,6 +23,8 @@ export async function POST(request: NextRequest) {
   const dados = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
   const login = typeof dados.login === 'string' ? dados.login.trim().toLowerCase() : '';
   const senha = typeof dados.senha === 'string' ? dados.senha : '';
+  // Primeiro acesso: a senha nova vem junto com a senha inicial (que é conferida de novo).
+  const novaSenha = typeof dados.novaSenha === 'string' ? dados.novaSenha : '';
   const perfil: Perfil | null = dados.perfil === 'central' || dados.perfil === 'fiscal' ? dados.perfil : null;
 
   if (!perfil) {
@@ -46,14 +49,33 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const usuario = verificarCredenciais(login, senha, perfil);
-  if (!usuario) {
+  const resultado = verificarLogin(login, senha, perfil);
+  if (!resultado) {
     registrarFalha(chaveIpLogin, JANELA_MS);
     registrarFalha(chaveIp, JANELA_MS);
     return NextResponse.json({ erro: 'Usuário ou senha incorretos.' }, { status: 401 });
   }
 
   limparChave(chaveIpLogin);
+  const { usuario, trocar } = resultado;
+
+  if (trocar) {
+    // Sem sessão até a pessoa criar a própria senha.
+    if (!novaSenha) {
+      return NextResponse.json({ ok: false, trocar: true });
+    }
+    const problema = problemaNaSenha(novaSenha, senha, usuario.login);
+    if (problema) {
+      return NextResponse.json({ ok: false, trocar: true, erro: problema }, { status: 400 });
+    }
+    try {
+      gravarSenha(usuario.perfil, usuario.login, novaSenha);
+    } catch {
+      console.error('[auth] não foi possível gravar a senha nova');
+      return NextResponse.json({ ok: false, trocar: true, erro: 'Não foi possível salvar a senha nova agora. Tente de novo em instantes.' }, { status: 500 });
+    }
+  }
+
   const destino = perfil === 'fiscal' ? '/fiscal' : '/';
   const res = NextResponse.json({ ok: true, destino });
   await gravarCookieSessao(res, usuario);

@@ -243,10 +243,10 @@ export function Historico({ hoje, itens, moduloInicial }: { hoje: string; itens:
             <input id="hist-busca" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Produto, terminal, caixa ou câmera" className={cn(INPUT, 'w-full')} />
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <button type="button" onClick={exportar} disabled={!filtrados.length} className="rounded-sm border border-outline-variant px-4 py-2 text-xs font-semibold uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-40">
+            <button type="button" onClick={exportar} disabled={!filtrados.length} className="aip-btn">
               Exportar planilha
             </button>
-            <button type="button" onClick={exportarPdf} disabled={!filtrados.length} className="rounded-sm border border-primary bg-primary-container px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-primary transition-colors hover:bg-primary/15 disabled:opacity-40">
+            <button type="button" onClick={exportarPdf} disabled={!filtrados.length} className="aip-btn primario">
               Exportar PDF
             </button>
           </div>
@@ -317,7 +317,7 @@ export function Historico({ hoje, itens, moduloInicial }: { hoje: string; itens:
           ))}
           {filtrados.length > limite && (
             <div className="text-center">
-              <button type="button" onClick={() => setLimite((l) => l + POR_PAGINA)} className="rounded-sm border border-outline-variant px-5 py-2 text-xs font-semibold uppercase tracking-wider text-on-surface hover:bg-surface-container-low">
+              <button type="button" onClick={() => setLimite((l) => l + POR_PAGINA)} className="aip-btn">
                 Mostrar mais ({filtrados.length - limite})
               </button>
             </div>
@@ -350,7 +350,7 @@ function Detalhe({ item, hoje, aoFechar }: { item: ItemHistorico | null; hoje: s
   return (
     <div
       className={cn(
-        'fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-[2px] transition-opacity duration-200 ease-out motion-reduce:transition-none sm:items-center sm:p-6',
+        'aip-modal-fundo',
         visivel ? 'opacity-100' : 'pointer-events-none opacity-0',
       )}
       onClick={aoFechar}
@@ -360,19 +360,19 @@ function Detalhe({ item, hoje, aoFechar }: { item: ItemHistorico | null; hoje: s
         aria-modal="true"
         aria-label={ultimo.tipo}
         className={cn(
-          'hud max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t border border-outline-variant bg-surface transition-all duration-200 ease-out motion-reduce:transition-none sm:rounded',
-          visivel ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-4 opacity-0 sm:translate-y-2 sm:scale-[0.97]',
+          'aip-modal max-w-2xl transition-opacity duration-150 motion-reduce:transition-none',
+          visivel ? 'opacity-100' : 'opacity-0',
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-outline-variant p-4">
+        <div className="aip-modal-cab">
           <div className="min-w-0">
             <p className="text-xs text-on-surface-variant">
               {nomeDia(ultimo.data, hoje)} · <span className="font-mono tabular-nums">{ultimo.hora}</span>
             </p>
-            <h2 className="mt-0.5 text-[17px] font-semibold text-on-surface">{ultimo.tipo}</h2>
+            <h2>{ultimo.tipo}</h2>
           </div>
-          <button type="button" onClick={aoFechar} className="-mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface" aria-label="Fechar">
+          <button type="button" onClick={aoFechar} className="aip-modal-fechar" aria-label="Fechar">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>

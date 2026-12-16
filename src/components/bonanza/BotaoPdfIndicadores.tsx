@@ -7,7 +7,7 @@ export function BotaoPdfIndicadores({ relatorio }: { relatorio: RelatorioPdf }) 
     <button
       type="button"
       onClick={() => baixarRelatorioPdf(relatorio)}
-      className="rounded-sm border border-primary bg-primary-container px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-primary transition-colors hover:bg-primary/15"
+      className="aip-btn primario"
     >
       Exportar PDF
     </button>

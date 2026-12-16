@@ -19,7 +19,7 @@ export default async function AlertasEpi({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-6">
       <TituloPagina titulo="Alertas de EPI">
-        <Link href="/historico?modulo=epi" className="rounded-sm border border-outline-variant px-4 py-2 text-xs font-semibold uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-low">
+        <Link href="/historico?modulo=epi" className="aip-btn">
           Histórico por data →
         </Link>
       </TituloPagina>

@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '../tema/tokens.css';
+@import '../tema/pecas.css';
 
 /*
  * Tokens vindos do DESIGN.md do outro produto Logos Company (mesma marca,
@@ -16,9 +18,12 @@
  * #5FD3FF só em destaque e vermelho só para o que é crítico. Sem gradiente,
  * brilho, pílula ou sombra forte.
  */
+/* Cores, fontes e formas vêm dos tokens do tema AIP (src/tema/tokens.css).
+ * Aqui só ligamos os nomes usados pelo Tailwind (--color-*) a esses tokens;
+ * claro/escuro muda sozinho com a classe .dark no <html>. */
 :root {
-  --fonte-sistema: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --fonte-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --fonte-sistema: var(--aip-fonte);
+  --fonte-mono: var(--aip-fonte-mono);
   /* nomes antigos das fontes apontam todos para a fonte do sistema */
   --font-barlow: var(--fonte-sistema);
   --font-titulo: var(--fonte-sistema);
@@ -26,53 +31,52 @@
   --f-body: var(--fonte-sistema);
   --f-mono: var(--fonte-mono);
 
-  /* Modo claro (igual ao claro da FUNDAC) */
-  --color-surface: #ffffff;
-  --color-surface-dim: #eef0f2;
-  --color-surface-bright: #ffffff;
-  --color-surface-container-lowest: #f6f7f8;
-  --color-surface-container-low: #f6f7f8;
-  --color-surface-container: #eceef0;
-  --color-surface-container-high: #e3e6e9;
-  --color-surface-container-highest: #dadde1;
-  --color-on-surface: #15181b;
-  --color-on-surface-variant: #535b63;
-  --color-outline: #c3c8cd;
-  --color-outline-variant: #dadde1;
-  --color-inverse-surface: #15181b;
-  --color-inverse-on-surface: #ffffff;
+  --color-surface: var(--aip-painel);
+  --color-surface-dim: var(--aip-fundo);
+  --color-surface-bright: var(--aip-painel);
+  --color-surface-container-lowest: var(--aip-painel-2);
+  --color-surface-container-low: var(--aip-painel-2);
+  --color-surface-container: var(--aip-painel-3);
+  --color-surface-container-high: var(--aip-painel-4);
+  --color-surface-container-highest: var(--aip-linha);
+  --color-on-surface: var(--aip-texto);
+  --color-on-surface-variant: var(--aip-texto-2);
+  --color-outline: var(--aip-linha-forte);
+  --color-outline-variant: var(--aip-linha);
+  --color-inverse-surface: var(--aip-texto);
+  --color-inverse-on-surface: var(--aip-fundo);
 
-  --color-primary: #0a7aa6;
-  --color-on-primary: #ffffff;
-  --color-primary-container: rgba(95, 211, 255, 0.14);
-  --color-on-primary-container: #0a7aa6;
-  --color-primary-hover: #086a91;
-  --color-primary-active: #075b7c;
+  --color-primary: var(--aip-ciano-texto);
+  --color-on-primary: var(--aip-sobre-ciano);
+  --color-primary-container: var(--aip-ciano-fundo);
+  --color-on-primary-container: var(--aip-ciano-texto);
+  --color-primary-hover: color-mix(in srgb, var(--aip-ciano-texto) 85%, var(--aip-texto));
+  --color-primary-active: color-mix(in srgb, var(--aip-ciano-texto) 75%, var(--aip-texto));
 
-  --color-secondary: #0a7aa6;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: rgba(95, 211, 255, 0.14);
-  --color-on-secondary-container: #0a7aa6;
+  --color-secondary: var(--color-primary);
+  --color-on-secondary: var(--color-on-primary);
+  --color-secondary-container: var(--color-primary-container);
+  --color-on-secondary-container: var(--color-on-primary-container);
 
-  --color-tertiary: #0a7aa6;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-container: rgba(95, 211, 255, 0.14);
-  --color-on-tertiary-container: #0a7aa6;
+  --color-tertiary: var(--color-primary);
+  --color-on-tertiary: var(--color-on-primary);
+  --color-tertiary-container: var(--color-primary-container);
+  --color-on-tertiary-container: var(--color-on-primary-container);
 
-  --color-success: #23843a;
+  --color-success: var(--aip-ok);
   --color-on-success: #ffffff;
-  --color-success-container: rgba(35, 132, 58, 0.1);
-  --color-on-success-container: #23843a;
+  --color-success-container: var(--aip-ok-fundo);
+  --color-on-success-container: var(--aip-ok);
 
-  --color-error: #c9252c;
+  --color-error: var(--aip-critico);
   --color-on-error: #ffffff;
-  --color-error-container: rgba(201, 37, 44, 0.09);
-  --color-on-error-container: #c9252c;
+  --color-error-container: var(--aip-critico-fundo);
+  --color-on-error-container: var(--aip-critico-texto);
 
-  --color-warning: #c85d12;
+  --color-warning: var(--aip-alto);
   --color-on-warning: #ffffff;
-  --color-warning-container: rgba(200, 93, 18, 0.1);
-  --color-on-warning-container: #c85d12;
+  --color-warning-container: var(--aip-alto-fundo);
+  --color-on-warning-container: var(--aip-alto);
 
   --color-background: var(--color-surface-dim);
   --color-foreground: var(--color-on-surface);
@@ -82,58 +86,8 @@
 }
 
 html.dark {
-  /* Escuro (padrão), igual ao da FUNDAC */
-  --color-surface: #111315;
-  --color-surface-dim: #0b0c0d;
-  --color-surface-bright: #16191c;
-  --color-surface-container-lowest: #16191c;
-  --color-surface-container-low: #16191c;
-  --color-surface-container: #1c2024;
-  --color-surface-container-high: #22272c;
-  --color-surface-container-highest: #2a3036;
-  --color-on-surface: #e7e9eb;
-  --color-on-surface-variant: #a3aab1;
-  --color-outline: #353b42;
-  --color-outline-variant: #262b30;
-  --color-inverse-surface: #e7e9eb;
-  --color-inverse-on-surface: #0b0c0d;
-
-  --color-primary: #5fd3ff;
-  --color-on-primary: #04161e;
-  --color-primary-container: rgba(95, 211, 255, 0.08);
-  --color-on-primary-container: #5fd3ff;
-  --color-primary-hover: #86ddff;
-  --color-primary-active: #3fc3f5;
-
-  --color-secondary: #5fd3ff;
-  --color-on-secondary: #04161e;
-  --color-secondary-container: rgba(95, 211, 255, 0.08);
-  --color-on-secondary-container: #5fd3ff;
-
-  --color-tertiary: #5fd3ff;
-  --color-on-tertiary: #04161e;
-  --color-tertiary-container: rgba(95, 211, 255, 0.08);
-  --color-on-tertiary-container: #5fd3ff;
-
-  --color-success: #3fb950;
   --color-on-success: #04210d;
-  --color-success-container: rgba(63, 185, 80, 0.1);
-  --color-on-success-container: #3fb950;
-
-  --color-error: #e5484d;
-  --color-on-error: #ffffff;
-  --color-error-container: rgba(229, 72, 77, 0.1);
-  --color-on-error-container: #ff6b70;
-
-  --color-warning: #f0883e;
   --color-on-warning: #1f1004;
-  --color-warning-container: rgba(240, 136, 62, 0.1);
-  --color-on-warning-container: #f0883e;
-
-  --color-background: var(--color-surface-dim);
-  --color-foreground: var(--color-on-surface);
-
-  --font-sans: var(--fonte-sistema);
   color-scheme: dark;
 }
 

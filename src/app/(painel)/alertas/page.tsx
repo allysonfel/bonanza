@@ -18,7 +18,7 @@ export default async function Divergencias({ searchParams }: { searchParams: Pro
   return (
     <div>
       <TituloPagina titulo="Divergências">
-        <Link href="/historico?modulo=autoatendimento" className="rounded-sm border border-outline-variant px-4 py-2 text-xs font-semibold uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-low">
+        <Link href="/historico?modulo=autoatendimento" className="aip-btn">
           Histórico por data →
         </Link>
       </TituloPagina>

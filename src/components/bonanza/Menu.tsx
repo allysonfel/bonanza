@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { LogoA, LogoAIP, LogoBonanza } from '@/components/shopping/Logo';
+import { LogoA } from '@/components/shopping/Logo';
+import { Marca } from '@/components/tema/Marca';
+import { MARCA } from '@/tema/marca';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
 import { IconeVisaoGeral, IconeCamera, IconeAlerta, IconePessoas, IconeConfig, IconeAtividade, IconeComparar, IconeCalendario } from '@/components/ui/icones';
 import { rotuloPerfil, type UsuarioSessao } from '@/lib/usuario-ui';
@@ -88,19 +90,15 @@ function Cabecalho({ recolhido = false }: { recolhido?: boolean }) {
   if (recolhido) {
     return (
       <div className="bz-marca flex justify-center px-0">
-        <LogoA className="h-5 text-white" />
+        <LogoA className="h-5 text-[var(--aip-lateral-logo)]" />
       </div>
     );
   }
   return (
     <div className="bz-marca">
-      <div className="bz-marca-logos">
-        <LogoAIP className="h-[22px] shrink-0" />
-        <span className="sep" aria-hidden />
-        <LogoBonanza escuro className="max-h-[30px] max-w-[92px]" />
-      </div>
+      <Marca className="bz-marca-logos" />
       <p className="bz-marca-sub">Monitoramento inteligente</p>
-      <p className="bz-marca-cliente">Bonanza · Loja Caruaru</p>
+      <p className="bz-marca-cliente">{MARCA.cliente} · {MARCA.unidade}</p>
     </div>
   );
 }
@@ -129,7 +127,7 @@ function Rodape({ usuario, recolhido = false, aoSair, saindo }: { usuario: Usuar
   }
   return (
     <div className="bz-rodape">
-      <p className="bz-loja">Loja Caruaru</p>
+      <p className="bz-loja">{MARCA.unidade}</p>
       <div className="bz-usuario">
         <div className="min-w-0">
           <p className="nome truncate">{usuario.nome}</p>
@@ -254,12 +252,8 @@ export function MenuMovel({ usuario, aoSair, saindo }: { usuario: UsuarioSessao;
   return (
     <div className="lg:hidden print:hidden">
       <div className="bz-lateral sticky top-0 z-40 flex items-center justify-between border-b px-4 py-2.5">
-        <div className="flex items-center gap-2.5 text-white">
-          <LogoAIP className="h-5" />
-          <span className="h-5 w-px bg-[#2c3136]" aria-hidden />
-          <LogoBonanza escuro className="h-6" />
-        </div>
-        <button onClick={() => setAberto(true)} className="-mr-2 flex h-11 w-11 items-center justify-center text-[#e7e9eb]" aria-label="Abrir menu" aria-expanded={aberto}>
+        <Marca className="text-[var(--aip-lateral-logo)] [&_.aip]:h-5 [&_.cliente_img]:max-h-6" />
+        <button onClick={() => setAberto(true)} className="-mr-2 flex h-11 w-11 items-center justify-center text-[var(--aip-lateral-texto)]" aria-label="Abrir menu" aria-expanded={aberto}>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
@@ -285,7 +279,7 @@ export function MenuMovel({ usuario, aoSair, saindo }: { usuario: UsuarioSessao;
               visivel ? 'translate-x-0' : '-translate-x-full',
             )}
           >
-            <button onClick={() => setAberto(false)} className="absolute right-2 top-3 z-10 flex h-10 w-10 items-center justify-center text-[#8b939a] hover:text-white" aria-label="Fechar menu">
+            <button onClick={() => setAberto(false)} className="absolute right-2 top-3 z-10 flex h-10 w-10 items-center justify-center text-[var(--aip-lateral-sub)] hover:text-[var(--aip-lateral-texto)]" aria-label="Fechar menu">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>

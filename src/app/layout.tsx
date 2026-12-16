@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import './tema.css';
+import { cssDaMarca, MARCA } from '@/tema/marca';
 
 // Prevenção de perdas do Bonanza Supermercados. Fora do índice.
 export const metadata: Metadata = {
-  title: 'AIP | Bonanza · Monitoramento inteligente',
+  title: `AIP | ${MARCA.cliente} · Monitoramento inteligente`,
   description: 'Monitoramento inteligente: autoatendimento, caixa com operador e EPI.',
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
   icons: { icon: '/aip-a.png' },
@@ -20,6 +21,8 @@ export default function BonanzaLayout({ children }: { children: React.ReactNode 
     <html lang="pt-BR" className="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+        {/* cor de destaque do cliente (tema/marca.ts) por cima dos tokens */}
+        <style dangerouslySetInnerHTML={{ __html: cssDaMarca() }} />
       </head>
       <body>{children}</body>
     </html>

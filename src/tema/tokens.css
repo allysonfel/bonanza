@@ -1,0 +1,140 @@
+/*
+ * Tema AIP: os mesmos valores da central FUNDAC (aipbrasil.com/fundac,
+ * central.css), num lugar só. Painel, login e app do fiscal leem daqui.
+ *
+ * Regras do padrão: base grafite, cantos retos (2 px, no máximo 4 px), linhas
+ * finas em vez de sombra, destaque (ciano) com moderação e vermelho só para o
+ * que é crítico. Sem gradiente, brilho, pílula ou animação de página.
+ *
+ * Para outro cliente, só a cor de destaque muda (tema/marca.ts).
+ */
+
+:root {
+  /* ---------- marca (sobrescrita por tema/marca.ts) ---------- */
+  --aip-destaque: #5fd3ff;
+  --aip-destaque-claro: #0a7aa6;
+
+  /* ---------- tipografia ---------- */
+  --aip-fonte: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --aip-fonte-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --aip-peso-normal: 400;
+  --aip-peso-medio: 500;
+  --aip-peso-forte: 600; /* títulos e números: nunca 700 */
+  --aip-texto-rotulo: 10px; /* rótulo em caixa alta (.fx-rotulo) */
+  --aip-texto-mini: 11px;
+  --aip-texto-pequeno: 12px;
+  --aip-texto-base: 13px;
+  --aip-texto-medio: 15px; /* título da caixa de login */
+  --aip-texto-titulo: 17px; /* título da página */
+  --aip-texto-numero: 24px; /* número de indicador */
+  --aip-entrelinha: 1.45;
+  --aip-espaco-rotulo: 0.12em;
+
+  /* ---------- espaçamento (múltiplos usados na central) ---------- */
+  --aip-esp-1: 4px;
+  --aip-esp-2: 6px;
+  --aip-esp-3: 8px;
+  --aip-esp-4: 10px;
+  --aip-esp-5: 12px;
+  --aip-esp-6: 14px;
+  --aip-esp-7: 18px;
+  --aip-esp-8: 24px;
+  --aip-esp-9: 28px;
+
+  /* ---------- forma ---------- */
+  --aip-raio: 2px;
+  --aip-raio-max: 4px;
+  --aip-borda: 1px;
+  --aip-marca-ativo: 3px; /* faixa lateral do item ativo e do alerta */
+  --aip-altura-controle: 28px; /* botões e filtros no computador */
+  --aip-altura-campo: 30px;
+  --aip-altura-toque: 48px; /* botões no celular */
+  --aip-largura-menu: 236px;
+  --aip-largura-menu-recolhido: 64px;
+
+  /* ---------- sombras (só em camadas flutuantes) ---------- */
+  --aip-sombra-popover: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --aip-sombra-janela: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --aip-sombra: none;
+
+  /* ---------- barra lateral: branca no claro, quase preta no escuro (como .fx-lateral) ---------- */
+  --aip-lateral-fundo: #ffffff;
+  --aip-lateral-linha: #dadde1;
+  --aip-lateral-linha-forte: #c3c8cd;
+  --aip-lateral-hover: #f6f7f8;
+  --aip-lateral-ativo: #eceef0;
+  --aip-lateral-botao: #eceef0;
+  --aip-lateral-texto: #15181b;
+  --aip-lateral-texto-2: #535b63;
+  --aip-lateral-texto-3: #7b838b;
+  --aip-lateral-sub: #535b63;
+  --aip-lateral-cliente: #535b63;
+  --aip-lateral-logo: #15181b;
+
+  /* ---------- tema claro (igual ao claro da FUNDAC) ---------- */
+  --aip-fundo: #eef0f2;
+  --aip-painel: #ffffff;
+  --aip-painel-2: #f6f7f8;
+  --aip-painel-3: #eceef0;
+  --aip-painel-4: #e3e6e9;
+  --aip-linha: #dadde1;
+  --aip-linha-forte: #c3c8cd;
+  --aip-texto: #15181b;
+  --aip-texto-2: #535b63;
+  --aip-texto-3: #7b838b;
+  --aip-ciano: var(--aip-destaque);
+  --aip-ciano-texto: var(--aip-destaque-claro);
+  --aip-ciano-fundo: color-mix(in srgb, var(--aip-destaque) 14%, transparent);
+  --aip-sobre-ciano: #ffffff;
+  --aip-critico: #c9252c;
+  --aip-critico-texto: #c9252c;
+  --aip-critico-fundo: rgba(201, 37, 44, 0.09);
+  --aip-alto: #c85d12;
+  --aip-alto-fundo: rgba(200, 93, 18, 0.1);
+  --aip-atencao: #a88400;
+  --aip-ok: #23843a;
+  --aip-ok-fundo: rgba(35, 132, 58, 0.1);
+  --aip-off: #7b838b;
+  --aip-video: #e8ebee;
+}
+
+html.dark {
+  /* ---------- tema escuro (padrão, igual ao da FUNDAC) ---------- */
+  --aip-fundo: #0b0c0d;
+  --aip-painel: #111315;
+  --aip-painel-2: #16191c;
+  --aip-painel-3: #1c2024;
+  --aip-painel-4: #22272c;
+  --aip-linha: #262b30;
+  --aip-linha-forte: #353b42;
+  --aip-texto: #e7e9eb;
+  --aip-texto-2: #a3aab1;
+  --aip-texto-3: #6e767e;
+  --aip-ciano: var(--aip-destaque);
+  --aip-ciano-texto: var(--aip-destaque);
+  --aip-ciano-fundo: color-mix(in srgb, var(--aip-destaque) 8%, transparent);
+  --aip-sobre-ciano: #04161e;
+  --aip-critico: #e5484d;
+  --aip-critico-texto: #ff6b70;
+  --aip-critico-fundo: rgba(229, 72, 77, 0.1);
+  --aip-alto: #f0883e;
+  --aip-alto-fundo: rgba(240, 136, 62, 0.1);
+  --aip-atencao: #e2c044;
+  --aip-ok: #3fb950;
+  --aip-ok-fundo: rgba(63, 185, 80, 0.1);
+  --aip-off: #6e767e;
+  --aip-video: #15181b;
+
+  --aip-lateral-fundo: #08090a;
+  --aip-lateral-linha: #1f2327;
+  --aip-lateral-linha-forte: #2c3136;
+  --aip-lateral-hover: #111315;
+  --aip-lateral-ativo: #14181b;
+  --aip-lateral-botao: #1c2024;
+  --aip-lateral-texto: #e7e9eb;
+  --aip-lateral-texto-2: #a3aab1;
+  --aip-lateral-texto-3: #6e767e;
+  --aip-lateral-sub: #8b939a;
+  --aip-lateral-cliente: #c4c9ce;
+  --aip-lateral-logo: #ffffff;
+}

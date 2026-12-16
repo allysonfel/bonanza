@@ -4,7 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/cn';
 import { RETORNO, type Retorno } from '@/lib/bonanza/textos-autoatendimento';
-import { LogoAIP, LogoBonanza, MarcaAIP } from '@/components/shopping/Logo';
+import { LogoAIP, MarcaAIP } from '@/components/shopping/Logo';
+import { LogoCliente } from '@/components/tema/Marca';
+import { MARCA } from '@/tema/marca';
 import { iniciaisDe, rotuloPerfil, type UsuarioSessao } from '@/lib/usuario-ui';
 import { usePresenca } from '@/lib/usePresenca';
 import s from './CelularFiscal.module.css';
@@ -99,7 +101,7 @@ export function CelularFiscal({
   }, [aviso]);
   const timers = useRef<number[]>([]);
   const iniciais = iniciaisDe(usuario.nome);
-  const cargoUsuario = `${rotuloPerfil(usuario.perfil)} · Loja Caruaru`;
+  const cargoUsuario = `${rotuloPerfil(usuario.perfil)} · ${MARCA.unidade}`;
 
   const sair = useCallback(async () => {
     if (saindo) return;
@@ -243,7 +245,7 @@ export function CelularFiscal({
       <div className={s.marcaPalco}>
         <LogoAIP className="h-6" />
         <span className={s.divisorPalco} aria-hidden />
-        <LogoBonanza className={s.logoBonanzaPalco} />
+        <LogoCliente className={s.logoBonanzaPalco} />
         <span className={s.rotuloPalco}>
           App do
           <br />
@@ -284,11 +286,9 @@ export function CelularFiscal({
           <div className={s.topo}>
             <div className={s.topoLinha}>
               <div className={s.identidade}>
-                <span className={s.marcaIcone}>
-                  <MarcaAIP />
-                </span>
+                <LogoAIP className={s.logoAipTopo} />
                 <span className={s.divisorTopo} aria-hidden />
-                <LogoBonanza className={s.logoBonanzaTopo} />
+                <LogoCliente className={s.logoBonanzaTopo} />
               </div>
               <div className={s.acoesTopo}>
                 <button

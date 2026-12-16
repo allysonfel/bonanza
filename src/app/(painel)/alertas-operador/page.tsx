@@ -19,7 +19,7 @@ export default async function AlertasOperador({ searchParams }: { searchParams: 
   return (
     <div>
       <TituloPagina titulo="Alertas do operador">
-        <Link href="/historico?modulo=operador" className="rounded-sm border border-outline-variant px-4 py-2 text-xs font-semibold uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-low">
+        <Link href="/historico?modulo=operador" className="aip-btn">
           Histórico por data →
         </Link>
       </TituloPagina>

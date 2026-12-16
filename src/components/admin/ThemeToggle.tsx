@@ -46,7 +46,7 @@ export function ThemeToggle({ compacto = false, segmento = false }: { compacto?:
         onClick={() => aplicarTema(!escuro)}
         aria-label={escuro ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
         title={escuro ? 'Modo claro' : 'Modo escuro'}
-        className="flex h-9 w-9 items-center justify-center rounded-sm border border-outline-variant text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface"
+        className="aip-btn-icone"
       >
         {escuro ? <IconeSol width={16} height={16} /> : <IconeLua width={16} height={16} />}
       </button>

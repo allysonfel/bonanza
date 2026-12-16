@@ -8,3 +8,6 @@ next-env.d.ts
 motor/modelos/
 motor/__pycache__/
 motor/cache/
+
+# senhas criadas pelos usuários no primeiro acesso (só hash)
+.dados/

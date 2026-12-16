@@ -14,7 +14,10 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#000000',
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#0b0c0d' },
+    { media: '(prefers-color-scheme: light)', color: '#eef0f2' },
+  ],
 };
 
 export default async function PaginaEntrarFiscal() {

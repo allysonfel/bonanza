@@ -12,8 +12,9 @@ import {
   type Perfil,
   type UsuarioSessao,
 } from '@/lib/auth-token';
+import { senhaTrocada } from '@/lib/senhas';
 
-type RegistroUsuario = UsuarioSessao & { hash: string };
+type RegistroUsuario = UsuarioSessao & { hash: string; trocar: boolean };
 
 const HASH_DUMMY = `scrypt:${'00'.repeat(16)}:${'00'.repeat(64)}`;
 
@@ -39,6 +40,7 @@ function lerUsuarios(): RegistroUsuario[] {
           nome: u.nome.trim(),
           perfil: u.perfil,
           hash: u.hash.trim(),
+          trocar: u.trocar === true,
         });
       }
     }
@@ -64,8 +66,12 @@ function conferirHash(senha: string, hashArmazenado: string): boolean {
   }
 }
 
-/** Verifica login, senha e perfil esperado em tempo constante. Retorna apenas dados seguros (sem hash). */
-export function verificarCredenciais(loginBruto: string, senha: string, perfilEsperado: Perfil): UsuarioSessao | null {
+/**
+ * Verifica login, senha e perfil esperado em tempo constante. Retorna apenas dados seguros (sem hash).
+ * `trocar` = a conta ainda usa a senha inicial e precisa criar uma senha nova antes de entrar.
+ * Se o usuário já criou a própria senha, ela vale no lugar da senha inicial (lib/senhas.ts).
+ */
+export function verificarLogin(loginBruto: string, senha: string, perfilEsperado: Perfil): { usuario: UsuarioSessao; trocar: boolean } | null {
   const login = loginBruto.trim().toLowerCase();
   if (!login || !senha || login.length > 80 || senha.length > 200) {
     conferirHash(senha || 'x', HASH_DUMMY);
@@ -73,9 +79,18 @@ export function verificarCredenciais(loginBruto: string, senha: string, perfilEs
   }
   const usuarios = lerUsuarios();
   const encontrado = usuarios.find((u) => u.login === login && u.perfil === perfilEsperado);
-  const ok = conferirHash(senha, encontrado ? encontrado.hash : HASH_DUMMY);
+  const trocada = encontrado ? senhaTrocada(encontrado.perfil, encontrado.login) : null;
+  const ok = conferirHash(senha, trocada ?? (encontrado ? encontrado.hash : HASH_DUMMY));
   if (!encontrado || !ok) return null;
-  return { login: encontrado.login, nome: encontrado.nome, perfil: encontrado.perfil };
+  return {
+    usuario: { login: encontrado.login, nome: encontrado.nome, perfil: encontrado.perfil },
+    trocar: encontrado.trocar && !trocada,
+  };
+}
+
+/** Igual a verificarLogin, sem a informação de troca de senha. */
+export function verificarCredenciais(loginBruto: string, senha: string, perfilEsperado: Perfil): UsuarioSessao | null {
+  return verificarLogin(loginBruto, senha, perfilEsperado)?.usuario ?? null;
 }
 
 /** Le e valida o cookie de sessao do perfil informado, confirmando assinatura, perfil e usuario ativo na env. */

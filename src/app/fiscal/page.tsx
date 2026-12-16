@@ -9,7 +9,7 @@ import { saudacaoHorario } from '@/lib/usuario-ui';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'AIP Fiscal · Bonanza', robots: { index: false, follow: false } };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#000000' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#0b0c0d' }, { media: '(prefers-color-scheme: light)', color: '#eef0f2' }] };
 
 // Atendimento, nunca acusação: o fiscal ajuda a registrar.
 const ORIENTACAO: Record<string, string> = {
